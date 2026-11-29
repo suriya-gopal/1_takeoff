@@ -1,83 +1,280 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}{{ trip.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
 {% block content %}
-  <h2 class="section-title">{{ trip.title }}</h2>
-  <p class="meta">{{ trip.start_date }} to {{ trip.end_date }} &middot; {{ trip.duration_nights }} night{{ trip.duration_nights|pluralize }}
-     &middot; {{ trip.get_status_display }}
-     &middot; {{ trip.seats_open }} seat{{ trip.seats_open|pluralize }} left
-     &middot; ${{ trip.budget_min_usd|floatformat:0 }}&ndash;${{ trip.budget_max_usd|floatformat:0 }} per person
-     &middot; posted by {% include "trips/_traveler.html" with t=trip.owner %}</p>
-  <p><a class="button secondary" href="{% url 'trips:trip-budget' trip.pk %}">See this budget in local currency</a></p>
+  <section class="trip-hero">
+    <h2 class="section-title">{{ trip.title }}</h2>
+    <p class="meta">{{ trip.start_date }} to {{ trip.end_date }} &middot; {{ trip.duration_nights }} night{{ trip.duration_nights|pluralize }}
+       &middot; {{ trip.get_status_display }}
+       &middot; {{ trip.seats_open }} seat{{ trip.seats_open|pluralize }} left
+       &middot; ${{ trip.budget_min_usd|floatformat:0 }}&ndash;${{ trip.budget_max_usd|floatformat:0 }} per person
+       &middot; posted by {% include "trips/_traveler.html" with t=trip.owner %}</p>
+  </section>
 
-  <h3 class="section-title">Route</h3>
-  <div class="trip-grid">
-    {% for stop in stops %}
-      <div class="trip-card">
-        <p class="title">{{ forloop.counter }}. {{ stop.destination.name }}</p>
-        <p class="meta">{{ stop.nights }} night{{ stop.nights|pluralize }}{% if stop.notes %} &middot; {{ stop.notes }}{% endif %}</p>
-      </div>
-    {% empty %}
-      <p class="empty-note">No stops added to this trip yet.</p>
-    {% endfor %}
-  </div>
+  {# From 768 px the tab strip becomes a side column beside the open panel (trip.css). On phones the wrapper changes nothing. #}
+  <div class="trip-layout">
+  {# Tab strip: plain links (?tab=...) so it works without JavaScript; trip.js switches panels without a reload. #}
+  <nav class="trip-tabs chips" id="trip-tabs" aria-label="Trip sections">
+    {% for key, label in tabs %}<a class="chip{% if key == tab %} on{% endif %}" href="?tab={{ key }}" data-tab="{{ key }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
 
-  <h3 class="section-title" id="days">Day by day</h3>
-  {% for day, items in item_days %}
-    <div class="panel">
-      <p class="title">Day {{ day }}</p>
-      {% for item in items %}
-        <p class="slot">{% if item.start_time %}<strong>{{ item.start_time|time:"H:i" }}</strong> &middot; {% endif %}{{ item.title }}
-           <span class="meta">&middot; {{ item.stop.destination.name }} &middot; {{ item.get_booking_status_display }}</span></p>
+  {# ---------------- Overview ---------------- #}
+  <section class="trip-panel" id="tab-overview" data-panel="overview"{% if tab != "overview" %} hidden{% endif %}>
+    <h3 class="section-title">Route</h3>
+    <div class="trip-grid">
+      {% for stop in stops %}
+        <div class="trip-card">
+          <p class="title">{{ forloop.counter }}. {{ stop.destination.name }}</p>
+          <p class="meta">{{ stop.nights }} night{{ stop.nights|pluralize }}{% if stop.notes %} &middot; {{ stop.notes }}{% endif %}</p>
+          {% if can_plan and trip.status != "completed" and not forloop.first or can_plan and trip.status != "completed" and not forloop.last %}
+            <form class="stop-move" method="post" action="{% url 'trips:stop-move' trip.pk stop.pk %}">
+              {% csrf_token %}
+              {% if not forloop.first %}<button class="chip" type="submit" name="direction" value="up" aria-label="Move {{ stop.destination.name }} earlier">&uarr; Earlier</button>{% endif %}
+              {% if not forloop.last %}<button class="chip" type="submit" name="direction" value="down" aria-label="Move {{ stop.destination.name }} later">&darr; Later</button>{% endif %}
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="empty-note">No stops added to this trip yet.</p>
       {% endfor %}
     </div>
-  {% empty %}
-    <p class="empty-note">No itinerary items yet.</p>
-  {% endfor %}
-  {% if can_plan %}
-    <p><a class="button secondary" href="{% url 'trips:day-plan' trip.pk %}">Draft my days</a>
-       <a class="button secondary" href="{% url 'trips:place-suggestions' trip.pk %}">Find places</a></p>
-  {% endif %}
-  <p><a class="button secondary" href="{% url 'trips:packing-list' trip.pk %}">Packing list</a>
-     <a class="button secondary" href="{% url 'trips:ask-trip' trip.pk %}">Ask about this trip</a></p>
 
-  <h3 class="section-title">Travelling together</h3>
-  <p class="meta">{% include "trips/_traveler.html" with t=trip.owner %} (owner){% for c in co_owners %} &middot; {% include "trips/_traveler.html" with t=c %} (co-owner){% endfor %}</p>
+    <div class="card trip-summary">
+      <p><strong>{{ item_count }}</strong> planned item{{ item_count|pluralize }} &middot; <strong>{{ booked_count }}</strong> booked</p>
+      <p class="meta">Planned so far: ${{ planned_total|floatformat:0 }} per person (an estimate).</p>
+    </div>
 
-  {% if is_owner or is_co_owner %}
-    {# Only the owner and co-owners see who asked to join; only the owner decides. #}
-    {% if is_co_owner %}<p class="notice">You are a co-owner of this trip: you can plan days and add places. The owner decides on new requests.</p>{% endif %}
-    <h3 class="section-title">Requests to join this trip</h3>
-    {% for jr in join_requests %}
-      <div class="panel request">
-        <p><strong>{% include "trips/_traveler.html" with t=jr.requester %}</strong>
-           <span class="badge status-{{ jr.status }}">{{ jr.get_status_display }}</span></p>
-        {% if jr.message %}<p class="meta">&ldquo;{{ jr.message }}&rdquo;</p>{% endif %}
-        <p class="meta">Requested {{ jr.requested_at|date:"M j, Y" }}</p>
-        {% if is_owner %}{% include "trips/_decide_buttons.html" with next=request.path %}{% endif %}
+    <p class="trip-actions">
+      <a class="btn secondary" href="{% url 'trips:trip-calendar' trip.pk %}">Add to my calendar (.ics file)</a>
+      <a class="btn secondary" href="{% url 'trips:trip-budget' trip.pk %}">See this budget in local currency</a>
+    </p>
+    {% if is_owner %}
+      <div class="card trip-summary">
+        <p><strong>Share a read-only link</strong></p>
+        <p class="meta">Anyone with the link sees the cities and the day plan. No names, notes, bookings or budget.</p>
+        {% if share_url %}
+          <label for="share-url">Link</label>
+          <input type="text" id="share-url" value="{{ share_url }}" readonly>
+          <form method="post" action="{% url 'trips:trip-share' trip.pk %}">
+            {% csrf_token %}
+            <button class="btn secondary block danger" type="submit" name="action" value="stop">Stop sharing</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'trips:trip-share' trip.pk %}">
+            {% csrf_token %}
+            <button class="btn secondary block" type="submit" name="action" value="create">Create share link</button>
+          </form>
+        {% endif %}
       </div>
-    {% empty %}
-      <p class="empty-note">No one has asked to join yet.{% if trip.visibility != 'public' %} Make the trip public so other travelers can find it.{% endif %}</p>
-    {% endfor %}
-  {% elif my_request %}
-    <div class="panel">
-      <h3>Your request to join</h3>
-      <p><span class="badge status-{{ my_request.status }}">{{ my_request.get_status_display }}</span>
-         <span class="meta">sent {{ my_request.requested_at|date:"M j, Y" }}</span></p>
-    </div>
-  {# Request to join: a form that creates a join request for this trip. #}
-  {% elif trip.visibility == 'public' and trip.status == 'planned' and trip.seats_open > 0 %}
-    <div class="panel">
-      <h3>Request to join</h3>
-      <p class="meta">The owner accepts or declines. No personal contact details are shared until they accept.</p>
-      <form method="post" action="{{ trip.get_absolute_url }}">
+    {% endif %}
+    {% if can_plan and trip.status != "completed" %}
+      <form method="post" action="{% url 'trips:trip-complete' trip.pk %}">
         {% csrf_token %}
-        {{ form.non_field_errors }}
-        <p class="meta">Requesting as <strong>{{ user.username }}</strong>.</p>
-        <div>{{ form.message.label_tag }} {{ form.message }} {{ form.message.errors }}</div>
-        <p><button type="submit">Request to join</button></p>
+        <button class="btn secondary block" type="submit">Mark this trip as completed</button>
       </form>
+    {% endif %}
+  </section>
+
+  {# ---------------- Days ---------------- #}
+  <section class="trip-panel" id="tab-days" data-panel="days"{% if tab != "days" %} hidden{% endif %}>
+    <h3 class="section-title" id="days">Day by day</h3>
+    {% if can_plan %}<p class="meta">Tap an item to change its booking status, day, time or note.</p>{% endif %}
+    {% for day in days %}
+      <details class="card day"{% if forloop.first or day.items %} open{% endif %}>
+        <summary>
+          <span class="day-title">Day {{ day.number }}</span>
+          <span class="meta">{{ day.date|date:"D, M j" }}{% if day.city %} &middot; {{ day.city }}{% endif %}</span>
+        </summary>
+        {% for item in day.items %}
+          <div class="item" id="item-{{ item.pk }}">
+            <div class="item-row">
+              <span class="item-time"><strong>{% if item.start_time %}{{ item.start_time|time:"H:i" }}{% endif %}</strong><small>{{ item.slot }}</small></span>
+              <span class="item-main">
+                <span class="item-title">{{ item.title }}</span>
+                <span class="meta">{{ item.stop.destination.name }} &middot; <span class="status-chip {{ item.booking_status }}">{{ item.get_booking_status_display }}</span>{% if item.estimated_cost_usd %} &middot; ~${{ item.estimated_cost_usd|floatformat:0 }}{% endif %}</span>
+                {% if item.notes %}<span class="meta item-note">{{ item.notes }}</span>{% endif %}
+                {% if item.why %}<span class="meta pick-why"><strong>Why this:</strong> {{ item.why }}</span>{% endif %}
+                {% if item.watch_out %}<span class="meta pick-watch"><strong>Watch out:</strong> {{ item.watch_out }}</span>{% endif %}
+                {% if item.book %}<a class="meta" href="{{ item.book.1 }}" target="_blank" rel="noopener">{{ item.book.0 }} (opens a search in a new tab; you book there)</a>{% endif %}
+              </span>
+            </div>
+            {% if can_plan and item.alternatives %}
+              <details class="edit swap">
+                <summary class="chip">Swap</summary>
+                {% for other in item.alternatives %}
+                  <form class="swap-choice" method="post" action="{% url 'trips:item-swap' trip.pk item.pk %}">
+                    {% csrf_token %}
+                    <button class="btn secondary block" type="submit" name="choice" value="{{ other.title }}">{{ other.title }}</button>
+                    {% if other.why %}<span class="meta pick-why"><strong>Why this:</strong> {{ other.why }}</span>{% endif %}
+                    {% if other.watch_out %}<span class="meta pick-watch"><strong>Watch out:</strong> {{ other.watch_out }}</span>{% endif %}
+                  </form>
+                {% endfor %}
+              </details>
+            {% elif can_plan and item.no_swap_note %}
+              <p class="meta">No swaps for {{ item.stop.destination.name }}: your plan already uses every {{ item.stop.destination.name }} place we list. Remove one to free it up, or edit an item.</p>
+            {% endif %}
+            {% if can_plan %}
+              <details class="edit">
+                <summary class="chip">Edit</summary>
+                <form method="post" action="{% url 'trips:item-edit' trip.pk item.pk %}">
+                  {% csrf_token %}
+                  <div class="chips" role="radiogroup" aria-label="Booking status">
+                    {% for value, label in status_choices %}
+                      <label class="chip choice"><input type="radio" name="booking_status" value="{{ value }}"{% if item.booking_status == value %} checked{% endif %}><span>{{ label }}</span></label>
+                    {% endfor %}
+                  </div>
+                  <div class="edit-grid">
+                    <label>Day
+                      <select name="day_number">
+                        {% for d in days %}<option value="{{ d.number }}"{% if d.number == day.number %} selected{% endif %}>Day {{ d.number }}</option>{% endfor %}
+                      </select></label>
+                    <label>Time <input type="time" name="start_time" value="{{ item.start_time|time:'H:i' }}"></label>
+                  </div>
+                  <label>Note <input type="text" name="notes" maxlength="200" value="{{ item.notes }}" placeholder="e.g. confirmation number"></label>
+                  <p class="edit-actions"><button class="btn primary" type="submit">Save</button></p>
+                </form>
+                <form method="post" action="{% url 'trips:item-remove' trip.pk item.pk %}">
+                  {% csrf_token %}
+                  <button class="btn secondary block danger" type="submit">Remove from itinerary</button>
+                </form>
+              </details>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="empty-note">Nothing planned for this day yet.</p>
+        {% endfor %}
+        <p class="day-foot">
+          {% if day.maps_url %}<a class="chip" href="{{ day.maps_url }}" target="_blank" rel="noopener">Open day in Maps</a>
+            <span class="meta">First {{ day.items|slice:":3"|length }} stop{{ day.items|slice:":3"|length|pluralize }}, searched by name. Pins may not match.</span>{% endif %}
+          {% if day.cost %}<span class="meta">Day total ~${{ day.cost|floatformat:0 }}</span>{% endif %}
+        </p>
+        {% if can_plan %}
+          <form method="post" action="{% url 'trips:day-redo' trip.pk day.number %}" data-wait>
+            {% csrf_token %}
+            <button class="chip" type="submit">{% if day.items %}Redo this day{% else %}Draft this day{% endif %}</button>
+            <span class="meta">Replaces this day's drafted items. Items you added or booked stay.</span>
+            <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>This can take a few seconds</p>
+          </form>
+        {% endif %}
+      </details>
+    {% empty %}
+      <p class="empty-note">No itinerary items yet.</p>
+    {% endfor %}
+    {% if can_plan %}
+      <div class="float-bar">
+        <a class="btn secondary" href="{% url 'trips:ask-trip' trip.pk %}">Ask</a>
+        <a class="btn primary" href="{% url 'trips:day-plan' trip.pk %}">Draft my days</a>
+      </div>
+    {% endif %}
+  </section>
+
+  {# ---------------- Places ---------------- #}
+  <section class="trip-panel" id="tab-places" data-panel="places"{% if tab != "places" %} hidden{% endif %}>
+    <h3 class="section-title">Places and food</h3>
+    {% for item in place_items %}
+      <div class="card place-row"><span class="item-title">{{ item.title }}</span>
+        <span class="meta">Day {{ item.day_number }} &middot; {{ item.stop.destination.name }}</span></div>
+    {% empty %}
+      <p class="empty-note">No places added yet.</p>
+    {% endfor %}
+    {% if can_plan %}<p><a class="btn primary block" href="{% url 'trips:place-suggestions' trip.pk %}">Find places</a></p>{% endif %}
+  </section>
+
+  {# ---------------- Packing ---------------- #}
+  <section class="trip-panel" id="tab-packing" data-panel="packing"{% if tab != "packing" %} hidden{% endif %}>
+    <h3 class="section-title">Packing list</h3>
+    <p class="meta">Made for your route, dates and what you have planned. Your ticks are saved.</p>
+    <form method="get" action="{% url 'trips:packing-list' trip.pk %}" data-wait>
+      <button class="btn primary block" type="submit">Open my packing list</button>
+      <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>This can take a few seconds</p>
+    </form>
+  </section>
+
+  {# ---------------- Budget ---------------- #}
+  <section class="trip-panel" id="tab-budget" data-panel="budget"{% if tab != "budget" %} hidden{% endif %}>
+    <h3 class="section-title">Budget</h3>
+    <div class="card trip-summary">
+      <p class="budget-line"><strong>Planned ${{ planned_total|floatformat:0 }}</strong>
+        <span class="meta">of ${{ trip.budget_max_usd|floatformat:0 }} per person</span></p>
+      <div class="meter" role="img" aria-label="{{ planned_pct }} percent of the maximum budget planned"><span style="width: {{ planned_pct }}%"></span></div>
+      <p class="meta">Planned adds up the estimated cost of every item. It is an estimate, not a quote.</p>
     </div>
-  {% else %}
-    <p class="empty-note">{% if trip.visibility == 'public' and trip.status == 'planned' %}This trip is full: no seats left.{% else %}This trip is not open to join requests.{% endif %}</p>
-  {% endif %}
+    <p><a class="btn secondary block" href="{% url 'trips:trip-budget' trip.pk %}">See this budget in local currency</a></p>
+  </section>
+
+  {# ---------------- Ask ---------------- #}
+  <section class="trip-panel" id="tab-ask" data-panel="ask"{% if tab != "ask" %} hidden{% endif %}>
+    <h3 class="section-title">Ask about this trip</h3>
+    <p class="meta">Answered from TakeOff's travel guides for this trip's cities.</p>
+    <form method="post" action="{% url 'trips:ask-trip' trip.pk %}" data-wait>
+      {% csrf_token %}
+      <label for="quick-question">Your question</label>
+      <input type="text" id="quick-question" name="question" placeholder="e.g. How do I get around?" required>
+      <p><button class="btn primary block" type="submit">Ask</button></p>
+      <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>This can take a few seconds</p>
+    </form>
+    <p><a href="{% url 'trips:ask-trip' trip.pk %}">Open the full Ask page</a></p>
+  </section>
+
+  {# ---------------- People ---------------- #}
+  <section class="trip-panel" id="tab-people" data-panel="people"{% if tab != "people" %} hidden{% endif %}>
+    <h3 class="section-title">Travelling together</h3>
+    <p class="meta">{% include "trips/_traveler.html" with t=trip.owner %} (owner){% for c in co_owners %} &middot; {% include "trips/_traveler.html" with t=c %} (co-owner){% endfor %}</p>
+
+    {% if is_owner or is_co_owner %}
+      {# Only the owner and co-owners see who asked to join; only the owner decides. #}
+      {% if is_co_owner %}
+        <p class="notice">You are a co-owner of this trip: you can plan days and add places. The owner decides on new requests.</p>
+        <form method="post" action="{% url 'trips:trip-leave' trip.pk %}">
+          {% csrf_token %}
+          <button class="btn secondary block danger" type="submit">Leave this trip</button>
+        </form>
+      {% endif %}
+      <h3 class="section-title">Requests to join this trip</h3>
+      {% for jr in join_requests %}
+        <div class="panel request">
+          <p><strong>{% include "trips/_traveler.html" with t=jr.requester %}</strong>
+             <span class="badge status-{{ jr.status }}">{{ jr.get_status_display }}</span></p>
+          {% if jr.message %}<p class="meta">&ldquo;{{ jr.message }}&rdquo;</p>{% endif %}
+          <p class="meta">Requested {{ jr.requested_at|date:"M j, Y" }}</p>
+          {% if is_owner %}{% include "trips/_decide_buttons.html" with next=request.path %}
+            <p class="meta"><a href="{% url 'trips:trip-report' trip.pk %}?who={{ jr.requester.pk }}">Report</a></p>
+            {% include "trips/_block_button.html" with t=jr.requester %}
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="empty-note">No one has asked to join yet.{% if trip.visibility != 'public' %} Make the trip public so other travelers can find it.{% endif %}</p>
+      {% endfor %}
+    {% elif my_request %}
+      <div class="panel">
+        <h3>Your request to join</h3>
+        <p><span class="badge status-{{ my_request.status }}">{{ my_request.get_status_display }}</span>
+           <span class="meta">sent {{ my_request.requested_at|date:"M j, Y" }}</span></p>
+      </div>
+    {# Request to join: a form that creates a join request for this trip. #}
+    {% elif trip.visibility == 'public' and trip.status == 'planned' and trip.seats_open > 0 %}
+      <div class="panel" id="join">
+        <h3>Request to join</h3>
+        <p class="meta">The owner accepts or declines. No personal contact details are shared until they accept.</p>
+        <form method="post" action="{{ trip.get_absolute_url }}">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <p class="meta">Requesting as <strong>{{ user.username }}</strong>.</p>
+          <div>{{ form.message.label_tag }} {{ form.message }} {{ form.message.errors }}</div>
+          <p><button type="submit">Request to join</button></p>
+        </form>
+      </div>
+    {% else %}
+      <p class="empty-note">{% if trip.visibility == 'public' and trip.status == 'planned' %}This trip is full: no seats left.{% else %}This trip is not open to join requests.{% endif %}</p>
+    {% endif %}
+
+    {% if not is_owner %}
+      <h3 class="section-title">Safety</h3>
+      <p class="meta"><a href="{% url 'trips:trip-report' trip.pk %}">Report this trip or {{ trip.owner.display_name }}</a></p>
+      {% include "trips/_block_button.html" with t=trip.owner %}
+    {% endif %}
+  </section>
+  </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'trips/js/trip.js' %}" defer></script>{% endblock %}

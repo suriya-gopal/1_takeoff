@@ -1,57 +1,62 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}My profile{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}">{% endblock %}
 {% block content %}
-  <div class="profile-head">
+  <section class="card profile-card">
     <span class="avatar large" aria-hidden="true">{{ traveler.display_name|slice:":1"|upper }}</span>
     <div>
-      <h2 class="section-title">{{ traveler.display_name }}{% if traveler.is_domain_verified %}<span class="verified-tick large" title="Verified" aria-label="verified">&#10003;</span>{% endif %}</h2>
-      <p class="meta">
-        {% if traveler.is_domain_verified %}Verified traveler: signed up with a university or company email{% else %}Not verified: sign up with a university or company email to get the tick{% endif %}
-        &middot; Member since {{ traveler.joined_on|date:"F Y" }}{% if traveler.home_city %} &middot; Based in {{ traveler.home_city.name }}, {{ traveler.home_city.country }}{% endif %}
+      <h1>{{ traveler.display_name }}{% if traveler.is_domain_verified %}<span class="verified-tick large" title="Verified" aria-label="verified">&#10003;</span>{% endif %}</h1>
+      <p class="meta profile-facts">
+        <span class="fact">{% if traveler.is_domain_verified %}Verified traveler: Google confirmed their university email{% else %}Not verified: use Continue with Google with a university (.edu) address to get the tick{% endif %}</span>
+        <span class="fact">Member since {{ traveler.joined_on|date:"F Y" }}</span>
+        {% if traveler.home_city %}<span class="fact">Based in {{ traveler.home_city.name }}, {{ traveler.home_city.country }}</span>{% endif %}
       </p>
     </div>
-  </div>
-  {% if traveler.bio %}<div class="panel"><p>{{ traveler.bio }}</p></div>{% endif %}
+  </section>
+  {% if traveler.bio %}<div class="card" style="padding:14px 16px;margin-top:.6rem"><p style="margin:0">{{ traveler.bio }}</p></div>{% endif %}
 
-  <div class="stats">
-    <div class="stat-chip"><strong>{{ trips|length }}</strong><span>my trips</span></div>
-    <div class="stat-chip"><strong>{{ sent|length }}</strong><span>requests I sent</span></div>
-    <div class="stat-chip"><strong>{{ pending_count }}</strong><span>waiting for my answer</span></div>
+  <div class="stat-grid">
+    <div class="card"><strong>{{ trips_page.paginator.count }}</strong><span>my trips</span></div>
+    <div class="card"><strong>{{ sent_page.paginator.count }}</strong><span>requests I sent</span></div>
+    <div class="card"><strong>{{ pending_count }}</strong><span>waiting for my answer</span></div>
   </div>
 
-  <h3 class="section-title">My trips</h3>
-  <div class="trip-grid">
-    {% for trip in trips %}
+  <div class="row-head"><h2>My trips</h2></div>
+  <div class="tgrid">
+    {% for trip in trips_page %}
       {% include "trips/_trip_card.html" %}
     {% empty %}
       <p class="empty-note">You have not planned a trip yet. <a href="{% url 'trips:trip-create' %}">Plan one</a>.</p>
     {% endfor %}
   </div>
+  {% include "trips/_pager.html" with page=trips_page %}
 
   {% if co_owned %}
-    <h3 class="section-title">Trips I co-own</h3>
-    <div class="trip-grid">
+    <div class="row-head"><h2>Trips I co-own</h2></div>
+    <div class="tgrid">
       {% for trip in co_owned %}{% include "trips/_trip_card.html" %}{% endfor %}
     </div>
   {% endif %}
 
-  <h3 class="section-title">Requests to join my trips</h3>
-  {% for jr in received %}
-    <div class="panel request">
+  <div class="row-head"><h2>Requests to join my trips</h2></div>
+  {% for jr in received_page %}
+    <div class="card request-card">
       <p><strong>{% include "trips/_traveler.html" with t=jr.requester %}</strong> wants to join
          <a href="{{ jr.trip.get_absolute_url }}">{{ jr.trip.title }}</a>
          <span class="badge status-{{ jr.status }}">{{ jr.get_status_display }}</span></p>
       {% if jr.message %}<p class="meta">&ldquo;{{ jr.message }}&rdquo;</p>{% endif %}
       <p class="meta">Requested {{ jr.requested_at|date:"M j, Y" }}</p>
-      {% include "trips/_decide_buttons.html" with next=request.path %}
+      {% include "trips/_decide_buttons.html" with next=request.get_full_path %}
     </div>
   {% empty %}
     <p class="empty-note">No one has asked to join your trips yet.</p>
   {% endfor %}
+  {% include "trips/_pager.html" with page=received_page %}
 
-  <h3 class="section-title">Trips I asked to join</h3>
-  {% for jr in sent %}
-    <div class="panel request">
+  <div class="row-head"><h2>Trips I asked to join</h2></div>
+  {% for jr in sent_page %}
+    <div class="card request-card">
       <p><a href="{{ jr.trip.get_absolute_url }}">{{ jr.trip.title }}</a>
          <span class="badge status-{{ jr.status }}">{{ jr.get_status_display }}</span></p>
       <p class="meta">Requested {{ jr.requested_at|date:"M j, Y" }}</p>
@@ -59,4 +64,18 @@
   {% empty %}
     <p class="empty-note">You have not asked to join a trip yet. Browse <a href="{% url 'trips:trip-list-generic' %}">community trips</a>.</p>
   {% endfor %}
+  {% include "trips/_pager.html" with page=sent_page %}
+
+  {% if blocks %}
+    <div class="row-head"><h2>People you blocked</h2></div>
+    {% for b in blocks %}
+      <form method="post" action="{% url 'trips:unblock' b.blocked.pk %}" class="card request-card">
+        {% csrf_token %}
+        <p>{{ b.blocked.display_name }}</p>
+        <button class="btn secondary" type="submit">Unblock</button>
+      </form>
+    {% endfor %}
+  {% endif %}
+  <p class="meta"><a href="{% url 'trips:download-data' %}">Download my data</a> &middot;
+    <a href="{% url 'trips:delete-account' %}">Delete my account</a></p>
 {% endblock %}

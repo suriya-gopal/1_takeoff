@@ -1,5 +1,7 @@
 """Pages for the AI helpers. Only the trip's owner can use them."""
 
+from datetime import timedelta
+
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
@@ -9,7 +11,7 @@ from django.conf import settings
 
 from ..models import ItineraryItem, PackingTick, Traveler, Trip
 from ..views import visible_trips
-from . import ask, guardrails, itinerary, model, remote, retrieval, suggestions, telemetry, verify
+from . import answer_cache, ask, guardrails, itinerary, model, pick_notes, remote, retrieval, suggestions, telemetry, verify
 
 SESSION_KEY = "day_draft_{}"
 SLOT_LABELS = {"morning": "Morning", "afternoon": "Afternoon", "evening": "Evening"}
@@ -39,14 +41,20 @@ def owned_trip(request, pk):
 
 
 def days_for_display(drafts):
-    """Shape drafts for the template: one block per stop, one row per day."""
+    """Shape drafts for the template: one block per stop, one row per day, each slot with its notes."""
+    def slots(draft, i, day):
+        city = draft.stop.destination
+        date = draft.stop.trip.start_date + timedelta(days=draft.first_day + i - 1)
+        return [(SLOT_LABELS[s], day[s], draft.notes.get((i, s), ""),
+                 *pick_notes.pick_notes(day[s], city.name, city.country, date)) for s in guardrails.SLOTS]
+
     return [
         {
             "city": d.stop.destination.name,
             "days": [
                 {
                     "number": d.first_day + i,
-                    "slots": [(SLOT_LABELS[s], day[s], d.notes.get((i, s), "")) for s in guardrails.SLOTS],
+                    "slots": slots(d, i, day),
                 }
                 for i, day in enumerate(d.days)
             ],
@@ -68,7 +76,7 @@ def day_plan(request, pk):
         if drafts:
             itinerary.save_drafts(drafts)
             request.session.pop(key, None)
-            return redirect(trip.get_absolute_url() + "#days")
+            return redirect(trip.get_absolute_url() + "?tab=days#days")
         error, status = "That draft has expired. Please create a new one.", 400
 
     elif request.method == "POST" and form.is_valid():
@@ -102,6 +110,7 @@ def day_plan(request, pk):
         "trips/day_plan.html",
         {
             "trip": trip, "form": form, "plan": days_for_display(drafts), "error": error,
+            "drafted": sum(len(d.days) for d in drafts), "nights": sum(max(s.nights, 1) for s in trip.stops.all()),
             "place_check": request.session.get(key + "_check", "") if drafts else "",
         },
         status=status,
@@ -127,6 +136,7 @@ def refine_drafts(request, drafts, trip=None):
 
 
 SUGGESTION_KEY = "place_suggestions_{}"
+RATE_LIMITED_MESSAGE = "The assistant is busy right now. Please try again in a minute."   # the provider's own 429
 
 
 class SuggestionForm(forms.Form):
@@ -167,7 +177,9 @@ def place_suggestions(request, pk):
         chosen = next((s for s in stops if form.is_valid() and s.pk == form.cleaned_data["stop"]), None)
         if not form.is_valid() or chosen is None:
             error, status = "; ".join(e for errs in form.errors.values() for e in errs) or "Choose a city.", 400
-        elif not guardrails.allow_request(request.user.pk, settings.AI_API_REQUESTS_PER_HOUR, scope="api"):
+        elif (suggestions.cached_places(chosen, form.cleaned_data["category"], form.cleaned_data["interests"], trip) is None
+              and not guardrails.allow_request(request.user.pk, settings.AI_API_REQUESTS_PER_HOUR, scope="api")):
+            # Only a real call to the hosted service counts against the limit; a saved answer is free.
             telemetry.record(request, "places", status="rate_limited", runtime="hosted", trip=trip)
             error, status = "You have reached the hourly limit. Please try again later.", 429
         else:
@@ -179,6 +191,8 @@ def place_suggestions(request, pk):
                     places = suggestions.suggest_places(stop, category, form.cleaned_data["interests"], trip)
                 request.session[key] = {"stop_id": stop.pk, "category": category, "places": places}
                 saved = request.session[key]
+            except remote.RateLimited:
+                error, status = RATE_LIMITED_MESSAGE, 429
             except remote.ApiFailed:
                 error, status = "The assistant could not come up with suggestions this time. Please try again.", 502
 
@@ -206,13 +220,17 @@ def packing_list(request, pk):
     items, error, status = [], "", 200
     if not remote.configured():
         error, status = "The packing list is not set up on this server.", 503
-    elif not guardrails.allow_request(request.user.pk, settings.AI_API_REQUESTS_PER_HOUR, scope="api"):
+    elif (suggestions.cached_packing(trip) is None
+          and not guardrails.allow_request(request.user.pk, settings.AI_API_REQUESTS_PER_HOUR, scope="api")):
+        # Only a real call to the hosted service counts against the limit; a saved list is free.
         telemetry.record(request, "packing", status="rate_limited", runtime="hosted", trip=trip)
         error, status = "You have reached the hourly limit. Please try again later.", 429
     else:
         try:
             with telemetry.track(request, "packing", runtime="hosted", trip=trip):
                 items = suggestions.packing_list(trip)
+        except remote.RateLimited:
+            error, status = RATE_LIMITED_MESSAGE, 429
         except remote.ApiFailed:
             error, status = "The assistant could not put a list together this time. Please try again.", 502
     ticked = set(PackingTick.objects.filter(trip=trip, traveler=Traveler.for_user(request.user))
@@ -243,7 +261,7 @@ def packing_tick(request, pk):
 class AskForm(forms.Form):
     question = forms.CharField(
         max_length=ask.MAX_QUESTION_LENGTH * 2, label="Your question",
-        widget=forms.TextInput(attrs={"placeholder": "e.g. How do I get from the airport to Kyoto?", "size": 60}),
+        widget=forms.TextInput(attrs={"size": 60}),
     )
 
     def clean_question(self):
@@ -257,9 +275,19 @@ ASK_MESSAGES = {
     "no_guides": "We do not have travel guides for the cities on this trip yet.",
     "no_match": "The guides for this trip's cities do not cover that question. Try asking about getting around, "
                 "sights, food, seasons or costs.",
+    "not_covered": "Our guides do not answer that, so we will not guess. Check an official source.",
     "sources_only": "The assistant could not write an answer this time, so here are the guide passages that match "
                     "your question.",
 }
+
+
+def ask_message(result):
+    """The line shown above a result. A dropped reply keeps its passages, so say they are there to read."""
+    if not result:
+        return ""
+    if result["status"] == "not_covered" and result["sources"]:
+        return "We could not write an answer our guides fully back up, so read the guide passages below."
+    return ASK_MESSAGES.get(result["status"], "")
 
 
 @login_required
@@ -268,13 +296,22 @@ def ask_trip(request, pk):
     trip = get_object_or_404(visible_trips(request.user), pk=pk)
     form = AskForm(request.POST or None)
     result, error, status = None, "", 200
+    first = trip.stops.select_related("destination").first()
+    if first:   # the example in the empty box is about this trip, not some other city
+        form.fields["question"].widget.attrs["placeholder"] = f"e.g. How do I get from the airport into {first.destination.name}?"
 
     if request.method == "POST" and not form.is_valid():
         status = 400
         telemetry.record(request, "ask", status="refused", trip=trip, input_chars=len(request.POST.get("question", "")))
     elif request.method == "POST":
         question = form.cleaned_data["question"]
-        if not guardrails.allow_request(request.user.pk, settings.AI_ASK_PER_HOUR, scope="ask"):
+        cities = ask.trip_cities(trip)
+        saved = answer_cache.get(cities, question)
+        if saved:   # no model runs, so it is not counted against the hourly limit
+            result = saved
+            with telemetry.track(request, "ask", text=question, trip=trip) as call:
+                call.from_ask(result)
+        elif not guardrails.allow_request(request.user.pk, settings.AI_ASK_PER_HOUR, scope="ask"):
             telemetry.record(request, "ask", status="rate_limited", trip=trip, text=question)
             error, status = "You have reached the hourly limit for questions. Please try again later.", 429
         else:
@@ -282,12 +319,14 @@ def ask_trip(request, pk):
                 try:
                     result = ask.answer_question(trip, question)
                     call.from_ask(result)
+                    answer_cache.put(cities, question, result)
                 except retrieval.SearchUnavailable as exc:
                     error, status = str(exc), 503
                     call.status = "unavailable"
 
     return render(request, "trips/ask_trip.html", {
         "trip": trip, "form": form, "result": result, "error": error,
-        "message": ASK_MESSAGES.get(result["status"], "") if result else "",
+        "message": ask_message(result),
         "cities": ask.trip_cities(trip),
+        "gemini_fallback": settings.AI_ASK_GEMINI_FALLBACK,
     }, status=status)

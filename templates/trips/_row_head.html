@@ -1,0 +1,7 @@
+{# Title on the left, "See all" and two arrow buttons on the right. The arrows show from 768 px up and scroll the row below. #}
+<div class="row-head">
+  <h2>{{ title }}</h2>
+  <a href="{{ see_all }}">See all</a>
+  <button type="button" class="row-arrow" data-row-prev aria-label="Scroll {{ title }} left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="row-arrow" data-row-next aria-label="Scroll {{ title }} right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>

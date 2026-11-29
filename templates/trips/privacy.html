@@ -1,0 +1,49 @@
+{% extends "trips/base.html" %}
+{% block title %}Privacy · TakeOff{% endblock %}
+{% block content %}
+  <h1 class="page-title">Privacy</h1>
+  <p class="meta">What TakeOff keeps about you and where it goes.</p>
+
+  <h2 class="section-title">What we store</h2>
+  <p>Your username, email address, a password stored only as a hash, your travel profile, your trips and
+     the join requests you send or receive, and any reports and blocks you make. Reports are read only by the people
+     who run TakeOff. If you use the AI features we also keep a log of each use: which
+     feature, how long it took and roughly what it cost. For "Ask about this trip" the questions you ask are
+     stored too, so we can see how the feature is used and improve it. The text of a question is deleted after
+     90 days. <a href="{% url 'trips:download-data' %}">Download my data</a> gives you a copy of what we hold about you.</p>
+
+  <h2 class="section-title">Who sees your trips</h2>
+  <p>Public trips and the name on them are shown only to signed-in members.</p>
+
+  <h2 class="section-title">Share links</h2>
+  <p>A trip's owner can create a read-only link. Anyone who has it sees the trip's name, dates, cities and day plan,
+     but not who is travelling, your notes, bookings or budget. Stopping sharing switches the link off.</p>
+
+  <h2 class="section-title">Deleting your data</h2>
+  <p>The questions you ask are deleted with your account, together with your trips and join requests.
+     To delete your account, use <a href="{% url 'trips:delete-account' %}">Delete my account</a>, also linked at the bottom of your profile.</p>
+
+  <h2 class="section-title">What goes to Google's Gemini</h2>
+  <p>Place suggestions, packing lists and the check of drafted places are sent to Google's Gemini, on its
+     free tier. Google says that on the free tier it may use prompts to improve its products. Those prompts
+     contain only cities, dates and interests from your trip. They do not contain your name, email address or
+     messages. The day-by-day drafts run on a model inside TakeOff's own server and are not sent to Google.</p>
+  {% if gemini_fallback %}
+    <p>Answers to your questions are normally written by that same local model. When it is busy or unavailable,
+       your question may be sent, with passages from our guides, to Google's Gemini to be answered. Your name and
+       email address are not sent. Do not put personal details in a question.</p>
+  {% else %}
+    <p>The answers to your questions also run on TakeOff's own server and are not sent to Google{% if question_check %} while you wait for them{% endif %}.</p>
+  {% endif %}
+  {% if question_check %}
+    <p>To spot misuse, the text of saved questions is sent to Google's Gemini once a week, without your name or
+       email address. Anything it marks is read by the people who run TakeOff.</p>
+  {% endif %}
+
+  <h2 class="section-title">Who sees what</h2>
+  <p>Public trips are visible to other members. Private trips are visible only to you and to companions the
+     owner has accepted. We do not sell your data and we do not show ads.</p>
+
+  <p class="meta">See also the <a href="{% url 'trips:terms' %}">Terms</a>.</p>
+  <p class="meta"><em>This is a draft written for a course project. It is not legal advice.</em></p>
+{% endblock %}

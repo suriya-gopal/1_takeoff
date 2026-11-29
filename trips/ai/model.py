@@ -51,6 +51,13 @@ def _load():
     return _loaded["tokenizer"], _loaded["model"], _loaded["device"]
 
 
+def preload():
+    """Load the model now (at server start) instead of on the first draft."""
+    if settings.AI_LOCAL_ENABLED:
+        with _lock:
+            _load()
+
+
 def _encode(tokenizer, messages):
     """Apply the model's chat template; fold the system rules into the first user turn if unsupported."""
     try:
@@ -64,6 +71,11 @@ def _encode(tokenizer, messages):
         return tokenizer.apply_chat_template(
             merged, add_generation_prompt=True, return_tensors="pt", return_dict=True
         )
+
+
+def busy():
+    """True while another request is using the model, so a new one would have to wait."""
+    return _lock.locked()
 
 
 def generate_text(messages, max_new_tokens=400, sample=False):

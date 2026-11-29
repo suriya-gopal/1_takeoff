@@ -9,7 +9,7 @@ the foreign key relationships visible without leaving the record.
 
 from django.contrib import admin
 
-from .models import Destination, ItineraryItem, JoinRequest, Traveler, Trip, TripStop
+from .models import AIRequest, Block, Destination, ItineraryItem, JoinRequest, Report, Traveler, Trip, TripStop
 
 
 class TripStopInline(admin.TabularInline):
@@ -107,3 +107,49 @@ class JoinRequestAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     autocomplete_fields = ("trip", "requester")
     ordering = ("-requested_at",)
+
+
+@admin.register(Report)
+class ReportAdmin(admin.ModelAdmin):
+    """The review list: open reports first."""
+
+    list_display = ("created_at", "status", "reason", "trip", "traveler", "reporter", "details")
+    list_filter = ("status", "reason")
+    search_fields = ("trip__title", "traveler__display_name", "reporter__display_name", "details")
+    readonly_fields = ("reporter", "trip", "traveler", "reason", "details", "created_at")
+    actions = ["mark_resolved"]
+
+    @admin.action(description="Mark selected reports resolved")
+    def mark_resolved(self, request, queryset):
+        queryset.update(status=Report.RESOLVED)
+
+
+@admin.register(Block)
+class BlockAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "blocker", "blocked")
+
+
+class FlaggedFilter(admin.SimpleListFilter):
+    title = "marked for review"
+    parameter_name = "flagged"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "Marked")]
+
+    def queryset(self, request, queryset):
+        return queryset.exclude(flag_reason="") if self.value() == "yes" else queryset
+
+
+@admin.register(AIRequest)
+class AIRequestAdmin(admin.ModelAdmin):
+    """The usage log, read-only. "Marked for review" is filled by the weekly question check."""
+
+    list_display = ("created_at", "feature", "status", "query_text", "flag_reason")
+    list_filter = (FlaggedFilter, "feature", "status")
+    search_fields = ("query_text",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

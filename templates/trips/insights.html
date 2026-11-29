@@ -1,6 +1,7 @@
 {% extends "trips/base.html" %}
 {% load static %}
 {% block title %}Insights{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
 {% block content %}
   <h2 class="section-title">Where is everyone going?</h2>
   <p class="meta">What the TakeOff community is planning: the most popular destinations and the months people travel.</p>
@@ -8,10 +9,7 @@
   <figure class="chart">
     <div class="chart-canvas" data-chart-spec="{{ destinations_spec_url }}"
          role="img" aria-label="Bar chart of community trips for each destination"></div>
-    <noscript>
-      <img src="{% url 'trips:chart-trips-by-destination' %}" width="700" height="360"
-           alt="Stacked bar chart of the number of public and private trips for each destination">
-    </noscript>
+    <noscript><p class="empty-note">Turn on JavaScript to see this chart. The same numbers are in the table below.</p></noscript>
     <figcaption>Community trips per destination. Hover over a bar for the country and typical daily cost.</figcaption>
   </figure>
 
@@ -22,19 +20,23 @@
   </figure>
 
   <h3 class="section-title">The numbers behind the charts</h3>
+  <details class="numbers">
+    <summary>Show the numbers</summary>
   <div class="table-wrap">
-    <table class="data">
+    <table class="data stack">
       <thead><tr><th>Destination</th><th class="num">Community trips</th><th class="num">Trips you can see</th></tr></thead>
       <tbody>
         {% for d in rows %}
-          <tr><td>{{ d.name }}, {{ d.country }}</td><td class="num">{{ d.n_public }}</td><td class="num">{{ d.n_trips }}</td></tr>
+          <tr><td data-label="Destination">{{ d.name }}, {{ d.country }}</td><td class="num" data-label="Community trips">{{ d.n_public }}</td><td class="num" data-label="Trips you can see">{{ d.n_trips }}</td></tr>
         {% empty %}
           <tr><td colspan="3" class="muted"><em>No trips yet.</em></td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  </details>
 
+  {% if user.is_staff %}
   <div class="panel">
     <h3>Use the data</h3>
     <p class="meta">These feeds are open JSON, so you can chart them in your own tools.</p>
@@ -44,6 +46,7 @@
       {% endfor %}
     </ul>
   </div>
+  {% endif %}
 {% endblock %}
 
 {% block scripts %}

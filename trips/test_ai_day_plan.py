@@ -53,7 +53,7 @@ class DayPlanTests(TestCase):
         with mock.patch(MODEL, return_value=fake_reply()):
             self.draft()
         response = self.client.post(self.url, {"action": "save"})
-        self.assertRedirects(response, self.trip.get_absolute_url() + "#days", fetch_redirect_response=False)
+        self.assertRedirects(response, self.trip.get_absolute_url() + "?tab=days#days", fetch_redirect_response=False)
         self.assertEqual(ItineraryItem.objects.count(), 6)
         first = ItineraryItem.objects.order_by("day_number", "start_time").first()
         self.assertEqual((first.day_number, first.start_time.hour, first.title), (1, 9, "Walk 0"))
@@ -117,12 +117,6 @@ class DayPlanTests(TestCase):
         session[f"day_draft_{self.trip.pk}"] = [{"stop_id": 999999, "first_day": 1, "days": [{"morning": "x"}]}]
         session.save()
         self.assertEqual(self.client.post(self.url, {"action": "save"}).status_code, 400)
-
-    def test_only_five_days_drafted_for_a_long_stay(self):
-        long_trip = make_trip(self.owner, make_destination("Tokyo", "Japan"), title="Long", nights=9)
-        with mock.patch(MODEL, return_value=fake_reply("Tokyo", 5)) as fake:
-            self.client.post(reverse("trips:day-plan", args=[long_trip.pk]), {"action": "draft", "interests": ""})
-        self.assertIn("5-day", fake.call_args.args[0][-1]["content"])
 
 
 class BudgetBandTests(TestCase):

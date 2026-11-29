@@ -1,5 +1,7 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}Find places{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
 {% block content %}
   <h2 class="section-title">Find places &middot; {{ trip.title }}</h2>
   <p class="meta">Ideas for what to do and eat in each city. Add the ones you want now and schedule them later.</p>
@@ -7,8 +9,8 @@
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
   {% if notice %}<p class="meta" role="status">{{ notice }}</p>{% endif %}
 
-  <div class="panel">
-    <form method="post">
+  <div class="card ai-card">
+    <form method="post" data-wait>
       {% csrf_token %}
       <div><label for="stop">City</label>
         <select name="stop" id="stop">
@@ -19,20 +21,21 @@
           {% for value, label in categories.items %}<option value="{{ value }}"{% if value == category %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select></div>
       <div>{{ form.interests.label_tag }} {{ form.interests }}</div>
-      <p><button type="submit">Find places</button></p>
+      <p><button class="btn primary" type="submit">Find places</button></p>
+      <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>This can take a few seconds</p>
     </form>
   </div>
 
   {% if shown or only_free or only_gems %}
-    <p class="meta">Filter:
-      <a href="?{% if not only_free %}free=1{% endif %}{% if only_gems %}&gems=1{% endif %}">{% if only_free %}&#10003; {% endif %}Free only</a> &middot;
-      <a href="?{% if only_free %}free=1&{% endif %}{% if not only_gems %}gems=1{% endif %}">{% if only_gems %}&#10003; {% endif %}Hidden gems only</a>
+    <p class="chips" aria-label="Filter">
+      <a class="chip{% if only_free %} on{% endif %}" href="?{% if not only_free %}free=1{% endif %}{% if only_gems %}&gems=1{% endif %}">Free only</a>
+      <a class="chip{% if only_gems %} on{% endif %}" href="?{% if only_free %}free=1&{% endif %}{% if not only_gems %}gems=1{% endif %}">Hidden gems only</a>
     </p>
   {% endif %}
 
   <div class="trip-grid">
     {% for index, place in shown %}
-      <div class="trip-card">
+      <div class="card place-card">
         <p class="title">{{ place.name }}{% if place.hidden_gem %} <span class="badge">Hidden gem</span>{% endif %}</p>
         <p class="meta">{{ place.why }}</p>
         <p class="meta">{% if place.free %}Free{% else %}About ${{ place.cost_usd|floatformat:0 }} per person{% endif %}
@@ -41,11 +44,14 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="add">
           <input type="hidden" name="index" value="{{ index }}">
-          <button type="submit">+ Add</button>
+          <button class="btn secondary block" type="submit">+ Add</button>
         </form>
       </div>
     {% endfor %}
   </div>
   <p class="meta">Suggestions come from an AI assistant and can be wrong. Check opening times and details before you go.</p>
-  <p><a class="button secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
+  <p class="back-link"><a class="btn secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
+  <div class="float-bar">
+    <a class="btn primary" href="{{ trip.get_absolute_url }}?tab=days">View itinerary</a>
+  </div>
 {% endblock %}

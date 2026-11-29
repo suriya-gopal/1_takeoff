@@ -46,11 +46,14 @@ def user_prompt(city, days, interests, budget):
     return f"Plan a {days}-day trip to {city}. Interests: {interests}. Budget: {budget}."
 
 
-def build_messages(city, days, interests, budget):
+def build_messages(city, days, interests, budget, notes=""):
     """System rules, the worked examples as earlier turns, then the real request."""
     messages = [{"role": "system", "content": SYSTEM_PROMPT.format(site=settings.SITE_NAME)}]
     for trip, answer in EXAMPLES:
         messages.append({"role": "user", "content": user_prompt(trip["destination"], trip["days"], trip["interests"], trip["budget"])})
         messages.append({"role": "assistant", "content": json.dumps(answer)})
-    messages.append({"role": "user", "content": user_prompt(city, days, interests, budget)})
+    request = user_prompt(city, days, interests, budget)
+    if notes:
+        request += f"\nPrefer real places from these notes about {city}, and do not repeat one:\n{notes}"
+    messages.append({"role": "user", "content": request})
     return messages

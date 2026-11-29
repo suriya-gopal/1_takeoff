@@ -12,6 +12,8 @@ same time and kept in memory (60 chunks take well under a second to search). Wei
 and are cached on disk by `sentence-transformers`; nothing is written to the project folder.
 """
 
+import hashlib
+import os
 import re
 import threading
 from collections import defaultdict
@@ -93,6 +95,23 @@ def guide_cities():
     return sorted({c["city"] for c in load_chunks(max_words=0)})
 
 
+def guide_notes(name, country, max_words=150):
+    """
+    A short extract of one city's guide for the day-plan prompt: sights first, then neighborhoods and food, whole
+    sentences only, at most `max_words` words. '' when the city has no guide.
+    """
+    chunks = [c for c in load_chunks(max_words=0) if c["city"] == f"{name}, {country}"]
+    kept, used = [], 0
+    for word in ("sights", "neighborhood", "food"):
+        for chunk in (c for c in chunks if word in c["topic"].lower()):
+            for sentence in sentences(chunk["body"]):
+                size = len(sentence.split())
+                if used + size <= max_words and sentence not in kept and "TakeOff" not in sentence:
+                    kept.append(sentence)
+                    used += size
+    return " ".join(kept)
+
+
 def _pick_device():
     import torch
     if torch.cuda.is_available():
@@ -112,6 +131,43 @@ def _encode(embedder, texts):
     return np.asarray(vectors, dtype=np.float32)
 
 
+def _fingerprint(model_name, texts):
+    """Changes when the embedding model or any guide text changes, which makes a saved file out of date."""
+    return hashlib.sha1("\n".join([model_name] + texts).encode()).hexdigest()
+
+
+def _saved_matrix(model_name, texts):
+    """The chunk vectors saved by an earlier start, or None when there is no file or it is out of date."""
+    path = settings.AI_EMBEDDINGS_FILE
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        fingerprint = _fingerprint(model_name, texts)
+        with np.load(path, allow_pickle=False) as saved:
+            return saved["matrix"] if str(saved["fingerprint"]) == fingerprint else None
+    except Exception:  # damaged or unreadable file: just embed again
+        return None
+
+
+def _save_matrix(model_name, texts, matrix):
+    """Save the chunk vectors so the next start can skip embedding. Failing to save is not an error."""
+    path = settings.AI_EMBEDDINGS_FILE
+    if not path:
+        return
+    try:
+        fingerprint = _fingerprint(model_name, texts)
+        temp = path + ".tmp.npz"   # write beside the file, then swap, so a crash never leaves half a file
+        np.savez(temp, fingerprint=np.array(fingerprint), matrix=matrix)
+        os.replace(temp, path)
+    except OSError:
+        pass
+
+
+def preload():
+    """Load the embedding model and the guide vectors now (at server start) instead of on the first question."""
+    _get_index()
+
+
 def _get_index():
     """Load the embedding model and embed every chunk, once per process (and again only if the settings change)."""
     if not settings.AI_LOCAL_ENABLED:
@@ -122,7 +178,11 @@ def _get_index():
             try:
                 embedder = _index["embedder"] if _index.get("model") == key[0] else _load_embedder(key[0])
                 chunks = load_chunks()
-                matrix = _encode(embedder, [c["text"] for c in chunks])
+                texts = [c["text"] for c in chunks]
+                matrix = _saved_matrix(key[0], texts)
+                if matrix is None:
+                    matrix = _encode(embedder, texts)
+                    _save_matrix(key[0], texts, matrix)
             except Exception as exc:  # missing package, no network on first run, out of memory...
                 raise SearchUnavailable(f"The travel guide search could not be loaded: {exc}") from exc
             prefix = next((p for name, p in QUERY_PREFIXES.items() if name in key[0].lower()), "")

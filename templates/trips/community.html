@@ -1,0 +1,31 @@
+{% extends "trips/base.html" %}
+{% load static %}
+{% block title %}Community trips{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}"><link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
+{% block content %}
+  <h1 class="page-title">Community trips</h1>
+  <p class="meta">Trips travelers have posted for others to join.</p>
+
+  <nav class="seg" aria-label="Trip status">
+    <a href="{{ planned_url }}"{% if tab == 'planned' %} class="on" aria-current="page"{% endif %}>Planned</a>
+    <a href="{{ completed_url }}"{% if tab == 'completed' %} class="on" aria-current="page"{% endif %}>Completed</a>
+  </nav>
+  <nav class="filter-bar" aria-label="Filters and sort">
+    <div class="chips" aria-label="Filters">
+      {% for chip in chips %}<a class="chip{% if chip.on %} on{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>{% endfor %}
+    </div>
+    <div class="chips sort" aria-label="Sort by">
+      <span class="sort-label">Sort</span>
+      {% for s in sorts %}<a class="chip{% if s.on %} on{% endif %}" href="{{ s.url }}"{% if s.on %} aria-current="true"{% endif %}>{{ s.label }}</a>{% endfor %}
+    </div>
+  </nav>
+
+  <div class="tgrid" style="margin-top:.9rem" data-see-more>
+    {% for trip in trips %}
+      {% include "trips/_trip_card.html" with show_join=True %}
+    {% empty %}
+      <p class="hint">{% if tab == 'completed' %}No completed community trips yet.{% else %}No planned community trips match. Try removing a filter above, or <a href="{% url 'trips:trip-create' %}">post your own trip</a>.{% endif %}</p>
+    {% endfor %}
+  </div>
+  {% include "trips/_pager.html" with page=page_obj %}
+{% endblock %}

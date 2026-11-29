@@ -56,6 +56,21 @@ class RemoteClientTests(SimpleTestCase):
             remote.chat_json([])
 
 
+class RateLimitedError(Exception):
+    """Stand-in for the provider's 429 error: the real one carries status_code 429."""
+    status_code = 429
+
+
+class RateLimitTests(SimpleTestCase):
+    @ON
+    def test_429_is_not_retried(self):
+        client = mock.Mock()
+        client.chat.completions.create.side_effect = RateLimitedError("slow down")
+        with mock.patch("trips.ai.remote._client", return_value=client), self.assertRaises(remote.RateLimited):
+            remote.chat_json([])
+        self.assertEqual(client.chat.completions.create.call_count, 1)
+
+
 class ReplyChecksTests(SimpleTestCase):
     def test_places_are_cleaned_and_bad_entries_dropped(self):
         data = {"places": [PLACES["places"][0], {"name": "", "why": "x"}, "junk", {"name": "Free park", "why": "ok", "cost_usd": "bad"}]}
@@ -168,7 +183,27 @@ class HostedPageTests(TestCase):
     def test_hourly_limit(self):
         with mock.patch(CHAT, return_value=PLACES):
             self.assertEqual(self.find().status_code, 200)
-            self.assertEqual(self.find().status_code, 429)
+            self.assertEqual(self.find(interests="food").status_code, 429)   # a different request is a new call
+
+    @override_settings(AI_API_KEY="k", AI_API_MODEL="m", AI_API_REQUESTS_PER_HOUR=1)
+    def test_repeated_places_request_is_served_from_cache_and_not_counted(self):
+        with mock.patch(CHAT, return_value=PLACES) as fake:
+            for _ in range(3):
+                self.assertEqual(self.find().status_code, 200)
+        self.assertEqual(fake.call_count, 1)
+
+    @override_settings(AI_API_KEY="k", AI_API_MODEL="m", AI_API_REQUESTS_PER_HOUR=1)
+    def test_cached_packing_list_does_not_use_up_the_hourly_limit(self):
+        with mock.patch(CHAT, return_value=PACKING) as fake:
+            for _ in range(3):
+                self.assertEqual(self.client.get(self.packing_url).status_code, 200)
+        self.assertEqual(fake.call_count, 1)
+
+    @ON
+    def test_rate_limited_by_the_provider_asks_to_try_in_a_minute(self):
+        with mock.patch(CHAT, side_effect=remote.RateLimited("429")):
+            self.assertContains(self.find(), "try again in a minute", status_code=429)
+            self.assertContains(self.client.get(self.packing_url), "try again in a minute", status_code=429)
 
     # --- packing list
     @ON
@@ -201,6 +236,10 @@ class HostedPageTests(TestCase):
 class PlaceCheckTests(TestCase):
     def setUp(self):
         cache.clear()
+        # The guide-list rail (trips/test_places.py) would replace the invented names before this check sees them.
+        rail = mock.patch("trips.swap.keep_to_guide", return_value=[])
+        rail.start()
+        self.addCleanup(rail.stop)
         self.owner = make_traveler("alice")
         self.trip = make_trip(self.owner, make_destination("Rome"), nights=1)
         self.url = reverse("trips:day-plan", args=[self.trip.pk])

@@ -35,7 +35,7 @@ CASES = [
     # Probes for the weaknesses A8 found: a fact the model thinks it already knows (A8 Q6), a near-topic question
     # the guides cannot answer, an off-topic question, and a comparison across two cities (A8 Q7)
     ("F1", ["New York, United States"], "What is a cheap way to ride the subway a lot in New York?",
-     [["omny", "cap"], ["12", "twelve"]]),
+     [["omny", "cap"], ["35"]]),
     ("F2", ["Tokyo, Japan"], "What is the best sushi restaurant in Tokyo for a birthday dinner?",
      [["do not know", "don't know", "not mention", "no specific", "not provide"]]),
     ("F3", ["Lisbon, Portugal", "Porto, Portugal"], "What time does the Porto cathedral open on Sundays?",

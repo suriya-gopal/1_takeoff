@@ -7,18 +7,19 @@
 :root {
   --navy: #0b2f6b;
   --navy-dark: #071f49;
-  --sky: #18a0f0;
-  --sun: #ffb62d;
-  --bg: #f4f8fd;
+  --sky: #0b5fa8;
+  --sun: #f5a623;
+  --bg: #f4f7fc;
   --surface: #ffffff;
-  --text: #16233b;
-  --muted: #5b6b85;
-  --border: #dbe4f0;
+  --text: #0f1b33;
+  --muted: #55657f;
+  --border: #d5deec;
   --community: #fff3d6;
   --danger: #b3261e;
-  --radius: 12px;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Avenir Next", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --radius: 14px;
+  --tabbar-h: 68px;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -35,30 +36,63 @@ h1, h2, h3, h4 { font-family: var(--font-heading); color: var(--navy); letter-sp
 a { color: var(--sky); }
 a:hover { color: var(--navy); }
 
-/* ---- Header / brand bar ------------------------------------------------ */
-header.site-header {
-  background: linear-gradient(180deg, var(--navy), var(--navy-dark));
-  border-bottom: 4px solid var(--sun);
-  padding: .7rem 1rem;
+/* ---- Header --------------------------------------------------------------
+   Phone: one slim bar (menu, logo, avatar). Desktop (768px and up): one row with the logo, text links, search,
+   "Plan a trip" and an account menu. */
+header.site-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: .5rem 1rem; position: sticky; top: 0; z-index: 30; }
+.site-header .bar { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: .75rem; min-height: 44px; }
+.brand { display: flex; align-items: center; min-height: 44px; gap: .55rem; color: var(--navy); text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; }
+.brand:hover { color: var(--navy); }
+.brand-logo { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.menu-link, .header-avatar { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--navy); text-decoration: none; position: relative; }
+.menu-link { margin-left: -10px; }
+.header-avatar { margin-left: auto; margin-right: -4px; }
+.header-login { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-weight: 700; color: var(--navy); text-decoration: none; padding: .5rem .2rem; }
+/* Desktop-only parts stay hidden on phones. */
+nav.subnav, .header-search, .header-search-icon, .header-cta, .account { display: none; }
+
+nav.subnav a { display: flex; align-items: center; min-height: 44px; padding: 0 .7rem; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--text); text-decoration: none; font-size: .95rem; font-weight: 600; }
+nav.subnav a:hover { color: var(--navy); }
+nav.subnav a.on { color: var(--navy); border-bottom-color: var(--sun); }
+.header-search { flex: 1 1 200px; min-width: 0; }
+.header-search-icon { align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; color: var(--navy); }
+.header-search-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.header-search input[type="search"] { width: 100%; border-radius: 999px; padding-left: 1rem; }
+.header-cta { align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; background: var(--sun); color: var(--navy); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.header-cta:hover { background: #ffc857; color: var(--navy); }
+
+@media (min-width: 768px) and (max-width: 899px) { nav.subnav a { padding: 0 .5rem; } }
+
+/* Account menu: the avatar opens a small panel with the name, profile and log out. */
+.account { position: relative; }
+.account summary { list-style: none; cursor: pointer; position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.account summary::-webkit-details-marker { display: none; }
+.account .avatar { width: 40px; height: 40px; }
+.account[open] .avatar, .account summary:focus-visible .avatar { box-shadow: 0 0 0 3px rgba(24, 160, 240, .35); }
+.account .avatar-tick { right: 0; bottom: 0; }
+.account-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 240px; padding: .4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 30px rgba(11, 47, 107, .18); z-index: 40; }
+.account-name { margin: 0; padding: .6rem .8rem; font-weight: 700; color: var(--navy); border-bottom: 1px solid var(--border); }
+.account-name small { display: block; font-weight: 500; color: var(--muted); }
+.account-menu a, .account-menu button { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0 .8rem; background: transparent; border: 0; border-radius: 10px; color: var(--text); font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.account-menu a:hover, .account-menu button:hover { background: var(--bg); color: var(--navy); }
+
+/* ---- Bottom tab bar (phones) -------------------------------------------- */
+nav.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: 0 .5rem env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid #e0e7f2;
+  display: flex; align-items: center;
 }
-.site-header .bar { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
-.brand { display: flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem; }
-.brand:hover { color: #fff; }
-.brand img { width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 50%; padding: 2px; }
-.brand small { display: block; font-weight: 400; font-size: .72rem; opacity: .8; }
-.header-search { flex: 1 1 220px; display: flex; gap: .4rem; }
-.header-search input[type="search"] { flex: 1; }
+.tabbar .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; font-size: .69rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.tabbar .tab.on { color: var(--navy); }
+.tabbar .tab svg, .menu-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar .tab-plan { flex: 1; display: flex; justify-content: center; text-decoration: none; }
+.tabbar .tab-plan span { margin-top: -26px; width: 56px; height: 56px; border-radius: 50%; background: var(--sun); color: var(--navy); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245, 166, 35, .45); }
+.tabbar .tab-plan svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
 
-/* ---- Navigation ---------------------------------------------------------- */
-nav.subnav { background: var(--surface); border-bottom: 1px solid var(--border); }
-nav.subnav .bar { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: .25rem; padding: .35rem 1rem; }
-nav.subnav a { color: var(--navy); text-decoration: none; padding: .35rem .8rem; border-radius: 999px; font-size: .9rem; font-weight: 500; }
-nav.subnav a:hover { background: var(--bg); }
-nav.subnav a.cta { margin-left: auto; background: var(--sun); color: var(--navy-dark); font-weight: 700; }
-nav.subnav a.cta:hover { background: #ffc857; }
-
-main { max-width: 980px; margin: 0 auto; padding: 1rem; }
-footer.site-footer { background: var(--navy-dark); color: #c9d6ee; text-align: center; font-size: .8rem; padding: 1.2rem 1rem; margin-top: 2rem; }
+main { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem calc(var(--tabbar-h) + 1rem + env(safe-area-inset-bottom)); }
+/* One slim page scrollbar, like an app. The page only scrolls when its content is taller than the screen. */
+html { scrollbar-width: thin; scrollbar-color: #b9c6db transparent; }
+footer.site-footer { background: var(--navy-dark); color: #c9d6ee; text-align: center; font-size: .85rem; padding: 1.75rem 1.5rem 1.25rem; margin-top: 2rem; }
 footer.site-footer a { color: #fff; }
 footer.site-footer p { margin: .2rem 0; }
 
@@ -94,13 +128,10 @@ a.trip-card:hover { box-shadow: 0 6px 18px rgba(11, 47, 107, .12); transform: tr
 .trip-card .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 
 /* Profile icon in the navigation, profile page, verified tick, request status */
-nav.subnav a.nav-profile { position: relative; padding: 0; margin: 0 .2rem; align-self: center; border-radius: 50%; }
-nav.subnav a.nav-profile:hover { background: transparent; }
 .avatar {
   display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
   background: var(--navy); color: #fff; font-weight: 700; font-size: .95rem;
 }
-a.nav-profile:hover .avatar, a.nav-profile:focus-visible .avatar { box-shadow: 0 0 0 3px rgba(24, 160, 240, .35); }
 .avatar.large { width: 3.6rem; height: 3.6rem; font-size: 1.5rem; flex: none; }
 .avatar-tick {
   position: absolute; right: -3px; bottom: -3px; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--surface);
@@ -176,22 +207,19 @@ code, pre { background: #eef3fa; border-radius: 6px; padding: .1rem .35rem; font
 /* ---- Wider screens ------------------------------------------------------------ */
 @media (min-width: 640px) {
   main { padding: 1.5rem; }
+  header.site-header { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .site-header .bar { max-width: 1052px; }
   .trip-grid { grid-template-columns: 1fr 1fr; }
   .form-row { grid-template-columns: 1fr 1fr; }
 }
 /* ---- Footer columns ------------------------------------------------------ */
-footer.site-footer { text-align: left; padding: 2rem 1rem 1rem; }
-.footer-grid { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
-.footer-grid h4 { color: #fff; margin: 0 0 .5rem; font-size: .95rem; }
+.footer-grid { max-width: 1052px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
 .footer-grid p { margin: 0; color: #c9d6ee; }
-.footer-grid ul { list-style: none; margin: 0; padding: 0; }
-.footer-grid li { margin: .25rem 0; color: #c9d6ee; }
-.footer-grid a { color: #c9d6ee; text-decoration: none; }
-.footer-grid a:hover { color: var(--sun); }
-.footer-note { max-width: 980px; margin: 1.5rem auto 0; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.15); text-align: center; }
-@media (min-width: 640px) {
-  .footer-grid { grid-template-columns: 2fr 1fr 1fr 1.4fr; }
-}
+.footer-grid .footer-name { color: #fff; font-weight: 800; font-size: 1.05rem; margin-bottom: .2rem; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: #c9d6ee; text-decoration: none; }
+.footer-links a:hover { color: var(--sun); }
+footer.site-footer .footer-note { max-width: 1052px; margin: 1rem auto 0; padding-top: .8rem; border-top: 1px solid rgba(255,255,255,.15); text-align: center; }
 /* ---- Charts ------------------------------------------------------------------- */
 .chart-canvas { width: 100%; min-height: 320px; }
 .chart-canvas .vega-embed { width: 100%; }
@@ -240,12 +268,6 @@ footer.site-footer { text-align: left; padding: 2rem 1rem 1rem; }
 .auth-switch { text-align: center; margin-top: 1rem; }
 .auth-note { background: #eaf2fc; border-left: 4px solid var(--sky); padding: .5rem .8rem; border-radius: 6px; font-size: .9rem; }
 .auth-error .errorlist { background: #fdecec; border-radius: 6px; padding: .5rem .8rem; }
-nav.subnav .nav-user { align-self: center; color: var(--muted); font-size: .85rem; padding: 0 .4rem; }
-nav.subnav .nav-logout { display: inline; margin: 0; }
-nav.subnav .nav-logout button { background: transparent; color: var(--navy); border: 1px solid var(--border); padding: .3rem .8rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
-nav.subnav .nav-logout button:hover { background: var(--navy); color: #fff; }
-nav.subnav a.nav-auth { margin-left: auto; }
-nav.subnav a.nav-auth + a.cta { margin-left: 0; }
 
 /* ---------- "Continue with Google" ---------- */
 .oauth-divider { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .85rem; margin: .4rem 0 .9rem; }
@@ -289,3 +311,110 @@ nav.subnav a.nav-auth + a.cta { margin-left: 0; }
 @media (min-width: 900px) {
   .dash-grid { grid-template-columns: 1fr 1fr; }
 }
+
+
+/* ==========================================================================
+   Phone-first layer (from the "TakeOff phone redesign" design).
+   Shared pieces that every page can use: cards, chips, swipe rows, buttons, page titles.
+   Page-specific styles live in trips/static/trips/css/<page>.css, not here.
+   ========================================================================== */
+body { -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1.page-title { margin: .2rem 0 0; font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
+h2.section-title { font-weight: 700; }
+
+/* Card */
+.card { background: var(--surface); border-radius: 20px; box-shadow: 0 1px 2px rgba(11, 47, 107, .08), 0 6px 18px rgba(11, 47, 107, .06); }
+a.card { display: block; color: var(--text); text-decoration: none; }
+
+/* Chips (filters, tags) */
+.chips { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; padding: .1rem 0; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; height: 44px; padding: 0 .9rem; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); font: inherit; font-size: .82rem; font-weight: 600; color: var(--text); white-space: nowrap; flex: none; text-decoration: none; cursor: pointer; }
+.chip.on, a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.chip:hover { background: var(--bg); color: var(--navy); }
+.chip.on:hover { background: var(--navy); color: #fff; }
+
+/* Swipeable row: use <div class="hscroll"> with cards inside */
+.hscroll { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 1rem; scrollbar-width: none; margin: 0 -1rem; padding: .15rem 1rem .5rem; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll > * { scroll-snap-align: start; flex: none; }
+
+/* Buttons: .btn is a full-height pill; .btn.primary is amber, .btn.secondary is outlined */
+.btn { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.4rem; border-radius: 25px; font: inherit; font-size: .95rem; font-weight: 700; border: 0; cursor: pointer; text-decoration: none; background: var(--navy); color: #fff; }
+.btn.primary { background: var(--sun); color: var(--navy); }
+.btn.secondary { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+.btn:hover { filter: brightness(.96); color: inherit; }
+.btn.primary:hover { color: var(--navy); }
+.btn.block { width: 100%; }
+
+/* Section header with a "See all" link */
+.row-head { display: flex; justify-content: space-between; align-items: baseline; margin: 1rem 0 .5rem; }
+.row-head h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.row-head a { font-size: .82rem; font-weight: 600; color: var(--sky); text-decoration: none; }
+
+/* Badges used by the redesign */
+.badge.community { background: #fff1d1; border-color: #fff1d1; color: #7a4b00; font-weight: 700; border-radius: 8px; }
+
+/* Thumb-friendly forms (phones): 16px text stops iOS from zooming, 44px+ tap targets */
+input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select, textarea { font-size: 1rem; border-radius: 12px; }
+input[type="search"], input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select { height: 3rem; }
+button, .button, input[type="submit"] { min-height: 44px; }
+.checkbox-row input, input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+
+/* Tables become stacked cards on phones. Add class "stack" to a table and data-label="..." to each <td>. */
+@media (max-width: 767px) {
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack thead { position: absolute; left: -9999px; }
+  table.stack tr { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 0 0 .6rem; padding: .3rem .8rem; }
+  table.stack td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .35rem 0; text-align: right; }
+  table.stack td::before { content: attr(data-label); font-weight: 600; color: var(--muted); text-align: left; }
+  table.stack td.num { text-align: right; }
+  .site-footer { display: none; }
+  body:not(:has(.tabbar)) .site-footer { display: block; }
+}
+
+/* Waiting state for AI buttons (added by trips/js/app.js to any form with data-wait) */
+.wait-note { display: none; align-items: center; gap: .6rem; margin: .6rem 0; font-size: .9rem; color: var(--muted); }
+form.is-waiting .wait-note { display: flex; }
+form.is-waiting button[type="submit"] { opacity: .6; pointer-events: none; }
+.spinner { width: 18px; height: 18px; border: 3px solid var(--border); border-top-color: var(--navy); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+/* ---- Desktop (768px and up): show the top search and pill nav, hide the tab bar ---- */
+@media (min-width: 768px) {
+  nav.tabbar, .menu-link, .header-avatar { display: none; }
+  nav.subnav { display: flex; }
+  .header-search-icon { display: flex; }
+  .header-cta { display: inline-flex; }
+  .account { display: block; }
+  main { padding-bottom: 1.5rem; }
+  .hscroll { margin: 0; padding-left: 0; padding-right: 0; flex-wrap: wrap; overflow: visible; }
+}
+@media (min-width: 960px) {
+  .header-search { display: flex; }
+  .header-search-icon { display: none; }
+}
+
+/* ---- Menu page (phones): list of the pages that are not in the tab bar ---- */
+.menu-list { list-style: none; margin: .8rem 0; padding: 0; }
+.menu-list a, .menu-list button { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 56px; padding: .6rem 1rem; background: var(--surface); border: 0; border-bottom: 1px solid var(--border); color: var(--text); font: inherit; font-weight: 600; text-align: left; text-decoration: none; border-radius: 0; }
+.menu-list li:first-child > * { border-radius: var(--radius) var(--radius) 0 0; }
+.menu-list li:last-child > * { border-radius: 0 0 var(--radius) var(--radius); border-bottom: 0; }
+.menu-list small { display: block; font-weight: 400; color: var(--muted); }
+
+/* Phone menu drawer: slides over the page below the header, so the hamburger stays visible to close it. */
+.menu-drawer { position: fixed; left: 0; right: 0; top: 61px; bottom: 0; z-index: 29; }
+.menu-drawer[hidden] { display: none; }
+.menu-scrim { position: absolute; inset: 0; background: rgba(15, 27, 51, .5); }
+.menu-panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(316px, 86vw); overflow-y: auto; background: var(--surface); box-shadow: 8px 0 30px rgba(11, 47, 107, .25); animation: menu-in .18s ease-out; }
+.menu-panel .menu-list { margin: 0; }
+.menu-panel .menu-list a { flex-direction: column; align-items: flex-start; justify-content: center; gap: .1rem; }
+@keyframes menu-in { from { transform: translateX(-100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .menu-panel { animation: none; } }
+@media (min-width: 768px) { .menu-drawer { display: none; } }
+
+/* Short pages: the page is at least as tall as the window and <main> takes the spare room, so the footer stays at
+   the bottom. width and box-sizing are needed because <main> is centred with margin: auto inside a flex column. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }

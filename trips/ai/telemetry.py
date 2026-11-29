@@ -77,12 +77,15 @@ class Call:
         self.text = text
         self.city = ""
         self.search_ms = None
+        self.runtime = None   # set when a different model answered than the page expected
 
     def from_ask(self, result):
         """Fill in status, city and retrieval time from an `ask.answer_for_cities` result."""
         self.status = {"answered": "ok", "no_match": "no_match", "no_guides": "no_match",
+                       "not_covered": "no_match",
                        "sources_only": "fallback"}.get(result["status"], "failed")
         self.search_ms = result.get("search_ms")
+        self.runtime = result.get("runtime")
         if result.get("sources"):
             self.city = result["sources"][0]["city"].split(",")[0]    # "Rome, Italy" -> "Rome"
 
@@ -126,6 +129,6 @@ def track(request, feature, *, runtime="local", text="", trip=None):
         raise
     finally:
         record(
-            request, feature, status=call.status, runtime=runtime, text=text, trip=trip, city=call.city,
+            request, feature, status=call.status, runtime=call.runtime or runtime, text=text, trip=trip, city=call.city,
             latency_ms=round((time.perf_counter() - started) * 1000), search_ms=call.search_ms, tokens=usage.totals(),
         )

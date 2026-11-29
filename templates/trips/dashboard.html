@@ -89,14 +89,14 @@
       {% if section.id == "performance" %}
         <h4>Feature comparison</h4>
         <div class="table-wrap">
-          <table class="data">
+          <table class="data stack">
             <thead><tr><th>Feature</th><th class="num">Requests</th><th class="num">Mean s</th><th class="num">Median s</th><th class="num">95th pct s</th>
               <th class="num">Spread</th><th class="num">Slow outliers</th><th class="num">r (input length vs time)</th></tr></thead>
             <tbody>
               {% for f in summary.by_feature %}
-                <tr><td>{{ f.feature }}</td><td class="num">{{ f.requests }}</td><td class="num">{{ f.mean_s }}</td><td class="num">{{ f.median_s }}</td>
-                  <td class="num">{{ f.p95_s }}</td><td class="num">{{ f.spread_pct|default_if_none:"-" }}{% if f.spread_pct is not None %}%{% endif %}</td>
-                  <td class="num">{{ f.outliers }}</td><td class="num">{{ f.r_input|default_if_none:"-" }}</td></tr>
+                <tr><td data-label="Feature">{{ f.feature }}</td><td class="num" data-label="Requests">{{ f.requests }}</td><td class="num" data-label="Mean s">{{ f.mean_s }}</td><td class="num" data-label="Median s">{{ f.median_s }}</td>
+                  <td class="num" data-label="95th pct s">{{ f.p95_s }}</td><td class="num" data-label="Spread">{{ f.spread_pct|default_if_none:"-" }}{% if f.spread_pct is not None %}%{% endif %}</td>
+                  <td class="num" data-label="Slow outliers">{{ f.outliers }}</td><td class="num" data-label="r (input length vs time)">{{ f.r_input|default_if_none:"-" }}</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -104,10 +104,10 @@
       {% elif section.id == "behavior" %}
         <h4>Most common words in questions</h4>
         <div class="table-wrap">
-          <table class="data">
+          <table class="data stack">
             <thead><tr><th>Word</th><th class="num">Times asked</th></tr></thead>
             <tbody>
-              {% for t in summary.common_terms %}<tr><td>{{ t.term }}</td><td class="num">{{ t.count }}</td></tr>
+              {% for t in summary.common_terms %}<tr><td data-label="Word">{{ t.term }}</td><td class="num" data-label="Times asked">{{ t.count }}</td></tr>
               {% empty %}<tr><td colspan="2" class="muted"><em>No questions yet.</em></td></tr>{% endfor %}
             </tbody>
           </table>
@@ -115,12 +115,12 @@
       {% else %}
         <h4>Ten most token-heavy requests</h4>
         <div class="table-wrap">
-          <table class="data">
+          <table class="data stack">
             <thead><tr><th>Day</th><th>Feature</th><th>Topic</th><th class="num">Tokens</th><th class="num">Seconds</th><th class="num">Est. cost</th></tr></thead>
             <tbody>
               {% for r in summary.heaviest %}
-                <tr><td>{{ r.date }}</td><td>{{ r.feature }}</td><td>{{ r.topic }}</td><td class="num">{{ r.tokens }}</td>
-                  <td class="num">{{ r.seconds }}</td><td class="num">${{ r.cost|floatformat:5 }}</td></tr>
+                <tr><td data-label="Day">{{ r.date }}</td><td data-label="Feature">{{ r.feature }}</td><td data-label="Topic">{{ r.topic }}</td><td class="num" data-label="Tokens">{{ r.tokens }}</td>
+                  <td class="num" data-label="Seconds">{{ r.seconds }}</td><td class="num" data-label="Est. cost">${{ r.cost|floatformat:5 }}</td></tr>
               {% endfor %}
             </tbody>
           </table>

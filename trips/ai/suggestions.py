@@ -17,6 +17,7 @@ from . import guardrails, remote
 
 CATEGORIES = {ItineraryItem.ACTIVITY: "Places and things to do", ItineraryItem.FOOD: "Food"}
 PACKING_CACHE_SECONDS = 6 * 3600
+PLACES_CACHE_SECONDS = 6 * 3600
 
 PLACES_RULES = (
     "You are {site}'s travel assistant. Reply ONLY with JSON in this format: "
@@ -45,13 +46,35 @@ def places_messages(stop, category, interests, per_night):
             {"role": "user", "content": request}]
 
 
-def suggest_places(stop, category, interests, trip):
-    """Six place ideas for one stop; raises remote.ApiFailed when the reply is unusable."""
+def _cache_key(prefix, messages):
+    """The same request text gives the same key, so identical requests can share one saved reply."""
+    return prefix + hashlib.sha1(messages[-1]["content"].encode()).hexdigest()
+
+
+def _places_request(stop, category, interests, trip):
     per_night = int(trip.budget_max_usd / max(trip.duration_nights, 1))
-    data = remote.chat_json(places_messages(stop, category, interests, per_night))
-    places = guardrails.validate_places(data)
-    if not places:
-        raise remote.ApiFailed("No usable suggestions in the reply.")
+    messages = places_messages(stop, category, interests, per_night)
+    return messages, _cache_key("places-", messages)
+
+
+def cached_places(stop, category, interests, trip):
+    """The saved suggestions for this exact request, or None. Lets the view skip the hourly limit on a repeat."""
+    return cache.get(_places_request(stop, category, interests, trip)[1])
+
+
+def suggest_places(stop, category, interests, trip):
+    """
+    Six place ideas for one stop; raises remote.ApiFailed when the reply is unusable.
+
+    Identical requests are reused for six hours (like the packing list) to save calls.
+    """
+    messages, key = _places_request(stop, category, interests, trip)
+    places = cache.get(key)
+    if places is None:
+        places = guardrails.validate_places(remote.chat_json(messages))
+        if not places:
+            raise remote.ApiFailed("No usable suggestions in the reply.")
+        cache.set(key, places, PLACES_CACHE_SECONDS)
     return places
 
 
@@ -89,10 +112,15 @@ def packing_messages(trip):
             {"role": "user", "content": request}]
 
 
+def cached_packing(trip):
+    """The saved packing list for this exact trip, or None."""
+    return cache.get(_cache_key("packing-", packing_messages(trip)))
+
+
 def packing_list(trip):
     """The packing checklist for a trip. Identical requests are reused for six hours to save calls."""
     messages = packing_messages(trip)
-    key = "packing-" + hashlib.sha1(messages[-1]["content"].encode()).hexdigest()
+    key = _cache_key("packing-", messages)
     items = cache.get(key)
     if items is None:
         items = guardrails.validate_packing(remote.chat_json(messages))

@@ -1,6 +1,6 @@
 """Login, signup and logout, and which pages and APIs need a signed-in user."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -11,7 +11,7 @@ from .models import Traveler, Trip
 
 PROTECTED_PAGES = [
     "trip-list", "trip-search", "trip-create", "insights", "reports",
-    "export-trips-csv", "export-trips-json", "chart-trips-by-destination",
+    "export-trips-csv", "export-trips-json", "chart-trips-by-destination", "trip-list-generic", "trip-manual",
 ]
 PUBLIC_API = "api-insights-destinations"   # the one API anyone may call
 PROTECTED_APIS = [
@@ -24,18 +24,18 @@ PROTECTED_APIS = [
 class SignUpTests(TestCase):
     def test_signup_creates_account_and_profile_and_signs_in(self):
         resp = self.client.post(reverse("trips:signup"), {
-            "username": "carol", "email": "Carol@Illinois.edu",
+            "username": "carol", "agree": "on", "email": "Carol@Illinois.edu",
             "password1": "a-Strong-pass-123", "password2": "a-Strong-pass-123",
         })
         self.assertRedirects(resp, reverse("trips:home"))
         user = User.objects.get(username="carol")
         self.assertEqual(user.email, "carol@illinois.edu")
-        self.assertTrue(Traveler.objects.get(user=user).is_domain_verified)   # .edu address
+        self.assertFalse(Traveler.objects.get(user=user).is_domain_verified)  # typing a .edu address proves nothing
         self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
 
     def test_signup_returns_to_the_page_that_asked_for_login(self):
         resp = self.client.post(reverse("trips:signup"), {
-            "username": "dan", "email": "dan@example.com",
+            "username": "dan", "agree": "on", "email": "dan@example.com",
             "password1": "a-Strong-pass-123", "password2": "a-Strong-pass-123",
             "next": reverse("trips:trip-create"),
         })
@@ -43,7 +43,7 @@ class SignUpTests(TestCase):
 
     def test_signup_ignores_a_next_link_to_another_site(self):
         resp = self.client.post(reverse("trips:signup"), {
-            "username": "eve", "email": "eve@example.com",
+            "username": "eve", "agree": "on", "email": "eve@example.com",
             "password1": "a-Strong-pass-123", "password2": "a-Strong-pass-123",
             "next": "https://evil.example.com/",
         })
@@ -59,6 +59,33 @@ class SignUpTests(TestCase):
         self.assertIn("email", resp.context["form"].errors)
         self.assertIn("password2", resp.context["form"].errors)
         self.assertFalse(User.objects.filter(username="frank2").exists())
+
+
+class SignUpRulesTests(TestCase):
+    def post(self, **fields):
+        data = {"username": "grace", "email": "grace@example.com", "agree": "on",
+                "password1": "a-Strong-pass-123", "password2": "a-Strong-pass-123"}
+        data.update(fields)
+        return self.client.post(reverse("trips:signup"), data)
+
+    def test_username_must_be_unique_ignoring_case(self):
+        User.objects.create_user("Heidi", "heidi@example.com", "pw")
+        resp = self.post(username="heidi", email="other@example.com")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("username", resp.context["form"].errors)
+        self.assertEqual(User.objects.filter(username__iexact="heidi").count(), 1)
+
+    def test_must_agree_to_terms_and_privacy(self):
+        resp = self.post(agree="")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("agree", resp.context["form"].errors)
+        self.assertFalse(User.objects.filter(username="grace").exists())
+
+    def test_signup_page_links_to_terms_and_privacy(self):
+        resp = self.client.get(reverse("trips:signup"))
+        self.assertContains(resp, 'name="agree"')
+        self.assertContains(resp, reverse("trips:terms"))
+        self.assertContains(resp, reverse("trips:privacy"))
 
 
 class LoginLogoutTests(TestCase):
@@ -104,7 +131,7 @@ class ProtectionTests(TestCase):
         cls.private = make_trip(cls.alice, rome, "Secret Rome", date(2026, 6, 1), visibility=Trip.PRIVATE)
 
     def test_public_pages_open_without_login(self):
-        for name in ("home", "trip-list-generic", "trip-manual", "login", "signup"):
+        for name in ("home", "login", "signup"):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(f"trips:{name}")).status_code, 200)
 
@@ -166,7 +193,8 @@ class ProtectionTests(TestCase):
         self.client.force_login(user)
         rome = self.public.stops.first().destination
         resp = self.client.post(reverse("trips:trip-create"), {
-            "title": "First trip", "start_date": "2026-11-01", "end_date": "2026-11-04",
+            "title": "First trip", "start_date": (date.today() + timedelta(days=5)).isoformat(),
+            "end_date": (date.today() + timedelta(days=8)).isoformat(),
             "budget_min_usd": "100", "budget_max_usd": "200", "group_size": "1", "seats_open": "0",
             "stop_1": rome.pk,
         })

@@ -1,6 +1,6 @@
 """Every page and endpoint answers, and unknown addresses get the branded 404 page."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -40,3 +40,42 @@ class SiteRouteTests(SignedInMixin, TestCase):
         response = self.client.get(reverse("trips:home"))
         self.assertContains(response, reverse("trips:insights"))
         self.assertContains(response, reverse("trips:reports"))
+
+
+class LegalPageTests(TestCase):
+    def test_terms_and_privacy_cover_what_members_must_be_told(self):
+        terms = self.client.get(reverse("trips:terms"))
+        self.assertContains(terms, "can be wrong")
+        self.assertContains(terms, "not legal advice")
+        privacy = self.client.get(reverse("trips:privacy"))
+        self.assertContains(privacy, "questions you ask")
+        self.assertContains(privacy, "deleted with your account")
+        self.assertContains(privacy, "Gemini")
+        self.assertContains(privacy, "improve its products")
+        self.assertContains(privacy, "only cities, dates and interests")
+        self.assertContains(privacy, "not legal advice")
+
+
+class FinishedTripsTests(TestCase):
+    """Seed trips are dated in the past: a planned trip whose end date has passed is moved to Completed."""
+
+    def setUp(self):
+        owner, rome = make_traveler(), make_destination()
+        public = dict(visibility=Trip.PUBLIC, status=Trip.PLANNED, seats_open=1)
+        self.old = make_trip(owner, rome, "Old trip", date.today() - timedelta(days=30), nights=5, **public)
+        self.future = make_trip(owner, rome, "Future trip", date.today() + timedelta(days=30), nights=5, **public)
+        self.private = make_trip(owner, rome, "Old draft", date.today() - timedelta(days=30), nights=5)
+
+    def test_only_finished_planned_trips_are_completed(self):
+        self.assertEqual(Trip.complete_finished(), 1)
+        for trip in (self.old, self.future, self.private):
+            trip.refresh_from_db()
+        self.assertEqual((self.old.status, self.future.status, self.private.status),
+                         (Trip.COMPLETED, Trip.PLANNED, Trip.DRAFT))
+
+    def test_community_planned_tab_hides_finished_trips(self):
+        self.client.force_login(make_traveler("reader").user)
+        planned = self.client.get(reverse("trips:trip-list-generic"))
+        self.assertContains(planned, "Future trip")
+        self.assertNotContains(planned, "Old trip")
+        self.assertContains(self.client.get(reverse("trips:trip-list-generic") + "?tab=completed"), "Old trip")

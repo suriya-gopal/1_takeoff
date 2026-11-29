@@ -14,6 +14,15 @@
     }
   };
 
+  // Charts are as wide as their box ("container" width). Turning the phone sideways or resizing the
+  // window changes the box, so each chart is told to measure it again.
+  var views = [];
+  var timer;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { views.forEach(function (v) { v.resize().run(); }); }, 150);
+  });
+
   function showError(el, text) {
     el.innerHTML = '<p class="empty-note">' + text + "</p>";
   }
@@ -28,7 +37,7 @@
         var spec = payload.charts[el.getAttribute("data-dash-chart")];
         if (!spec) { showError(el, "This chart is not available."); return; }
         spec.datasets = { rows: payload.rows };
-        vegaEmbed(el, spec, options).catch(function () { showError(el, "This chart could not be drawn."); });
+        vegaEmbed(el, spec, options).then(function (result) { views.push(result.view); }).catch(function () { showError(el, "This chart could not be drawn."); });
       });
     })
     .catch(function () {

@@ -1,0 +1,56 @@
+/* Plan-a-trip form: three steps on one page (steps are switched by trips/js/plan.js). */
+.plan-form { max-width: 560px; margin: 0 auto; }
+.plan-progress { margin: .2rem 0 .4rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.plan-bars { display: flex; gap: 6px; margin-bottom: 1rem; }
+.plan-bars span { flex: 1; height: 5px; border-radius: 3px; background: var(--border); }
+.plan-bars span.on { background: var(--navy); }
+.plan-step { margin-bottom: 1rem; }
+.plan-step .meta { margin: .2rem 0 1rem; }
+.plan-step + .plan-step { margin-top: 2rem; }
+.plan-form .field { margin-bottom: 1rem; }
+.plan-form .field label { margin-top: 0; }
+.plan-form .field select + select, .plan-form .field select + .errorlist + select { margin-top: .5rem; }
+.plan-form input, .plan-form select { width: 100%; }
+.plan-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.plan-form fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+.plan-form legend { font-weight: 600; font-size: .88rem; color: var(--navy); margin-bottom: .4rem; padding: 0; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; }
+
+/* Mood chips: the real checkbox is hidden and its label looks like a chip. */
+.mood-chips .chip { position: relative; margin: 0; font-weight: 600; }
+.mood-chips .chip input { position: absolute; opacity: 0; width: 100%; height: 100%; left: 0; top: 0; margin: 0; cursor: pointer; }
+.mood-chips .chip:has(input:checked) { background: var(--navy); border-color: var(--navy); color: #fff; }
+.mood-chips .chip:has(input:focus-visible) { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+/* Toggle rows (round trip, companions): the checkbox is the switch. */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; margin-bottom: .8rem; }
+.toggle-row label { margin: 0; flex: 1; color: var(--text); }
+.toggle-row small { display: block; font-weight: 400; color: var(--muted); }
+.switch { position: relative; width: 52px; height: 32px; flex: none; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.switch i { position: absolute; inset: 0; border-radius: 16px; background: var(--border); transition: background .15s; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.switch input:checked + i { background: var(--navy); }
+.switch input:checked + i::after { transform: translateX(20px); }
+.switch input:focus-visible + i { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+/* Number stepper (group size, seats): - [n] +. The buttons are added by plan.js. */
+.stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.stepper-row label { margin: 0; }
+.stepper-row[hidden] { display: none; }
+.stepper { display: inline-flex; align-items: center; gap: .6rem; }
+.stepper input { width: 4rem; text-align: center; font-weight: 700; font-size: 1.1rem; }
+.stepper button { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--surface); color: var(--navy); border: 1px solid var(--border); font-size: 1.3rem; line-height: 1; }
+.stepper button:hover { background: var(--bg); color: var(--navy); }
+
+/* Next/submit bar: stays in view above the phone tab bar. */
+.plan-actions { position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); display: flex; gap: .6rem; padding: .7rem 0; background: var(--bg); border-top: 1px solid var(--border); z-index: 5; }
+.plan-actions .btn { flex: 1; }
+.plan-actions [hidden] { display: none; }
+@media (min-width: 768px) { .plan-actions { bottom: 0; } }
+
+/* With JavaScript only the current step shows. */
+.plan-form.steps .plan-step { display: none; margin-top: 0; }
+.plan-form.steps .plan-step.current { display: block; }
+.plan-form.steps .plan-progress, .plan-form.steps .plan-bars { display: flex; }
+.plan-form:not(.steps) .plan-progress, .plan-form:not(.steps) .plan-bars { display: none; }

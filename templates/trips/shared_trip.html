@@ -1,0 +1,23 @@
+{% extends "trips/base.html" %}
+{% load static %}
+{% block title %}{{ trip.title }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
+{% block content %}
+  <h1 class="page-title">{{ trip.title }}</h1>
+  <p class="meta">{{ trip.start_date }} to {{ trip.end_date }} &middot; {{ trip.duration_nights }} night{{ trip.duration_nights|pluralize }}
+     &middot; a read-only view of this plan</p>
+  <p>{% for stop in stops %}{{ stop.destination.name }}{% if not forloop.last %} &rarr; {% endif %}{% endfor %}</p>
+
+  <div class="day-list">
+  {% for day in days %}
+    <div class="card day-card">
+      <p class="title">Day {{ day.number }} &middot; {{ day.date|date:"D, M j" }}{% if day.city %} &middot; {{ day.city }}{% endif %}</p>
+      {% for item in day.items %}
+        <p class="slot"><strong>{% if item.start_time %}{{ item.start_time|time:"H:i" }}{% else %}{{ item.slot }}{% endif %}</strong> &middot; {{ item.title }}</p>
+      {% empty %}
+        <p class="meta">Nothing planned yet.</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+{% endblock %}

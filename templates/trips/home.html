@@ -1,53 +1,99 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}TakeOff{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}">{% endblock %}
 {% block content %}
-  <h2 class="section-title">Plan your next trip</h2>
-  <p class="meta">Build an itinerary, browse trips other travelers have posted, and find companions
-     before you book.</p>
+  {% if user.is_authenticated %}
+    <h1 class="page-title greeting">Where to next, {{ user.first_name|default:user.username }}?</h1>
+  {% else %}
+    <section class="card landing">
+      <h1>Plan together. Travel together.</h1>
+      <p>Build an itinerary, browse trips other travelers have posted, and find companions before you book.</p>
+      <a class="btn primary" href="{% url 'trips:signup' %}">Sign up to plan a trip</a>
+      <a class="btn secondary" href="{% url 'trips:login' %}">Log in</a>
+    </section>
+  {% endif %}
 
-  <p>
-    {% if user.is_authenticated %}
-      <a class="button" href="{% url 'trips:trip-create' %}">Plan a trip</a>
-      <a class="button secondary" href="{% url 'trips:trip-search' %}">Search community trips</a>
-    {% else %}
-      <a class="button" href="{% url 'trips:signup' %}">Sign up to plan a trip</a>
-      <a class="button secondary" href="{% url 'trips:login' %}">Log in</a>
+  {% if user.is_authenticated %}{# Search needs a login, so a visitor gets the sign-up buttons above instead. #}
+  <form class="home-search" role="search" action="{% url 'trips:trip-search' %}" method="get">
+    <label for="home-q" style="position:absolute;left:-9999px">Search trips</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input id="home-q" type="search" name="q" placeholder="Destination, dates or budget" enterkeyhint="search" autocomplete="off">
+  </form>
+  <div class="chips home-chips" aria-label="Search by">
+    <a class="chip on" href="{% url 'trips:trip-search' %}">Anywhere</a>
+    <a class="chip" href="{% url 'trips:trip-search' %}#dates">Dates</a>
+    <a class="chip" href="{% url 'trips:trip-search' %}#budget">Budget</a>
+    <a class="chip" href="{% url 'trips:trip-search' %}#budget">Group size</a>
+  </div>
+  {# Desktop only (hidden on phones in home.css): three large entry points. Ask lives on a trip page, so it needs a trip. #}
+  <nav class="home-tiles" aria-label="Start here">
+    <a class="card tile" href="{% url 'trips:trip-create' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <b>Plan a trip</b>
+      <span>Pick cities, dates and a budget, then build the days.</span>
+    </a>
+    <a class="card tile" href="{% url 'trips:trip-list-generic' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5M16 5.3a3.2 3.2 0 010 5.9M18 14c2 .6 3.5 2.4 3.5 5"/></svg>
+      <b>Community trips</b>
+      <span>See trips other travelers posted and ask to join.</span>
+    </a>
+    <a class="card tile" href="{% if next_trip %}{% url 'trips:ask-trip' next_trip.pk %}{% else %}{% url 'trips:trip-list' %}{% endif %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z"/></svg>
+      <b>Ask about a trip</b>
+      <span>{% if next_trip %}Questions about {{ next_trip.title }}, answered from the guides.{% else %}Open one of your trips, then ask it a question.{% endif %}</span>
+    </a>
+  </nav>
+  {% endif %}
+
+  {% if next_trip %}
+    <a class="card next-trip" href="{{ next_trip.get_absolute_url }}">
+      <span class="next-count">{% if days_to_go == 0 %}<strong>NOW</strong>{% else %}<strong>{{ days_to_go }}</strong><span>DAY{{ days_to_go|pluralize:",S" }}</span>{% endif %}</span>
+      <span class="next-text">
+        <small>YOUR NEXT TRIP</small>
+        <b>{{ next_trip.title }}</b>
+        <span class="next-when">{{ next_trip.start_date|date:"M j" }} to {{ next_trip.end_date|date:"M j" }} &middot; {{ next_trip.duration_nights }} night{{ next_trip.duration_nights|pluralize }}</span>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    {% if days_to_go == 0 %}
+      <section class="card today-plan">
+        <h2>Today&rsquo;s plan</h2>
+        {% if today_items %}
+          <ul>{% for item in today_items %}<li>{% if item.start_time %}{{ item.start_time|time:"g:i A" }} &middot; {% endif %}{{ item.title }}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="meta">Nothing is planned for today yet. <a href="{{ next_trip.get_absolute_url }}">Open the trip</a> to add something.</p>
+        {% endif %}
+      </section>
     {% endif %}
-  </p>
+  {% endif %}
 
-  <!-- Popular destinations: the trip counts come from a database Count(), not hard-coded numbers. -->
-  <h3 class="section-title">Popular destinations</h3>
-  <div class="trip-grid">
-    {% for d in popular %}
-      <a class="trip-card" href="{% if user.is_authenticated %}{% url 'trips:trip-search' %}?q={{ d.name|urlencode }}{% else %}{% url 'trips:trip-list-generic' %}{% endif %}">
-        <p class="title">{{ d.name }}, {{ d.country }}</p>
-        <p class="meta">{{ d.n_trips }} trip{{ d.n_trips|pluralize }} &middot; about ${{ d.avg_daily_cost_usd|floatformat:0 }}/day</p>
+  {% if like_yours %}
+    {% url 'trips:trip-list-generic' as all_trips %}{% include "trips/_row_head.html" with title="Trips like yours" see_all=all_trips %}
+    <div class="hscroll row-scroll">{% for trip in like_yours %}{% include "trips/_trip_card.html" %}{% endfor %}</div>
+  {% endif %}
+
+  {% url 'trips:trip-list-generic' as all_trips %}{% if user.is_authenticated %}{% url 'trips:insights' as recommended_all %}{% else %}{% url 'trips:signup' as recommended_all %}{% endif %}
+  {% include "trips/_row_head.html" with title="Recommended for you" see_all=recommended_all %}
+  <div class="hscroll row-scroll">
+    {% for d in recommended %}
+      <a class="card dest-card" href="{% if user.is_authenticated %}{% url 'trips:trip-search' %}?q={{ d.name|urlencode }}{% else %}{% url 'trips:signup' %}{% endif %}">
+        <span class="code">{{ d.iata_code|default:d.name|slice:":3"|upper }}</span>
+        <b>{{ d.name }}</b>
+        <span class="cost">About ${{ d.avg_daily_cost_usd|floatformat:0 }} a day</span>
       </a>
     {% empty %}
       <p class="empty-note">No destinations have trips yet.</p>
     {% endfor %}
   </div>
 
-  <!-- Community-posted trips: public trips only. -->
-  <h3 class="section-title">Community-posted trips</h3>
-  <div class="trip-grid">
-    {% for trip in trips %}
-      <a class="trip-card" href="{{ trip.get_absolute_url }}">
-        <span class="badge community">Community</span>
-        <span class="seats">{{ trip.seats_open }} seat{{ trip.seats_open|pluralize }} left</span>
-        <p class="title">{{ trip.title }}</p>
-        <p class="route">
-          {% for stop in trip.stops.all %}{{ stop.destination.name }}{% if not forloop.last %} &rarr; {% endif %}{% empty %}Route not set yet{% endfor %}
-        </p>
-        <p class="meta">{{ trip.start_date }} &ndash; {{ trip.end_date }}</p>
-      </a>
-    {% empty %}
-      <p class="empty-note">No public trips posted yet &mdash; be the first!</p>
-    {% endfor %}
+  {% if user.is_authenticated %}
+  {% include "trips/_row_head.html" with title="Community trips" see_all=all_trips %}
+  <div class="hscroll row-scroll">
+    {% for trip in community %}{% include "trips/_trip_card.html" %}
+    {% empty %}<p class="empty-note">No public trips posted yet &mdash; be the first!</p>{% endfor %}
   </div>
-
-  <p class="meta" style="margin-top:1rem;">
-    <a href="{% url 'trips:trip-list-generic' %}">See all community trips &rarr;</a>
-    {% if user.is_authenticated %}&middot; <a href="{% url 'trips:trip-list' %}">See every trip &rarr;</a>{% endif %}
-  </p>
+  {% else %}
+    <p class="empty-note"><a href="{% url 'trips:login' %}">Log in</a> or <a href="{% url 'trips:signup' %}">sign up</a> to see the trips travelers have posted.</p>
+  {% endif %}
 {% endblock %}

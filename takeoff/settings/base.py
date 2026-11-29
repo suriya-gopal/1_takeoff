@@ -119,8 +119,44 @@ ACCOUNT_LOGOUT_REDIRECT_URL = LOGOUT_REDIRECT_URL
 # The JSON feeds under /api/ are public and read-only. Allowing the Vega editor's origin lets anyone
 # chart them at https://vega.github.io/editor/ without a proxy.
 CORS_ALLOWED_ORIGINS = ['https://vega.github.io']
+
+# How many times one address may call the public (no sign-in) API in an hour.
+PUBLIC_API_PER_HOUR = env.int('PUBLIC_API_PER_HOUR', default=120)
+BEHIND_PROXY = False   # production.py reads it from the environment
 CORS_URLS_REGEX = r'^/api/.*$'
 CORS_ALLOW_METHODS = ['GET', 'HEAD', 'OPTIONS']
+
+
+# Cache
+# The per-hour AI limits and the saved Places/Packing replies live in the cache. The default cache keeps
+# them in each server process's own memory, so with more than one process (gunicorn workers) every
+# process would count separately and a restart would forget everything. DatabaseCache keeps them in one
+# database table that all processes share. Create the table once with:  python manage.py createcachetable
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'takeoff_cache',
+    }
+}
+
+
+# Email (only used to send password reset links). With EMAIL_HOST_USER set, mail goes through that account
+# (for Gmail, EMAIL_HOST_PASSWORD is an "app password"). Without it, messages are printed in the server's
+# terminal: fine for development, but nothing reaches a real inbox.
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST_USER
+                 else 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'TakeOff <no-reply@localhost>'
+
+
+# Database: PostgreSQL. The default is a local database named "takeoff", reached as your own computer user
+# (create it once with `createdb takeoff`). DATABASE_URL in .env points anywhere else, for example
+# postgres://user:password@host:5432/takeoff on a server.
+DATABASES = {'default': env.db('DATABASE_URL', default='postgres://localhost:5432/takeoff')}
 
 
 # AI features
@@ -131,6 +167,11 @@ SITE_NAME = 'TakeOff'   # the product name used in prompts and messages
 AI_LOCAL_ENABLED = env.bool('AI_LOCAL_ENABLED', default=True)
 AI_LOCAL_MODEL = env('AI_LOCAL_MODEL', default='HuggingFaceTB/SmolLM2-1.7B-Instruct')
 AI_LOCAL_TIMEOUT_SECONDS = env.int('AI_LOCAL_TIMEOUT_SECONDS', default=120)
+# Load the on-device models when the server starts (runserver or gunicorn only; never for tests, migrate or
+# other commands) so the first question is not slow. Set AI_PRELOAD=False to load on first use instead.
+AI_PRELOAD = env.bool('AI_PRELOAD', default=True)
+# Guide embeddings are saved here so a restart does not compute them again. Empty = do not save.
+AI_EMBEDDINGS_FILE = env('AI_EMBEDDINGS_FILE', default=str(BASE_DIR / 'takeoff' / 'guide_embeddings.npz'))
 # Drafts each member may request per hour (the model is slow and memory-hungry).
 AI_DRAFTS_PER_HOUR = env.int('AI_DRAFTS_PER_HOUR', default=10)
 
@@ -145,6 +186,9 @@ AI_ASK_CHUNK_WORDS = env.int('AI_ASK_CHUNK_WORDS', default=60)  # max words per 
 AI_ASK_MIN_SCORE = env.float('AI_ASK_MIN_SCORE', default=0.50)  # best chunk below this = "not covered"
 AI_ASK_MAX_NEW_TOKENS = env.int('AI_ASK_MAX_NEW_TOKENS', default=150)
 AI_ASK_PER_HOUR = env.int('AI_ASK_PER_HOUR', default=20)       # questions per member per hour
+# Both send member questions to Google's Gemini, so both are off unless switched on. The privacy page changes with them.
+AI_ASK_GEMINI_FALLBACK = env.bool('AI_ASK_GEMINI_FALLBACK', default=False)   # answer when the local model is busy or off
+AI_QUESTION_CHECK = env.bool('AI_QUESTION_CHECK', default=False)             # weekly `manage.py check_questions`
 
 # Hosted language-model service (place suggestions, packing list, place checks).
 # Works with any provider that offers an OpenAI-compatible endpoint. Leave AI_API_KEY empty to switch these

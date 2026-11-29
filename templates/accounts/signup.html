@@ -1,8 +1,10 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}Sign up &middot; TakeOff{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/auth.css' %}">{% endblock %}
 {% block content %}
   <section class="auth-card panel">
-    <h2 class="section-title">Create your account</h2>
+    <h1 class="page-title">Create your account</h1>
     <p class="meta">Post your trips, find companions and join trips other travelers have planned.</p>
 
     <form method="post" action="{% url 'trips:signup' %}" novalidate>
@@ -12,6 +14,7 @@
       <div>{{ form.email.label_tag }} {{ form.email }} {{ form.email.errors }}<span class="helptext">{{ form.email.help_text }}</span></div>
       <div>{{ form.password1.label_tag }} {{ form.password1 }} {{ form.password1.errors }}</div>
       <div>{{ form.password2.label_tag }} {{ form.password2 }} {{ form.password2.errors }}<span class="helptext">Enter the same password again.</span></div>
+      <div class="agree-row">{{ form.agree }} <label for="{{ form.agree.id_for_label }}">I agree to the <a href="{% url 'trips:terms' %}">Terms</a> and <a href="{% url 'trips:privacy' %}">Privacy</a></label> {{ form.agree.errors }}</div>
       <input type="hidden" name="next" value="{{ next }}">
       <p><button type="submit" class="auth-submit">Sign up</button></p>
     </form>

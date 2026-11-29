@@ -4,7 +4,7 @@ Forms for user input.
 * TripForm        -> the "Plan your trip" form (dates, budget range, group size,
                      "Looking for travel companions?" checkbox, ordered stops).
 * JoinRequestForm -> the "Request to join" form on a trip page.
-* SignUpForm      -> the "Create an account" form (username, email, password twice).
+* SignUpForm      -> the "Create an account" form (username, email, password twice, agree to the terms).
 
 Both are ModelForms: Django builds the fields from the model, validates them, and
 form.save() writes the row. Extra checks in clean() turn database constraint
@@ -15,8 +15,13 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.utils import timezone
 
+from .ai.itinerary import MAX_DRAFT_DAYS
 from .models import Destination, JoinRequest, Trip, TripStop
+
+
+MAX_TRIP_NIGHTS = 60   # longer than this is almost certainly a typo in a date
 
 
 class TripForm(forms.ModelForm):
@@ -29,11 +34,22 @@ class TripForm(forms.ModelForm):
         help_text="Tick to post this trip publicly so others can request to join.",
     )
 
+    # Mood chips on the form. Only the words in Trip.MOODS are accepted; they are saved on the trip
+    # as "Food, Culture" and added to the AI day-plan prompt (see ai/itinerary.draft_trip).
+    moods = forms.MultipleChoiceField(
+        required=False,
+        choices=[(m, m) for m in Trip.MOODS],
+        widget=forms.CheckboxSelectMultiple,
+        label="What are you into?",
+    )
+
     # Three ordered pickers keep the route order (stop 1, 2, 3); each one becomes
     # a TripStop row.
     stop_1 = forms.ModelChoiceField(Destination.objects.all(), label="Stop 1")
-    stop_2 = forms.ModelChoiceField(Destination.objects.all(), required=False, label="Stop 2 (optional)")
-    stop_3 = forms.ModelChoiceField(Destination.objects.all(), required=False, label="Stop 3 (optional)")
+    stop_2 = forms.ModelChoiceField(Destination.objects.all(), required=False, label="Stop 2 (optional)",
+                                    widget=forms.Select(attrs={"aria-label": "Stop 2 (optional)"}))
+    stop_3 = forms.ModelChoiceField(Destination.objects.all(), required=False, label="Stop 3 (optional)",
+                                    widget=forms.Select(attrs={"aria-label": "Stop 3 (optional)"}))
 
     class Meta:
         model = Trip
@@ -41,17 +57,34 @@ class TripForm(forms.ModelForm):
         fields = [
             "title", "start_date", "end_date",
             "budget_min_usd", "budget_max_usd", "group_size", "seats_open",
+            "origin_city", "round_trip",
         ]
         labels = {
             "budget_min_usd": "Budget minimum (USD)",
             "budget_max_usd": "Budget maximum (USD)",
             "seats_open": "Seats open for companions",
+            "origin_city": "Leaving from",
+            "round_trip": "Round trip",
         }
+        help_texts = {"round_trip": "Return to your starting city"}
         widgets = {
             # type="date" gives the browser's date picker instead of a text box.
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "end_date": forms.DateInput(attrs={"type": "date"}),
+            # inputmode brings up the number pad on a phone; autocomplete lets the phone offer a saved city.
+            "title": forms.TextInput(attrs={"autocomplete": "off", "enterkeyhint": "next"}),
+            "origin_city": forms.TextInput(attrs={"autocomplete": "address-level2", "enterkeyhint": "next", "placeholder": "e.g. Chicago"}),
+            "budget_min_usd": forms.NumberInput(attrs={"inputmode": "numeric", "min": 0, "step": 50}),
+            "budget_max_usd": forms.NumberInput(attrs={"inputmode": "numeric", "min": 0, "step": 50}),
+            "group_size": forms.NumberInput(attrs={"inputmode": "numeric", "min": 1}),
+            "seats_open": forms.NumberInput(attrs={"inputmode": "numeric", "min": 0}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The seats box only shows when "looking for companions" is on, so it can arrive empty (= 0 seats).
+        self.fields["seats_open"].required = False
+        self.fields["group_size"].widget.attrs["min"] = 1  # Django would otherwise put the model's 0 here
 
     def clean_title(self):
         """Strip stray spaces around the title."""
@@ -59,11 +92,17 @@ class TripForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if cleaned.get("seats_open") is None:
+            cleaned["seats_open"] = 0
         start, end = cleaned.get("start_date"), cleaned.get("end_date")
         low, high = cleaned.get("budget_min_usd"), cleaned.get("budget_max_usd")
 
-        if start and end and end < start:
-            self.add_error("end_date", "The trip cannot end before it starts.")
+        if start and start < timezone.localdate():
+            self.add_error("start_date", "The trip cannot start in the past.")
+        if start and end and end <= start:
+            self.add_error("end_date", "The trip must end after it starts.")
+        elif start and end and (end - start).days > MAX_TRIP_NIGHTS:
+            self.add_error("end_date", f"Trips can be at most {MAX_TRIP_NIGHTS} nights long.")
         if low is not None and high is not None and high < low:
             self.add_error("budget_max_usd", "Maximum budget must be at least the minimum.")
 
@@ -77,6 +116,21 @@ class TripForm(forms.ModelForm):
                 self.add_error("seats_open", "Open at least 1 seat if you are looking for companions.")
         return cleaned
 
+    def stops_with_nights(self):
+        """[(city, nights)] in route order: the trip's nights are split across the cities, at least 1 each."""
+        cities = [self.cleaned_data[k] for k in ("stop_1", "stop_2", "stop_3") if self.cleaned_data.get(k)]
+        total = (self.cleaned_data["end_date"] - self.cleaned_data["start_date"]).days
+        per_stop, extra = divmod(total, len(cities))
+        return [(city, max(1, per_stop + (1 if i < extra else 0))) for i, city in enumerate(cities)]
+
+    def long_stop_note(self):
+        """A note when the trip is longer than the days one AI draft covers, otherwise ''."""
+        nights = sum(nights for _, nights in self.stops_with_nights())
+        if nights <= MAX_DRAFT_DAYS:
+            return ""
+        return (f"The AI drafts up to {MAX_DRAFT_DAYS} days per trip. This one has {nights} nights, so draft the "
+                "other days one at a time on the Days tab.")
+
     @transaction.atomic
     def save(self, commit=True):
         """Save the trip AND its ordered stops together, or neither (atomic)."""
@@ -84,16 +138,13 @@ class TripForm(forms.ModelForm):
         looking = self.cleaned_data["looking_for_companions"]
         trip.visibility = Trip.PUBLIC if looking else Trip.PRIVATE
         trip.status = Trip.PLANNED if looking else Trip.DRAFT
+        trip.moods = ", ".join(self.cleaned_data["moods"])
         if not looking:
             trip.seats_open = 0
 
         if commit:
             trip.save()
-            stops = [self.cleaned_data[k] for k in ("stop_1", "stop_2", "stop_3") if self.cleaned_data.get(k)]
-            # Split the trip's nights across the cities; every stop gets at least 1.
-            per_stop, extra = divmod(trip.duration_nights, len(stops))
-            for i, city in enumerate(stops):
-                nights = max(1, per_stop + (1 if i < extra else 0))
+            for i, (city, nights) in enumerate(self.stops_with_nights()):
                 TripStop.objects.create(trip=trip, destination=city, position=i + 1, nights=nights)
         return trip
 
@@ -124,6 +175,13 @@ class JoinRequestForm(forms.ModelForm):
                 raise forms.ValidationError("No seats left on this trip.")
             if requester and requester == self.trip.owner:
                 raise forms.ValidationError("You cannot request to join your own trip.")
+            # One request per person per trip. Only a declined request can be sent again, and only
+            # until the owner has declined this person MAX_DECLINES times.
+            earlier = JoinRequest.objects.filter(trip=self.trip, requester=requester).first() if requester else None
+            if earlier and earlier.status != JoinRequest.DECLINED:
+                raise forms.ValidationError("You have already asked to join this trip.")
+            if earlier and earlier.decline_count >= JoinRequest.MAX_DECLINES:
+                raise forms.ValidationError("The owner has declined your requests, so you cannot ask again.")
         return cleaned
 
     def save(self, commit=True):
@@ -141,7 +199,14 @@ class SignUpForm(UserCreationForm):
 
     email = forms.EmailField(
         required=True,
-        help_text="Use your university email (.edu) to get the verified tick on your trips.",
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),  # email keyboard, and the phone can offer its address
+        help_text="For the verified tick, use Continue with Google with your university (.edu) address.",
+    )
+    # Not stored: it only has to be ticked. The Terms and Privacy pages say what we keep.
+    agree = forms.BooleanField(
+        required=True,
+        label="I agree to the Terms and Privacy",
+        error_messages={"required": "Please tick the box to agree to the Terms and Privacy."},
     )
 
     class Meta(UserCreationForm.Meta):

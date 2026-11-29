@@ -1,7 +1,7 @@
 """Input cleaning, output checks and the draft rate limit."""
 
 from django.core.cache import cache
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 from .ai import guardrails
 
@@ -55,7 +55,7 @@ class ReplyChecksTests(SimpleTestCase):
         self.assertEqual(len(out[0]["morning"]), guardrails.MAX_ITEM_LENGTH)
 
 
-class RateLimitTests(SimpleTestCase):
+class RateLimitTests(TestCase):   # the cache is a database table, so these tests need the database
     def setUp(self):
         cache.clear()
 
@@ -66,3 +66,9 @@ class RateLimitTests(SimpleTestCase):
     def test_limit_is_per_member(self):
         guardrails.allow_request(1, 1)
         self.assertTrue(guardrails.allow_request(2, 1))
+
+
+class CacheSettingTests(SimpleTestCase):
+    def test_cache_is_the_shared_database_cache(self):
+        from django.conf import settings
+        self.assertTrue(settings.CACHES["default"]["BACKEND"].endswith("db.DatabaseCache"))

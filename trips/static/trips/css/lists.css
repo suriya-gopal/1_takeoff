@@ -1,0 +1,11 @@
+/* Long lists and tables: "Show the numbers" toggle, and "See more" for trip cards on phones. */
+.numbers { margin: .8rem 0; }
+.numbers > summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--navy); cursor: pointer; }
+.numbers > summary::before { content: "\25B8"; margin-right: .5rem; }
+.numbers[open] > summary::before { content: "\25BE"; }
+.see-more { display: none; }
+
+@media (max-width: 767px) {
+  .see-more-closed > :nth-child(n+7) { display: none; }
+  .see-more { display: block; width: 100%; min-height: 44px; margin: .8rem 0; }
+}

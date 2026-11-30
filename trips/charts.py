@@ -9,6 +9,7 @@ Chart definitions are served as JSON from /insights/specs/ so the page, and anyo
 experimenting in the Vega editor, always chart the live feeds.
 """
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncMonth
@@ -16,7 +17,8 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 
-from .access import api_login_required
+from .access import api_login_required, client_address
+from .ai import guardrails
 from .models import Destination, Trip
 from .views import destination_popularity
 
@@ -87,8 +89,10 @@ def api_destination_summary(request):
 
         {"destination": "Rome", "country": "Italy", "public_trips": 3, "avg_daily_cost_usd": 125.0}
 
-    Every other API still requires login (see trips/access.py).
+    Every other API still requires login (see trips/access.py). Each address may call it PUBLIC_API_PER_HOUR times.
     """
+    if not guardrails.allow_request(client_address(request), settings.PUBLIC_API_PER_HOUR, scope="public"):
+        return JsonResponse({"error": "Too many requests. Please try again in an hour."}, status=429)
     return JsonResponse(destination_summary(), safe=False)
 
 
@@ -127,6 +131,7 @@ def destination_chart_spec(data_url, max_value=1):
             "color": {
                 "field": "country", "type": "nominal", "title": "Country",
                 "scale": {"range": CHART_COLORS},
+                "legend": {"orient": "bottom", "columns": 3},
             },
             "tooltip": [
                 {"field": "destination", "title": "Destination"},

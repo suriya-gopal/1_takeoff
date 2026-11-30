@@ -20,6 +20,10 @@ class ApiFailed(Exception):
     """The service was unreachable or did not return usable JSON."""
 
 
+class RateLimited(ApiFailed):
+    """The service said we are asking too fast (HTTP 429). Retrying at once only makes it worse."""
+
+
 def configured():
     return bool(settings.AI_API_KEY and settings.AI_API_MODEL)
 
@@ -33,6 +37,21 @@ def _client():
         timeout=settings.AI_API_TIMEOUT_SECONDS,
         max_retries=0,
     )
+
+
+def chat_text(messages, max_tokens=900):
+    """Send chat messages once and return the reply as plain text."""
+    if not configured():
+        raise ApiNotConfigured("The hosted assistant is not set up on this server.")
+    try:
+        reply = _client().chat.completions.create(
+            model=settings.AI_API_MODEL, messages=messages, max_tokens=max_tokens, temperature=0.3,
+        )
+        if getattr(reply, "usage", None):
+            usage.add(reply.usage.prompt_tokens, reply.usage.completion_tokens)
+        return reply.choices[0].message.content or ""
+    except Exception as exc:
+        raise ApiFailed(f"The hosted assistant did not answer: {exc}") from exc
 
 
 def chat_json(messages, max_tokens=900):
@@ -49,6 +68,8 @@ def chat_json(messages, max_tokens=900):
                 usage.add(reply.usage.prompt_tokens, reply.usage.completion_tokens)
             data = guardrails.extract_json(reply.choices[0].message.content or "")
         except Exception as exc:  # network error, bad key, rate limit at the provider...
+            if getattr(exc, "status_code", None) == 429:
+                raise RateLimited("The hosted assistant is rate limiting us.") from exc
             last_error = exc
             continue
         if isinstance(data, dict):

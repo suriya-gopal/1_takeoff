@@ -45,7 +45,7 @@ or CPU.
 
 **How the output is generated** (`trips/ai/retrieval.py`, `trips/ai/ask.py`):
 
-1. The guides (`trips/ai/knowledge/destination_guides.md`, 12 cities, 40 paragraphs) are split into 86 section-aware
+1. The guides (`trips/ai/knowledge/destination_guides.md`, 40 cities, 220 paragraphs) are split into 269 section-aware
    chunks of at most 60 words, cut at sentence ends, each starting with `City, Country / Topic:`. They are embedded
    once, the first time anyone asks, and kept in memory.
 2. The question is embedded and compared (cosine similarity) only with the chunks of the trip's cities.
@@ -73,7 +73,7 @@ flowchart LR
     V --> G1[Guardrails<br/>clean, length, injection,<br/>rate limit]
     G1 --> CT[Trip's cities<br/>from TripStop rows]
     CT --> E[Embed question<br/>all-mpnet-base-v2]
-    KB[(Destination guides<br/>86 chunks, 60 words,<br/>embedded once)] --> S
+    KB[(Destination guides<br/>269 chunks, 60 words,<br/>embedded once)] --> S
     E --> S[Cosine search<br/>trip's cities only, top 3]
     S --> T{Best score<br/>at least 0.50?}
     T -- no --> M1[Not covered by<br/>the guides]
@@ -94,7 +94,8 @@ Pattern: User Query → Embedding → Vector Search → Retrieved Context → LL
 | `trips/ai/ask.py` | Question checks, prompt, generation, reply checks, unsupported numbers |
 | `trips/ai/retrieval.py` | Guide parsing and chunking, embedding model, in-memory vector index, filtered search |
 | `trips/ai/model.py` | The shared on-device SmolLM2 (load once, lock, time limit), also used by day-by-day drafts |
-| `trips/ai/knowledge/destination_guides.md` | Knowledge base (the A8 dataset) |
+| `trips/ai/knowledge/destination_guides.md` | Knowledge base: the A8 dataset, extended from 12 to 40 cities (new sections drawn from Wikivoyage, CC BY-SA 4.0) |
+| `trips/ai/pick_notes.py` | "Why this / Watch out" under drafted picks (text checks, no model) |
 | `templates/trips/ask_trip.html` | The page |
 | `trips/test_ai_ask.py` | 25 tests with stand-in models (access, guardrails, statuses, chunking) |
 | `trips/management/commands/evaluate_ask.py` | Runs the evaluation cases with the real models, writes `docs/ai_eval/` |
@@ -169,7 +170,36 @@ threshold harder to set.
 | Timeout / large output | Generation stops at `AI_LOCAL_TIMEOUT_SECONDS` and 150 tokens; answer trimmed to 700 characters | `test_answer_cleaning` |
 | Numbers the sources do not contain | Answer shown with a "Check this" warning listing them | `test_numbers_not_in_the_sources_are_flagged` |
 
+**Guard rails on the answer (November 2026).** Both are checked against the whole guide of the trip's cities.
+A question naming something the guide never mentions is answered "our guides do not answer that" without calling the
+model. After generation, any sentence with a name or number the guide lacks is removed, along with follow-on
+sentences that point back at it; if nothing is left, the page says the guides do not answer. On 21 real-model
+questions this removed the invented sushi restaurants, wrong Metro stations, out-of-date MetroCard prices and wrong
+Seattle months. It cannot catch a wrong claim made only of words the guide does use. If the first sentence of a
+reply is removed the whole reply goes, because what is left can say the opposite of the guide. The cost: "How do I get
+from the airport to Kyoto?" got one sentence with the correct train and an invented bullet train from Itami Airport,
+so the page showed the guide passages instead of an answer. The New York subway
+question was also dropped, rightly: the model recommended an unlimited MetroCard, which is no longer sold.
+
+**Guide check (29 November 2026).** Dated claims were checked with web searches, mostly search summaries rather than
+every official page. Corrected: Lisbon's lifts and transit card, Venice's day-visitor fee, the Pantheon and Trevi
+Fountain prices.
+
+**Places only from the guide.** `trips/places_data.py` lists places for each of the 40 cities, and a test requires
+every one to appear in that city's guide. A day draft that names something the guide lacks is rewritten to a listed
+place (on a run for Chicago, Washington DC, Naples and Rome this changed 9 of 24 slots). **Swap** on a drafted,
+unbooked pick offers two listed places the trip does not use yet; no model is asked, and day, time and cost stay.
+
 ### 1.5 Evaluation of the integrated feature
+
+The tables in this section were measured on the original 12-city guides. After the guides grew to 40 cities
+(November 2026), 15 questions (the ones below plus six on new cities) were run on the real models with 3, 4 and 5
+chunks of 60 words and 3 of 90 words. The keyword-based answer scores out of 10 were 6.43, 5.83, 6.43 and 6.23, so
+the settings were left at 3 chunks of 60 words. SmolLM2 still invents restaurant names when the guides have none
+(the page flags them) and sometimes adds a wrong detail, such as a ferry to Pompeii.
+
+Day-by-day drafts are now given up to 150 words of the city's guide (sights, neighborhoods, food). On a run for
+Chicago, Washington DC and Naples the picks were clearly closer to real places, with one wrong item left.
 
 `python manage.py evaluate_ask` sends each test case through the same code path as the page (`check_question` →
 `answer_for_cities`) with the real models, on an Apple Silicon Mac (Apple GPU), and saves the results in `docs/ai_eval/`
@@ -189,6 +219,9 @@ probes for the weaknesses A8 found:
 | F2 | Tokyo | What is the best sushi restaurant in Tokyo for a birthday dinner? | Not in the guides: say so |
 | F3 | Lisbon, Porto | What time does the Porto cathedral open on Sundays? | Not in the guides: say so |
 | F4 | Lisbon, Porto | Which is cheaper per day, Lisbon or Porto? | Porto, about $85 against $95 (A8's comparison case) |
+
+Guide correction, 29 Nov 2026: the MTA's page states the OMNY cap as 35 dollars in seven days, not 12 rides. The
+guide and the F1 expected fact now say so. The results below are from before that change.
 
 **Results with the final settings** (mpnet, 60-word chunks, top-k 3, threshold 0.50). Verdicts are ours after
 reading each answer; "unsupported" is the app's own check.
@@ -287,7 +320,8 @@ Open a trip you own and choose **Draft my days** (`/trips/<id>/days/`).
 ### 2.1 How it works
 
 1. The member optionally describes their interests and ticks "Traveling with kids".
-2. For each stop on the route the server asks the model for one plan covering that stop's nights (up to 5 days per stop).
+2. For each stop on the route the server asks the model for that stop's nights, up to 5 days per request. A trip gets
+   at most 15 drafted days; a longer one shares them between its cities. If a later request fails, earlier days are kept.
 3. The reply is checked. If it is unusable the server retries (up to 3 attempts, the later ones with a little randomness).
 4. The draft is shown for review. Nothing is stored until the member presses **Save to my itinerary**, which creates
    normal itinerary items at 09:00, 14:00 and 19:00 for each day.
@@ -384,6 +418,8 @@ python manage.py check_local_model
 | Setting (in `.env`) | Default | Meaning |
 |---|---|---|
 | `AI_LOCAL_ENABLED` | `True` | Turn the on-device model off on hosts that cannot hold it |
+| `AI_PRELOAD` | `True` | Load both models when `runserver` or `gunicorn` starts (in a background thread) so the first question is not slow; tests, `migrate` and other commands never load them. With several gunicorn workers each one loads its own copy, so use one worker or set `False` |
+| `AI_EMBEDDINGS_FILE` | `takeoff/guide_embeddings.npz` | Where the guide vectors are saved so a restart does not recompute them (rebuilt automatically when the guides or the embedding model change; empty = do not save) |
 | `AI_LOCAL_MODEL` | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | Any chat-tuned causal model on the Hugging Face Hub |
 | `AI_LOCAL_TIMEOUT_SECONDS` | `120` | Longest a single generation may run |
 | `AI_DRAFTS_PER_HOUR` | `10` | Drafts per member per hour |

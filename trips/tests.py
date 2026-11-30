@@ -4,7 +4,7 @@ Model constraints, pages, search, forms and the JSON API.
 Run with:  python manage.py test trips
 """
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth.models import User
 from django.db.models import ProtectedError
@@ -96,7 +96,7 @@ class TripDataTestCase(SignedInMixin, TestCase):
 
         def make(title, dest, **kw):
             trip = Trip.objects.create(
-                owner=cls.alice, title=title, start_date=date(2026, 5, 1), end_date=date(2026, 5, 8), **kw)
+                owner=cls.alice, title=title, start_date=date(2027, 5, 1), end_date=date(2027, 5, 8), **kw)  # ahead of today, or complete_finished() would close it
             TripStop.objects.create(trip=trip, destination=dest, position=1, nights=7)
             return trip
 
@@ -168,15 +168,17 @@ class ChartTests(TripDataTestCase):
         Trip.objects.all().delete()
         self.assertEqual(self.client.get(reverse("trips:chart-trips-by-destination")).status_code, 200)
 
-    def test_insights_page_has_alt_text_and_caption(self):
+    def test_insights_page_has_text_description_and_caption(self):
         resp = self.client.get(reverse("trips:insights"))
-        self.assertContains(resp, "alt=")
+        self.assertContains(resp, 'aria-label="Bar chart')
         self.assertContains(resp, "<figcaption>")
 
 
 class FormTests(TripDataTestCase):
     def valid_trip_data(self, **over):
-        data = {"title": "Roman weekend", "start_date": "2026-11-01", "end_date": "2026-11-08",
+        # Dates are counted from today, because the form refuses a trip that starts in the past.
+        start = date.today() + timedelta(days=30)
+        data = {"title": "Roman weekend", "start_date": start.isoformat(), "end_date": (start + timedelta(days=7)).isoformat(),
                 "budget_min_usd": "800", "budget_max_usd": "1200", "group_size": "2", "seats_open": "2",
                 "stop_1": self.rome.pk, "stop_2": self.lisbon.pk, "looking_for_companions": "on"}
         data.update(over)
@@ -202,17 +204,61 @@ class FormTests(TripDataTestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertFalse(Trip.objects.filter(title="Roman weekend").exists())
 
+    def test_trip_cannot_start_in_the_past(self):
+        yesterday = date.today() - timedelta(days=1)
+        resp = self.client.post(reverse("trips:trip-create"), self.valid_trip_data(
+            start_date=yesterday.isoformat(), end_date=date.today().isoformat()))
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("start_date", resp.context["form"].errors)
+        self.assertFalse(Trip.objects.filter(title="Roman weekend").exists())
+
+    def test_trip_cannot_be_longer_than_60_nights(self):
+        start = date.today() + timedelta(days=10)
+        resp = self.client.post(reverse("trips:trip-create"), self.valid_trip_data(
+            start_date=start.isoformat(), end_date=(start + timedelta(days=61)).isoformat()))
+        self.assertIn("end_date", resp.context["form"].errors)
+        ok = self.client.post(reverse("trips:trip-create"), self.valid_trip_data(
+            start_date=start.isoformat(), end_date=(start + timedelta(days=60)).isoformat(), stop_2=""))
+        self.assertEqual(ok.status_code, 302)
+
     def test_join_request_post_creates_row_then_redirects(self):
         url = self.public.get_absolute_url()
         resp = self.client.post(url, {"message": "Count me in"})
         self.assertRedirects(resp, url)
         self.assertEqual(JoinRequest.objects.get(trip=self.public, requester=self.bob).message, "Count me in")
 
-    def test_join_request_twice_updates_instead_of_duplicating(self):
+    def test_asking_again_while_a_request_exists_is_refused(self):
         url = self.public.get_absolute_url()
         self.client.post(url, {"message": "one"})
-        self.client.post(url, {"message": "two"})
+        resp = self.client.post(url, {"message": "two"})
+        self.assertEqual(resp.status_code, 400)
         self.assertEqual(JoinRequest.objects.filter(trip=self.public).count(), 1)
+        self.assertEqual(JoinRequest.objects.get(trip=self.public).message, "one")
+
+    def test_accepted_companion_cannot_reset_to_pending(self):
+        JoinRequest.objects.create(trip=self.public, requester=self.bob, status=JoinRequest.ACCEPTED)
+        resp = self.client.post(self.public.get_absolute_url(), {"message": "again"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(JoinRequest.objects.get(trip=self.public).status, JoinRequest.ACCEPTED)
+
+    def test_can_ask_again_after_a_decline_but_only_twice(self):
+        url = self.public.get_absolute_url()
+        join = JoinRequest.objects.create(trip=self.public, requester=self.bob, status=JoinRequest.DECLINED, decline_count=1)
+        self.assertEqual(self.client.post(url, {"message": "second try"}).status_code, 302)
+        join.refresh_from_db()
+        self.assertEqual((join.status, join.message), (JoinRequest.PENDING, "second try"))
+        join.status, join.decline_count = JoinRequest.DECLINED, 2     # declined a second time
+        join.save()
+        self.assertEqual(self.client.post(url, {"message": "third try"}).status_code, 400)
+        join.refresh_from_db()
+        self.assertEqual(join.status, JoinRequest.DECLINED)
+
+    def test_rejecting_a_request_counts_the_decline(self):
+        join = JoinRequest.objects.create(trip=self.public, requester=self.bob)
+        self.client.force_login(self.alice.user)
+        self.client.post(reverse("trips:decide-join-request", args=[self.public.pk, join.pk]), {"decision": "reject"})
+        join.refresh_from_db()
+        self.assertEqual((join.status, join.decline_count), (JoinRequest.DECLINED, 1))
 
     def test_owner_cannot_join_own_trip_and_private_trip_is_closed(self):
         self.client.force_login(self.alice.user)

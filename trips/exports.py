@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_safe
 
 from .models import Trip
+from .safety import without_blocked
 
 CSV_COLUMNS = [
     "trip_id", "title", "status", "start_date", "end_date", "nights", "route",
@@ -15,10 +16,10 @@ CSV_COLUMNS = [
 ]
 
 
-def _public_trips():
-    """Public trips in departure order. Private trips are never exported."""
+def _public_trips(user):
+    """Public trips in departure order, without blocked members. Private trips are never exported."""
     return (
-        Trip.objects.filter(visibility=Trip.PUBLIC)
+        without_blocked(Trip.objects.filter(visibility=Trip.PUBLIC), user)
         .select_related("owner")
         .prefetch_related("stops__destination")
         .order_by("start_date", "title")
@@ -63,7 +64,7 @@ def export_trips_csv(request):
 
     writer = csv.writer(response)
     writer.writerow(CSV_COLUMNS)
-    for trip in _public_trips():
+    for trip in _public_trips(request.user):
         record = _record(trip)
         record["route"] = " > ".join(record["route"])
         record["budget_min_usd"] = f'{record["budget_min_usd"]:.2f}'
@@ -76,7 +77,7 @@ def export_trips_csv(request):
 @require_safe
 def export_trips_json(request):
     """GET /export/trips.json — the same trips as formatted JSON with generation metadata."""
-    trips = [_record(trip) for trip in _public_trips()]
+    trips = [_record(trip) for trip in _public_trips(request.user)]
     payload = {
         "generated_at": timezone.localtime().isoformat(timespec="seconds"),
         "record_count": len(trips),

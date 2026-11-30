@@ -41,3 +41,8 @@ docs/demo_script.md
 
 # Local test logs
 test_output.txt
+
+# Guide embeddings saved at first start (rebuilt automatically)
+takeoff/guide_embeddings.npz*
+db.sqlite3
+.Rhistory

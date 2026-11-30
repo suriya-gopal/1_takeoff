@@ -30,7 +30,7 @@ class CountsMatchListsTests(TripDataTestCase):
         self.assertEqual((rows["Lisbon"].n_trips, rows["Lisbon"].n_public), (1, 0))
 
     def test_private_trips_of_others_never_counted(self):
-        names = [d.name for d in self.client.get(reverse("trips:home")).context["popular"]]
+        names = [d.name for d in self.client.get(reverse("trips:home")).context["recommended"]]
         self.assertNotIn("Lisbon", names)
         rows = [d.name for d in self.client.get(reverse("trips:insights")).context["rows"]]
         self.assertNotIn("Lisbon", rows)

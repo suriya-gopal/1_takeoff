@@ -71,4 +71,5 @@ class InsightsPageTests(SignedInMixin, TestCase):
         self.assertContains(response, reverse("trips:chart-spec-departures"))
         self.assertContains(response, "vega-embed")
         self.assertContains(response, "<figcaption>")
-        self.assertContains(response, "alt=")
+        self.assertContains(response, 'aria-label="Bar chart')
+        self.assertContains(response, 'aria-label="Line chart')

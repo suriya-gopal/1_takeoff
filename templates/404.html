@@ -1,10 +1,10 @@
 {% extends "trips/base.html" %}
 {% block title %}Page not found{% endblock %}
 {% block content %}
-  <h2 class="section-title">We couldn&rsquo;t find that page</h2>
-  <p class="meta">The link may be out of date, or the trip may have been removed.</p>
-  <p>
-    <a class="button" href="{% url 'trips:home' %}">Back to home</a>
-    <a class="button secondary" href="{% url 'trips:trip-search' %}">Search trips</a>
-  </p>
+  <section class="card" style="padding:1.4rem 1.2rem;margin-top:1rem;text-align:center">
+    <h1 class="page-title">We couldn&rsquo;t find that page</h1>
+    <p class="meta" style="margin:.5rem 0 1.2rem">The link may be out of date, or the trip may have been removed.</p>
+    <a class="btn primary block" href="{% url 'trips:home' %}">Back to home</a>
+    <a class="btn secondary block" style="margin-top:.6rem" href="{% url 'trips:trip-search' %}">Search trips</a>
+  </section>
 {% endblock %}

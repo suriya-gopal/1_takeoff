@@ -1,8 +1,10 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}Log in &middot; TakeOff{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/auth.css' %}">{% endblock %}
 {% block content %}
   <section class="auth-card panel">
-    <h2 class="section-title">Welcome back</h2>
+    <h1 class="page-title">Welcome back</h1>
     <p class="meta">Log in to plan trips, search the community and send join requests.</p>
 
     {% if next and not user.is_authenticated %}
@@ -17,6 +19,8 @@
       <input type="hidden" name="next" value="{{ next }}">
       <p><button type="submit" class="auth-submit">Log in</button></p>
     </form>
+
+    <p class="meta auth-switch"><a href="{% url 'trips:password-reset' %}">Forgot your password?</a></p>
 
     {% include "accounts/_google_button.html" %}
 

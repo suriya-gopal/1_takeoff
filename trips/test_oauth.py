@@ -59,7 +59,8 @@ class GoogleButtonTests(TestCase):
 class ProfileOnLoginTests(TestCase):
     def test_a_google_account_gets_a_profile_named_after_the_person(self):
         user = User.objects.create_user("priya", "priya@illinois.edu", first_name="Priya", last_name="K")
-        SocialAccount.objects.create(user=user, provider="google", uid="1234")
+        SocialAccount.objects.create(user=user, provider="google", uid="1234",
+                                     extra_data={"email": "priya@illinois.edu", "email_verified": True})
         request = RequestFactory().get("/")
         user_logged_in.send(sender=User, request=request, user=user)
         traveler = Traveler.objects.get(user=user)

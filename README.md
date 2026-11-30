@@ -24,14 +24,23 @@ optionally post the trip publicly so other travelers can ask to join.
   so other travelers can request to join.
 - **Community matching** — `JoinRequest` tracks pending/accepted/declined
   requests from other travelers to join a public trip.
-- **Verified travelers** — accounts signing up with a `.edu` / company
-  domain get a verified badge, so strangers feel comfortable joining each
+- **Verified travelers** — accounts that sign in with Google using a confirmed
+  `.edu` address get a verified badge, so strangers feel comfortable joining each
   other's trips.
 - **Insights** — interactive Vega-Lite charts fed by JSON endpoints.
+- **Destinations** — 40 cities with written guides: 25 in the United States, 9 in Italy and 6 elsewhere. The guides
+  answer **Ask** and are given to the day-by-day drafts. Newer city sections draw on
+  [Wikivoyage](https://en.wikivoyage.org) (CC BY-SA 4.0), rewritten; daily costs are our own rough estimates.
+- **Why this / Watch out** — each drafted pick shows the guide sentence about it, and a warning for names the guide
+  does not have, outdoor plans in cold months and booking or closing notes. No model call: simple text checks.
+- **Route order and sharing** — planners can move a city earlier or later (its items move with it); the owner can
+  create, and switch off, a read-only link that opens without an account.
 - **Trip budget in local currency** — live exchange rates for any public trip.
 - **Reports and exports** — community totals plus CSV and JSON downloads.
 - **Accounts** — sign up, log in and log out with a username and password,
-  or with **Continue with Google**; private pages and APIs need a signed-in user.
+  or with **Continue with Google**; private pages and APIs need a signed-in user. Forgotten passwords are reset by
+  email, and members can delete their own account.
+- **Swap** — replace a drafted pick you do not like with one of two other places from that city's guide.
 - **Day-by-day drafts** — an on-device language model suggests a morning, afternoon and evening for each day of a
   trip; members review the draft and save it. Setup and safeguards: [README_AI.md](README_AI.md).
 - **Place suggestions, packing list and place check** — an optional hosted assistant suggests places to visit,
@@ -39,7 +48,7 @@ optionally post the trip publicly so other travelers can ask to join.
 - **Ask about this trip** — members ask a travel question about the cities on a trip; TakeOff finds the matching
   passages in its destination guides with a sentence-transformers embedding model and the on-device language model
   answers from them, showing its sources. How it works and how it was evaluated: [README_AI.md](README_AI.md).
-- **AI usage dashboard** — signed-in members see how the AI features perform (response times), how they are used
+- **AI usage dashboard** — staff see how the AI features perform (response times), how they are used
   (topics, volume, outcomes) and what they cost (per request, tokens, spend over time), with filters for period,
   feature and data source. Every chart sits under the question it answers. Details: [README_AI.md](README_AI.md).
 - **Django admin** — full CRUD over every model out of the box.
@@ -91,7 +100,7 @@ takeoff/
   ui-ux/static/css/    # normalize.css + style.css
   settings/
     base.py             # shared: INSTALLED_APPS, MIDDLEWARE, TEMPLATES, etc.
-    development.py       # DEBUG = True, sqlite
+    development.py       # DEBUG = True
     production.py        # DEBUG = False, DATABASE_URL / ALLOWED_HOSTS from env
   secrets_environment.py    # loads .env via django-environ
   urls.py
@@ -114,7 +123,6 @@ templates/
     base.html             # header (logo + "TakeOff"), nav, {% block content %}, footer
     home.html
     trip_list.html
-    trip_list_manual.html
     trip_detail.html
     trip_search.html      # search forms, results, summaries
     trip_form.html        # plan a trip
@@ -142,7 +150,6 @@ seed_data.py
 | URL | View | Type |
 |---|---|---|
 | `/` | `home()` | FBV — landing page, preview of public community trips |
-| `/trips/manual/` | `trip_manual_view` | FBV — manual `HttpResponse` via `loader.get_template()` |
 | `/trips/` | `trip_list_view` | FBV — `render()` shortcut |
 | `/trips/<pk>/` | `TripDetailView` | CBV — base `django.views.View` |
 | `/trips/generic/` | `TripListView` | CBV — generic `ListView`, filtered to public trips |
@@ -156,7 +163,6 @@ seed_data.py
 | `/trips/<pk>/budget/` | `budget.trip_budget_page` | FBV — trip budget in a chosen currency |
 | `/reports/` | `reports.ReportsView` | CBV — community totals and downloads |
 | `/export/trips.csv`, `/export/trips.json` | `exports.export_trips_csv`, `exports.export_trips_json` | FBV — file downloads |
-| `/charts/trips-by-destination.png` | `trips_by_destination_chart()` | FBV — Matplotlib PNG |
 | `/api/…` | see “JSON API” below | FBV + CBV JSON endpoints |
 | `/admin/` | — | Django Admin |
 
@@ -205,8 +211,7 @@ Each chart loads its data from a JSON feed (`/api/insights/destinations/`,
 `/api/insights/departures/`) and its specification from
 `/insights/specs/…json`, so the same feeds can be opened in the Vega editor
 (CORS is enabled for `https://vega.github.io` on `/api/` only). Saved specifications
-for local use are in `docs/charts/`. The original Matplotlib PNG remains at
-`/charts/trips-by-destination.png` and is the fallback when scripts are blocked.
+for local use are in `docs/charts/`.
 
 ![Insights](docs/screenshots/insights-charts.png)
 ![Insights on mobile](docs/screenshots/insights-charts-mobile.png)
@@ -261,10 +266,6 @@ scripts get a clear JSON answer.
 | `/api/insights/destinations/` | function view: **public, no login** | — |
 | `/api/insights/departures/` | function view | — |
 | `/api/trips/<pk>/budget/` | function view | `currency` |
-| `/api/ping/json/` | `JsonResponse` → `application/json` | — |
-| `/api/ping/http-manual-json/` | `HttpResponse` + `json.dumps` → `application/json` | — |
-| `/api/ping/http-default/` | `HttpResponse` → `text/html; charset=utf-8` | — |
-| `/api/ping/http-text/` | `HttpResponse` → `text/plain` | — |
 
 Example request: `/api/trips/?status=planned&max_budget=1500&min_seats=2`
 
@@ -274,14 +275,6 @@ Example request: `/api/trips/?status=planned&max_budget=1500&min_seats=2`
   "route": ["Lisbon", "Porto"], "budget_min_usd": 700.0, "budget_max_usd": 1100.0,
   "seats_open": 2, "owner": "Sahithi M.", "owner_verified": true, "url": "/trips/51/"}]}
 ```
-
-**HttpResponse vs JsonResponse.** The four `/api/ping/…` URLs return the same
-tiny message with different `Content-Type` headers (checked with `curl -i`):
-`JsonResponse` sends `application/json` on its own; a plain `HttpResponse` is
-labelled `text/html; charset=utf-8`, so clients would treat the JSON as a web
-page; `HttpResponse(..., content_type="application/json")` fixes that by hand;
-and `content_type="text/plain"` is read as plain text. `JsonResponse` is the
-right tool for an API because it serialises the data and sets the header.
 
 ---
 
@@ -301,8 +294,8 @@ LOGIN_REDIRECT_URL = 'trips:home'    # after login (unless ?next= says otherwise
 LOGOUT_REDIRECT_URL = 'trips:home'   # after logout
 ```
 
-**What is protected.** Public: home, Community trips (`/trips/generic/`),
-the quick feed, login and signup. Everything else needs a login: pages use
+**What is protected.** Public: home (with no member's trips), login, signup, password reset, terms, privacy,
+a trip's share link and the destination counts API. Community trips, names and everything else need a login: pages use
 `@login_required` / `LoginRequiredMixin` (redirect to `/login/?next=…`),
 APIs use `trips.access.api_login_required` (JSON `401`).
 
@@ -312,7 +305,7 @@ trips, Search, Insights, Reports, Plan a trip, the username and Log out.
 
 **Profiles.** `Traveler.for_user(user)` creates the travel profile the first
 time an account is used, so every account (signup, admin-made, or any later
-login method) gets one. A `.edu` email earns the verified tick. Private trips
+login method) gets one. A `.edu` address earns the verified tick only after Google has confirmed it. Private trips
 are visible only to their owner (others get a 404).
 
 ### Google sign-in (django-allauth)
@@ -355,16 +348,35 @@ git clone git@github.com:suriya-gopal/1_takeoff.git
 cd 1_takeoff
 
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt   # Django, django-environ, django-cors-headers, matplotlib, requests, django-allauth
+pip install -r requirements.txt   # Django, django-environ, django-cors-headers, requests, django-allauth
 
 cp .env.example .env    # then set SECRET_KEY, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET
 
+# PostgreSQL (once per computer). macOS with Homebrew:
+brew install postgresql@16 && brew services start postgresql@16
+"$(brew --prefix postgresql@16)/bin/createdb" takeoff
+
 python manage.py migrate
+python manage.py createcachetable   # one-time: the table for the AI rate limits and saved replies
+python manage.py shell < seed_data.py   # first time only: test data (it wipes the app tables)
+python manage.py add_destinations   # adds any missing cities; never changes or deletes data
 python manage.py runserver
 ```
 
-`db.sqlite3` ships with seeded data, so `migrate` + `runserver` is enough to
-see the app working.
+The database is **PostgreSQL**. The driver (`psycopg`) is installed by `requirements.txt`; the PostgreSQL server is
+installed separately, as above (Windows and Linux: use the installer from postgresql.org or your package manager).
+By default the app connects to a local database called `takeoff`; set `DATABASE_URL` in `.env` for another one.
+To run without PostgreSQL, set `DATABASE_URL=sqlite:///db.sqlite3` (a shortcut for a quick look, not for hosting).
+
+To move data from an older SQLite copy: with `DATABASE_URL=sqlite:///db.sqlite3` run
+`python manage.py dumpdata --natural-foreign --natural-primary -e contenttypes -e auth.permission -e sessions -e admin.logentry -o dump.json`,
+then, without it, `migrate`, `createcachetable` and `loaddata dump.json`. Delete `dump.json` afterwards: it holds
+account data.
+
+The cache lives in the database (setting `CACHES`) so the hourly AI
+limits are shared by every server process and survive a restart. If you skip `createcachetable`,
+the AI pages fail with "no such table: takeoff_cache". The tests create their own copy of the table
+automatically, so `python manage.py test` needs no extra step.
 
 ### AI features: first run and model downloads
 
@@ -385,7 +397,13 @@ The AI features run on open models from Hugging Face; no paid API is needed for 
 To try **Ask about this trip**: log in as `tester`, open **Community trips**, choose a public trip such as
 "Northern Italy by rail" or "Japan first-timer loop", press **Ask about this trip** and ask, for example, "Do we need
 to book the Last Supper in Milan?". Any signed-in member can ask about a public trip or their own private trips.
-Answers cover the 12 destinations in the seed data.
+Answers cover the 40 destinations in `trips/destinations_data.py`.
+
+### Password reset email
+
+Without email settings, the reset message is printed in the terminal running the server, which is enough for
+development but reaches no inbox. To send real mail, set `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` in `.env`
+(see `.env.example`).
 
 ### Admin logins
 
@@ -409,11 +427,17 @@ Wipes the app tables, reloads all test data, then prints a constraint /
 python manage.py test trips
 ```
 
+Tests create and drop their own PostgreSQL database, so your user needs permission to create databases (the default
+for a local Homebrew install).
+
 Production static files: `DJANGO_SETTINGS_MODULE=takeoff.settings.production python manage.py collectstatic`.
 
 ---
 
 ## Deployment (PythonAnywhere)
+
+PythonAnywhere offers PostgreSQL only on paid plans. Either point `DATABASE_URL` at a PostgreSQL service the host may
+connect to, or, on a free account, set `DATABASE_URL=sqlite:////home/<username>/1_takeoff/db.sqlite3`.
 
 1. In a Bash console: `git clone` the repository, then
    `python3 -m venv ~/.venvs/takeoff && source ~/.venvs/takeoff/bin/activate`
@@ -423,13 +447,14 @@ Production static files: `DJANGO_SETTINGS_MODULE=takeoff.settings.production pyt
    `CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com`,
    `HTTPS_ONLY=True`, and the Google `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
 3. `export DJANGO_SETTINGS_MODULE=takeoff.settings.production`, then run
-   `python manage.py migrate` (creates allauth's tables) and
+   `python manage.py migrate` (creates allauth's tables),
+   `python manage.py createcachetable` (the table for the AI limits and saved replies) and
    `python manage.py collectstatic --noinput`.
 4. Web tab: set the virtualenv path, and add a static mapping
    `/static/` → `<repo>/takeoff/ui-ux/staticfiles`.
 5. In the WSGI file, point the path at the repository and keep
    `DJANGO_SETTINGS_MODULE = takeoff.settings.production` (the default in `takeoff/wsgi.py`).
-6. Click **Reload**. `db.sqlite3` is committed, so the seeded data appears right away.
+6. Click **Reload**. Load test data first if you want it (`python manage.py shell < seed_data.py`).
 7. Use the site on `https://` (Web tab → *Force HTTPS* on), so the Google callback matches.
 
 Free accounts can only call allowlisted hosts from the server; Frankfurter is

@@ -29,3 +29,26 @@ def api_login_required(view_func):
         return view_func(request, *args, **kwargs)
 
     return wrapper
+
+
+def api_staff_required(view_func):
+    """Like api_login_required, and also only for staff accounts; other signed-in users get a 403 JSON error."""
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_staff:
+            return JsonResponse({"error": "Staff only."}, status=403)
+        return view_func(request, *args, **kwargs)
+
+    return api_login_required(wrapper)
+
+
+def client_address(request):
+    """
+    The address a request came from, for per-address limits. Behind a proxy every request seems to come from the
+    proxy, so the last X-Forwarded-For entry is used: the one our proxy added (earlier ones can be made up).
+    """
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if settings.BEHIND_PROXY and forwarded:
+        return forwarded.split(",")[-1].strip()
+    return request.META.get("REMOTE_ADDR", "")

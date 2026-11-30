@@ -1,5 +1,7 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}Packing list{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
 {% block content %}
   <h2 class="section-title">Packing list &middot; {{ trip.title }}</h2>
   <p class="meta">Based on your route, dates, typical weather for that time of year and what you have planned.</p>
@@ -31,5 +33,5 @@
       });
     </script>
   {% endif %}
-  <p><a class="button secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
+  <p class="back-link"><a class="btn secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
 {% endblock %}

@@ -1,24 +1,30 @@
 {% extends "trips/base.html" %}
+{% load static %}
 {% block title %}Day-by-day plan{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
 {% block content %}
   <h2 class="section-title">Day-by-day plan &middot; {{ trip.title }}</h2>
   <p class="meta">A suggested outline for each city on your route. Review it, then save what you like to your itinerary.</p>
 
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
 
-  <div class="panel">
-    <form method="post">
+  <div class="card ai-card">
+    <form method="post" data-wait>
       {% csrf_token %}
       <input type="hidden" name="action" value="draft">
       <div>{{ form.interests.label_tag }} {{ form.interests }} {{ form.interests.errors }}</div>
       <div class="checkbox-row"><label for="{{ form.with_kids.id_for_label }}">{{ form.with_kids }} {{ form.with_kids.label }}</label></div>
-      <p><button type="submit">{% if plan %}Draft again{% else %}Draft my days{% endif %}</button>
-         <span class="meta">Drafting can take up to a minute.</span></p>
+      <p><button class="btn primary" type="submit">{% if plan %}Draft again{% else %}Draft my days{% endif %}</button></p>
+      <p class="meta">Drafting takes about a minute for each week of the trip. Keep this page open.</p>
+      <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>This can take a few seconds</p>
     </form>
   </div>
 
   {% if plan %}
     <h3 class="section-title">Suggested days</h3>
+    {% if drafted < nights %}
+      <p class="meta">{{ drafted }} of {{ nights }} nights are drafted. After saving, use "Draft this day" on the Days tab for the others.</p>
+    {% endif %}
     {% if place_check == "checked" %}
       <p class="meta">Places were double-checked. Anything changed or unconfirmed is marked.</p>
     {% elif place_check == "unchecked" %}
@@ -26,23 +32,29 @@
     {% endif %}
     {% for stop in plan %}
       <h4>{{ stop.city }}</h4>
-      <div class="trip-grid">
+      <div class="day-grid">
         {% for day in stop.days %}
-          <div class="trip-card">
+          <div class="card day-card">
             <p class="title">Day {{ day.number }}</p>
-            {% for label, text, note in day.slots %}
-              <p class="slot"><strong>{{ label }}</strong> &middot; {{ text }}{% if note %} <span class="meta">({{ note }})</span>{% endif %}</p>
+            {% for label, text, note, why, watch_out in day.slots %}
+              <p class="slot"><strong>{{ label }}</strong> &middot; {{ text }}{% if note %} <span class="meta">({{ note }})</span>{% endif %}
+                {% if why %}<span class="meta pick-why"><strong>Why this:</strong> {{ why }}</span>{% endif %}
+                {% if watch_out %}<span class="meta pick-watch"><strong>Watch out:</strong> {{ watch_out }}</span>{% endif %}</p>
             {% endfor %}
           </div>
         {% endfor %}
       </div>
     {% endfor %}
-    <form method="post">
+    <form method="post" data-wait>
       {% csrf_token %}
       <input type="hidden" name="action" value="save">
-      <p><button type="submit">Save to my itinerary</button></p>
+      <p><button class="btn primary block" type="submit">Save to my itinerary</button></p>
+      <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>This can take a few seconds</p>
     </form>
   {% endif %}
 
-  <p><a class="button secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
+  <p class="back-link"><a class="btn secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
+  <div class="float-bar">
+    <a class="btn primary" href="{{ trip.get_absolute_url }}?tab=days">View itinerary</a>
+  </div>
 {% endblock %}

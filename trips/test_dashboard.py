@@ -130,8 +130,8 @@ class RecordingTests(TestCase):
 
     def test_the_hourly_limit_is_recorded(self):
         with mock.patch(GENERATE, return_value="Fine."):
-            for _ in range(3):
-                self.ask("What food should I try in Rome?")
+            for meal in ("breakfast", "lunch", "dinner"):   # a repeat would be a saved answer, which is not limited
+                self.ask(f"What {meal} food should I try in Rome?")
         self.assertEqual(list(AIRequest.objects.order_by("request_id").values_list("status", flat=True)),
                          ["ok", "ok", "rate_limited"])
 
@@ -144,6 +144,12 @@ class RecordingTests(TestCase):
 
 
 class DashboardTests(SignedInMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        # The dashboard is for staff only, so the signed-in test user is made staff.
+        User.objects.filter(username=self.signed_in_as).update(is_staff=True)
+        self.client.force_login(User.objects.get(username=self.signed_in_as))
+
     @classmethod
     def setUpTestData(cls):
         member = make_traveler("rita")
@@ -166,10 +172,17 @@ class DashboardTests(SignedInMixin, TestCase):
         self.assertEqual(self.client.get(reverse("trips:dashboard-charts")).status_code, 401)
         self.assertEqual(self.client.get(reverse("trips:api-dashboard-summary")).status_code, 401)
 
-    def test_any_signed_in_member_can_open_it(self):
+    def test_staff_can_open_it(self):
         response = self.get()
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "AI usage")
+
+    def test_regular_members_are_refused_everywhere(self):
+        User.objects.filter(username=self.signed_in_as).update(is_staff=False)
+        self.client.force_login(User.objects.get(username=self.signed_in_as))
+        self.assertEqual(self.get().status_code, 403)
+        self.assertEqual(self.client.get(reverse("trips:dashboard-charts")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("trips:api-dashboard-summary")).status_code, 403)
 
     def test_every_question_and_chart_is_on_the_page(self):
         response = self.get()
@@ -257,6 +270,14 @@ class DashboardTests(SignedInMixin, TestCase):
         self.assertEqual(words.get("food"), 5)
 
 
+class AccountDeletionTests(TestCase):
+    def test_questions_are_deleted_with_the_account(self):
+        member = make_traveler("rita")
+        add_request("ask", 1000, query_text="Where do I eat?", traveler=member)
+        member.user.delete()
+        self.assertEqual(AIRequest.objects.count(), 0)
+
+
 class SampleDataTests(TestCase):
     def test_seed_adds_labelled_records_and_clear_removes_them(self):
         add_request("ask", 1000)                                   # a real record must survive both runs
@@ -278,6 +299,6 @@ class SampleDataTests(TestCase):
         call_command("create_member", "newbie", "--password", "first-pass-1", "--email", "newbie@illinois.edu", stdout=StringIO())
         user = User.objects.get(username="newbie")
         self.assertTrue(user.check_password("first-pass-1"))
-        self.assertTrue(Traveler.objects.get(user=user).is_domain_verified)
+        self.assertFalse(Traveler.objects.get(user=user).is_domain_verified)  # the tick needs a Google sign-in
         call_command("create_member", "newbie", "--password", "second-pass-2", stdout=StringIO())
         self.assertTrue(User.objects.get(username="newbie").check_password("second-pass-2"))

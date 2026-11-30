@@ -30,7 +30,9 @@ def verify_drafts(drafts):
     checked = True
     for draft in drafts:
         try:
-            data = remote.chat_json(check_messages(draft.stop.destination.name, draft.days))
+            # About 40 tokens of reply per line checked, so a long stay is not cut off mid-answer.
+            data = remote.chat_json(check_messages(draft.stop.destination.name, draft.days),
+                                    max_tokens=max(900, 40 * len(draft.days) * len(guardrails.SLOTS)))
         except (remote.ApiNotConfigured, remote.ApiFailed):
             checked = False
             continue

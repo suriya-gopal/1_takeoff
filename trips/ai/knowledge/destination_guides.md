@@ -1,7 +1,9 @@
 # TakeOff destination guides
 
-Short guides for the twelve destinations travelers can pick in TakeOff. Each section is one topic for one city.
-Prices and opening rules change, so figures are approximate and should be checked before booking.
+Guides for the destinations travelers can pick in TakeOff: United States and Italy, plus a few cities elsewhere.
+Each section is one topic for one city. Prices and opening rules change, so figures are approximate and should be
+checked before booking. Daily costs are TakeOff's own rough estimates. Many facts in the newer city sections were
+drawn from Wikivoyage (https://en.wikivoyage.org, CC BY-SA 4.0), rewritten in our own words, November 2026.
 
 ## Chicago, United States
 
@@ -21,7 +23,7 @@ Chicago is known for deep-dish pizza, the Chicago-style hot dog, which is tradit
 
 ### Getting around
 
-The New York subway runs 24 hours a day, every day. Riders tap a contactless bank card, phone or OMNY card at the turnstile, and OMNY caps weekly spending: after 12 paid rides in a seven-day period, the rest of that week's rides are free. Buses use the same payment. From JFK Airport, the AirTrain connects to the subway at Jamaica and Howard Beach, and to the Long Island Rail Road at Jamaica; a taxi from JFK to Manhattan has a flat fare. The free Staten Island Ferry offers views of the Statue of Liberty and the harbor. Manhattan above 14th Street follows a numbered grid, which makes walking easy.
+The New York subway runs 24 hours a day, every day. Riders tap a contactless bank card, phone or OMNY card at the turnstile, and OMNY caps weekly spending: after 35 dollars of subway and local bus fares in a seven-day period, further rides in that period are free. Buses use the same payment. From JFK Airport, the AirTrain connects to the subway at Jamaica and Howard Beach, and to the Long Island Rail Road at Jamaica; a taxi from JFK to Manhattan has a flat fare. The free Staten Island Ferry offers views of the Statue of Liberty and the harbor. Manhattan above 14th Street follows a numbered grid, which makes walking easy.
 
 ### Sights and things to do
 
@@ -43,7 +45,7 @@ Rome's historic center is compact, and most visitors walk between the main sight
 
 ### Ancient Rome and the Vatican
 
-A combined ticket covers the Colosseum, the Roman Forum and the Palatine Hill, and timed entry slots for the Colosseum sell out in high season, so book ahead. The Vatican Museums, which end at the Sistine Chapel, also need an advance booking and are normally closed on Sundays, except the last Sunday of the month, when entry is free and crowds are heavy. St. Peter's Basilica is free, but shoulders and knees must be covered. The Pantheon now charges a small entry fee, and throwing a coin into the Trevi Fountain is said to guarantee a return to Rome.
+A combined ticket covers the Colosseum, the Roman Forum and the Palatine Hill, and timed entry slots for the Colosseum sell out in high season, so book ahead. The Vatican Museums, which end at the Sistine Chapel, also need an advance booking and are normally closed on Sundays, except the last Sunday of the month, when entry is free and crowds are heavy. St. Peter's Basilica is free, but shoulders and knees must be covered. The Pantheon ticket has cost 7 euros since July 2026. Going down to the basin of the Trevi Fountain has needed a 2 euro ticket since February 2026, while seeing it from the square is free, and throwing a coin in is said to guarantee a return to Rome.
 
 ### Food, seasons and costs
 
@@ -75,7 +77,7 @@ Venice has no cars; people travel on foot or by water. Vaporetto water buses run
 
 ### Sights and islands
 
-St. Mark's Basilica and the Doge's Palace face St. Mark's Square, and both are busiest in the late morning. The Rialto Bridge and its market are a short walk away. Murano is known for glassblowing and Burano for its brightly painted houses and lace; both are reached by vaporetto and make an easy half-day trip. On certain peak days in spring and summer, day visitors who are not staying overnight must pay an access fee booked online in advance, so check the calendar before planning a day trip.
+St. Mark's Basilica and the Doge's Palace face St. Mark's Square, and both are busiest in the late morning. The Rialto Bridge and its market are a short walk away. Murano is known for glassblowing and Burano for its brightly painted houses and lace; both are reached by vaporetto and make an easy half-day trip. In 2026 day visitors paid an access fee on selected days from April to late July, booked online in advance; check the city's official site for new dates before planning a day trip.
 
 ### Food, seasons and costs
 
@@ -89,7 +91,7 @@ Milan has five Metro lines, M1 to M5, plus trams and buses, and riders can tap a
 
 ### Sights and day trips
 
-The Duomo, Milan's Gothic cathedral, has rooftop terraces reached by stairs or lift, with views of the spires. Next to it is the Galleria Vittorio Emanuele II, a glass-roofed shopping arcade. Leonardo da Vinci's Last Supper is in the refectory of Santa Maria delle Grazie, and visits are short timed slots in small groups that often sell out weeks in advance, so book as early as possible. La Scala is one of the world's best known opera houses. Lake Como is a popular day trip: trains from Milan reach Varenna in about an hour, and ferries cross to Bellagio.
+The Duomo, Milan's Gothic cathedral, has rooftop terraces reached by stairs or lift, with views of the spires. Next to it is the Galleria Vittorio Emanuele II, a glass-roofed shopping arcade. Leonardo da Vinci's Last Supper is in the refectory of Santa Maria delle Grazie, and visits are 15-minute timed slots for up to 40 people that often sell out weeks in advance, so book as early as possible. La Scala is one of the world's best known opera houses. Lake Como is a popular day trip: trains from Milan reach Varenna in about an hour, and ferries cross to Bellagio.
 
 ### Food, evenings and costs
 
@@ -145,7 +147,7 @@ Osaka Castle, rebuilt in the twentieth century, has a museum inside and a large 
 
 ### Getting around
 
-Lisbon is built on steep hills, so comfortable shoes matter. The Metro's Red Line connects Humberto Delgado Airport (LIS) to the city in about 20 minutes. Historic Tram 28 climbs through Graça, Alfama and Baixa, but it is often packed and known for pickpockets, so ride early in the morning. Funiculars and the Santa Justa lift help with the steepest climbs. A rechargeable Viva Viagem card works on the Metro, trams, buses and ferries. Trains from Rossio station reach Sintra in about 40 minutes, and trains from Cais do Sodré run along the coast to Cascais.
+Lisbon is built on steep hills, so comfortable shoes matter. The Metro's Red Line connects Humberto Delgado Airport (LIS) to the city in about 20 minutes. Historic Tram 28 climbs through Graça, Alfama and Baixa, but it is often packed and known for pickpockets, so ride early in the morning. The Santa Justa lift and the Glória, Bica and Lavra funiculars have been out of service since the Glória derailment of September 2025, with no reopening date as of November 2026; the Graça funicular reopened in April 2026. A rechargeable Navegante card, often still called by its old name Viva Viagem, works on the Metro, trams, buses and ferries. Trains from Rossio station reach Sintra in about 40 minutes, and trains from Cais do Sodré run along the coast to Cascais.
 
 ### Neighborhoods and sights
 
@@ -186,3 +188,769 @@ The northern lights can only be seen when the sky is dark, so the season runs fr
 ### Costs and practical tips
 
 Iceland is one of the most expensive countries in Europe. Restaurant meals and especially alcohol cost much more than in most countries, so many travelers buy groceries at budget supermarkets such as Bónus. Tap water is excellent and free, and tipping is not expected. Cards are accepted almost everywhere, even for small amounts, and many fuel pumps need a card with a PIN. Swimming pools heated by geothermal water are cheap and found in every neighborhood. TakeOff's destination data puts a typical day in Reykjavik at about 210 US dollars per person, among the most expensive destinations in the app.
+
+## Washington DC, United States
+
+### Getting around
+
+Washington DC has two nearby airports: Reagan National (DCA), about 3 miles south in Arlington on the Metro Blue and Yellow lines, and Dulles (IAD), about 26 miles west on the Silver Line. The Metro ride takes about 15 minutes from Reagan National and about 55 minutes from Dulles. Baltimore-Washington airport (BWI) is a third option, reached by MARC or Amtrak trains.
+
+Washington's Metrorail fare depends on distance and time of day, and contactless bank cards or SmarTrip cards work at the faregates. A Metrobus ride costs about 2.25 dollars. Capital Bikeshare has stations across the city. Garage parking is expensive and street parking is often limited to two hours.
+
+### Sights and museums
+
+The National Mall holds the Washington Monument, the Lincoln Memorial and the Vietnam and Korean War memorials, and the Smithsonian museums of air and space, natural history and American history line it. Capitol Hill has the Capitol, the Supreme Court and the Library of Congress. Most Smithsonian museums and the National Gallery of Art are free.
+
+The National Museum of African American History and Culture and the National Air and Space Museum are free but use timed-entry passes, so book ahead. The Washington Monument is free with a timed ticket, and tickets can be gone early in the day in busy months.
+
+### Neighborhoods
+
+Georgetown is Washington's oldest neighborhood, with the C&O Canal and boutique shops. Dupont Circle, Shaw, Adams Morgan and Columbia Heights are dense, mixed areas with live music and nightlife. U Street is known for its Black history, Duke Ellington's birthplace and Ben's Chili Bowl. H Street is a nightlife strip, and Eastern Market on Capitol Hill sells food and crafts.
+
+### Food
+
+Washington DC is a good place for Ethiopian food, especially around Shaw, thanks to a large Ethiopian community. Empanadas and Peruvian chicken are also common. The nearby suburbs of Arlington, Alexandria, Bethesda and Silver Spring have strong international dining.
+
+### Free things and day trips
+
+Free things in Washington DC include most museums and monuments, the National Zoo, and nightly or weekly performances such as the Kennedy Center's Millennium Stage. Day trips include George Washington's estate at Mount Vernon, the Udvar-Hazy air museum near Dulles airport, and walking along the C&O Canal toward Great Falls.
+
+### Seasons and weather
+
+Spring is the favourite season in Washington DC, with cherry blossoms around the Tidal Basin from late March into April and large crowds. Summers are hot and humid with afternoon thunderstorms, autumn is mild, and winters are variable with some snow.
+
+### Costs and practical tips
+
+Hotel prices in Washington DC rise sharply during cherry blossom season and inaugurations. Wear comfortable shoes, stand on the right on Metro escalators, and do not eat or drink on trains. Expect security checks at government buildings. TakeOff's rough estimate for a day in Washington DC is about 190 dollars per person.
+
+## Boston, United States
+
+### Getting around
+
+Boston's Logan Airport (BOS) is close to downtown. The Silver Line SL1 bus from Logan to South Station is free and connects to the Red Line, while the trip back to the airport costs the normal fare. A subway ride costs about 2.40 dollars with free transfers within two hours.
+
+Central Boston is compact and walkable, and driving downtown is not recommended because garage parking is expensive. The subway runs from about 5:30 in the morning until after midnight.
+
+### Sights and museums
+
+The Freedom Trail is a walking route of about 2.5 miles past early American sites such as the Old North Church, the Paul Revere House, the Old State House and the Bunker Hill Monument. Boston also has the Museum of Fine Arts, the Isabella Stewart Gardner Museum, the New England Aquarium and the Museum of Science. Harvard and MIT have museums across the river in Cambridge.
+
+### Neighborhoods
+
+Boston's North End is the Italian-American district around Hanover Street. Back Bay and Beacon Hill have historic streets, Charlestown holds the USS Constitution, and the South End has restaurants and the SoWa Market. Cambridge, Somerville and Brookline are easy to reach.
+
+### Food
+
+In Boston, go to Hanover Street for Italian food and Charles Street for finer restaurants. A quick lunch costs roughly 10 dollars and a reasonable dinner roughly 30 dollars.
+
+### Free things and day trips
+
+Walking Boston Common and the Public Garden is free, and concerts at the New England Conservatory are often free. Day trips from Boston include Lexington and Concord, Salem and Gloucester by commuter rail from North Station, and Provincetown by ferry.
+
+### Seasons and weather
+
+June to September is Boston's busiest season and can be humid. May is good for blossoms and October for autumn leaves. December to March is cold with short days and frequent snow.
+
+### Costs and practical tips
+
+Drivers in Boston can be aggressive and parking limits are strictly enforced. Evening commuter trains thin out, with last departures around 9 or 10 at night. TakeOff's rough estimate for a day in Boston is about 200 dollars per person.
+
+## San Francisco, United States
+
+### Getting around
+
+San Francisco International Airport (SFO) is about 10 miles south of the city, and BART trains reach downtown in about 30 minutes. Oakland airport is another choice and often has fewer fog delays.
+
+Muni buses, streetcars and cable cars cover San Francisco, and a Clipper card works on nearly all Bay Area transit. Driving is difficult because of steep hills, one-way streets and scarce parking.
+
+### Sights and museums
+
+Top sights in San Francisco are the Golden Gate Bridge and the Presidio, the cable cars, and Golden Gate Park with the de Young Museum and the California Academy of Sciences. Other major museums are the Legion of Honor, the Asian Art Museum and SFMOMA.
+
+Ferries to Alcatraz leave from Pier 33 and summer dates can sell out weeks ahead, so book early.
+
+### Neighborhoods
+
+In San Francisco, the Haight is known for its 1960s history, the Castro is the centre of LGBT life, and the Mission has Latin American culture and murals. Chinatown and North Beach sit near Nob Hill, and Fisherman's Wharf is the main waterfront tourist area.
+
+### Food
+
+San Francisco's Chinatown is good for dim sum, the Mission for Latin American food, and Fisherman's Wharf for seafood.
+
+### Free things and day trips
+
+Free things in San Francisco include walking the waterfront, Ocean Beach and Lands End, and many museums have a free day early in the month. Day trips include Sausalito or Tiburon by ferry, Angel Island by boat, and the Napa wine region.
+
+### Seasons and weather
+
+San Francisco summers are cool, with foggy mornings and windy afternoons, so bring layers even in July. September and October are usually the warmest and best months. Winter is the rainy season. The Mission is warmer than the western neighborhoods.
+
+### Costs and practical tips
+
+Car break-ins are common in San Francisco, so leave nothing visible in a parked car. Buy cable car tickets only from official sellers. TakeOff's rough estimate for a day in San Francisco is about 220 dollars per person.
+
+## Seattle, United States
+
+### Getting around
+
+Seattle-Tacoma Airport (SEA) is about 14 miles south of downtown, and the Link light rail 1 Line runs into the city. A light rail or bus ride costs about 3 dollars, and an ORCA card gives free transfers within two hours. Downtown driving is slow and parking is hard to find.
+
+### Sights and museums
+
+Seattle's best-known sights are the Space Needle, Pike Place Market, the Museum of Pop Culture, Chihuly Garden and Glass, the Seattle Art Museum and the Museum of Flight. Kerry Park has a well-known view of the skyline.
+
+### Neighborhoods
+
+Capitol Hill is Seattle's main LGBTQ neighborhood. Ballard has the National Nordic Museum, Fremont has Gas Works Park, West Seattle has Alki Beach, and Pioneer Square is the historic district.
+
+### Food
+
+Seattle is known for coffee shops and microbreweries. Pike Place Market has fish and produce stalls, Belltown has many of the pricier restaurants, and the University District has cheap places to eat.
+
+### Free things and day trips
+
+Free things in Seattle include the Olympic Sculpture Park, the Frye Art Museum and the Center for Wooden Boats. Trips from Seattle include the San Juan Islands and Victoria by ferry, and Portland or Vancouver by road or rail.
+
+### Seasons and weather
+
+Seattle has dry, mild summers from July to September with very long days. From late October to early March it is grey and drizzly with short days. Snow is uncommon.
+
+### Costs and practical tips
+
+Take care walking alone at night in southern downtown and SoDo. Turn your wheels toward the curb when parking on Seattle's hills. TakeOff's rough estimate for a day in Seattle is about 180 dollars per person.
+
+## Los Angeles, United States
+
+### Getting around
+
+Los Angeles has Los Angeles International Airport (LAX) and smaller airports at Burbank, Long Beach and Ontario. The FlyAway bus links LAX with Union Station. A Metro ride with a TAP card costs about 1.75 dollars with a two-hour transfer and a daily cap. Los Angeles is spread out and rush-hour freeway traffic is heavy.
+
+### Sights and museums
+
+Major sights in Los Angeles are the Getty Center, the Griffith Observatory, the Hollywood Walk of Fame, LACMA, the Natural History Museum, the California Science Center and the La Brea Tar Pits. The Getty Villa in Pacific Palisades shows ancient Greek and Roman art.
+
+### Neighborhoods
+
+Los Angeles areas include Downtown, Hollywood, the Wilshire corridor, and the Westside with Santa Monica, Venice and Beverly Hills. Chinatown, Little Tokyo and Koreatown are distinct neighborhoods. The San Gabriel Valley is a major area for Chinese, Vietnamese and Thai food.
+
+### Free things and day trips
+
+The Getty Center and Getty Villa have free admission, and the Villa needs a reservation. Griffith Park has free trails and views. Day trips from Los Angeles include Catalina Island by boat, Malibu and the Santa Monica Mountains.
+
+### Seasons and weather
+
+Los Angeles is warm and dry for much of the year, and the coast can be much cooler than the valleys. Late spring brings coastal fog, August and September are hottest, and most rain falls from December to March. Autumn can bring wildfire risk.
+
+### Costs and practical tips
+
+Hotel parking in Los Angeles can be expensive. Avoid walking near Skid Row, especially at night. TakeOff's rough estimate for a day in Los Angeles is about 190 dollars per person.
+
+## San Diego, United States
+
+### Getting around
+
+San Diego International Airport (SAN) is under 10 minutes from downtown, and the MTS 992 bus connects it to the Santa Fe Depot for a few dollars. The Trolley light rail and buses serve much of the city. Having a car makes San Diego easier, though downtown parking is limited.
+
+### Sights and museums
+
+San Diego's highlights are the San Diego Zoo and museums in Balboa Park, the USS Midway Museum on the waterfront, Old Town, Cabrillo National Monument on Point Loma and the Birch Aquarium in La Jolla.
+
+### Neighborhoods and food
+
+San Diego's Gaslamp Quarter and Little Italy are downtown, while La Jolla, Coronado and Pacific Beach are on the coast. Fish tacos and carne asada burritos are local favourites, and neighborhood taquerias are often better than the tourist spots in Old Town.
+
+### Free things and day trips
+
+San Diego's beaches are free to enjoy. Trips from San Diego include Tijuana across the border by Trolley, the north coast towns of Del Mar and Encinitas, the mountain town of Julian and Temecula wine country.
+
+### Seasons and weather
+
+San Diego's coast stays mild, near 75 degrees much of the time. May and June are often cloudy, September is usually hottest, and early autumn brings wildfire risk.
+
+### Costs and practical tips
+
+Rip currents are strong in San Diego, so swim where there are lifeguards. Alcohol is banned on public beaches. TakeOff's rough estimate for a day in San Diego is about 170 dollars per person.
+
+## Las Vegas, United States
+
+### Getting around
+
+Las Vegas is served by Harry Reid International Airport (LAS). The Deuce double-decker bus runs along the Strip all day and night, with day passes. Taxis and rideshares use set pickup areas at the casinos, and Strip traffic is slow, especially at weekends.
+
+### Sights and museums
+
+The Las Vegas Strip is about four miles of large casino resorts, including the Bellagio's dancing fountains. Downtown has Fremont Street, with a covered light show, and older neon signs.
+
+### Food
+
+Las Vegas casino buffets are popular but not cheap, and lunch is usually better value than dinner. Restaurants on the Strip tend to be expensive.
+
+### Free things and day trips
+
+Free things in Las Vegas include the fountain and light shows and some casino trams. Day trips include Red Rock Canyon, Hoover Dam, Valley of Fire State Park, Mount Charleston and the Grand Canyon.
+
+### Seasons and weather
+
+Las Vegas is a desert city where summer days often pass 100 degrees and nights stay warm. Snow is rare in the valley.
+
+### Costs and practical tips
+
+Many Las Vegas hotels add resort fees. You must be 21 to gamble and may need to show identification. Drink plenty of water in summer and watch for pickpockets. TakeOff's rough estimate for a day in Las Vegas is about 160 dollars per person.
+
+## Portland, United States
+
+### Getting around
+
+Portland International Airport (PDX) is about 9 miles from downtown, and the MAX Red Line light rail gets there in about 30 minutes for under 3 dollars. TriMet buses and trains share tickets, and contactless payment works.
+
+### Sights and neighborhoods
+
+Portland highlights include Powell's bookstore in the Pearl District, Washington Park with its gardens and zoo, the Lan Su Chinese Garden, Forest Park and the Willamette River bridges. Hawthorne Boulevard and Alberta Street are lively neighborhoods.
+
+### Food
+
+Portland is known for its many food carts and for doughnut shops such as Voodoo Doughnut and Blue Star.
+
+### Free things and day trips
+
+The riverside Eastbank Esplanade walk is free. Day trips from Portland include the Columbia River Gorge, Mount Hood, the wine country and the Oregon coast at Cannon Beach or Astoria.
+
+### Seasons and weather
+
+Portland is mild and wet, with drizzle common from autumn to late spring and drier, warm summers with occasional heat waves. Snow is uncommon.
+
+### Costs and practical tips
+
+Do not leave valuables in parked cars in Portland, and take care in Old Town at night. TakeOff's rough estimate for a day in Portland is about 150 dollars per person.
+
+## Denver, United States
+
+### Getting around
+
+Denver International Airport (DEN) is far from the city, and the RTD A Line train reaches Union Station in about 37 minutes. Buy rail tickets before boarding. A free shuttle runs along the 16th Street Mall downtown.
+
+### Sights and neighborhoods
+
+Denver's sights include the Denver Art Museum, the Museum of Nature and Science, the Clyfford Still Museum, the State Capitol and the Denver Mint. LoDo and Larimer Square are the historic downtown, and Cherry Creek is known for shopping.
+
+### Food
+
+Green chili is a Denver staple, and Western menus often include bison and trout. Southeast Asian restaurants are plentiful.
+
+### Free things and day trips
+
+Tours of the Colorado State Capitol and the Denver Mint are free, though Mint places are limited. Day trips from Denver include Red Rocks near Morrison, Golden and its Coors brewery, and Boulder.
+
+### Seasons and weather
+
+Denver is dry and sunny with four seasons. Heavy snow can fall from October to March, March is often snowiest, and August brings thunderstorms.
+
+### Costs and practical tips
+
+Denver sits a mile high, so take the altitude gently and drink water. Parking meters are strictly enforced and bike theft is common. TakeOff's rough estimate for a day in Denver is about 150 dollars per person.
+
+## Austin, United States
+
+### Getting around
+
+Austin airport (AUS) is about 6 miles southeast of downtown, with a city bus that costs under 2 dollars and taxis around 30 dollars. Capital Metro buses and one rail line serve Austin, but many visitors find a car or rideshare useful. Traffic is worst on weekday mornings and late afternoons.
+
+### Sights and neighborhoods
+
+Austin sights include the Texas State Capitol, the Blanton Museum of Art and the Harry Ransom Center at the University of Texas, and Zilker Park. Sixth Street is the main nightlife strip, and South Congress is known for shopping.
+
+### Food
+
+Austin is known for barbecue, tacos and food truck parks. The most popular barbecue and taco places often have long lines.
+
+### Free things and day trips
+
+The hike and bike trail along Lady Bird Lake is free. Trips from Austin include the Hill Country, river tubing, San Marcos and New Braunfels.
+
+### Seasons and weather
+
+Austin summers are long and very hot, often above 95 degrees, and spring and autumn are the best times to visit. Winters are mild with the occasional ice storm.
+
+### Costs and practical tips
+
+Never drive or walk through flood water in Austin. Carry water in summer and do not leave anyone in a parked car. TakeOff's rough estimate for a day in Austin is about 150 dollars per person.
+
+## New Orleans, United States
+
+### Getting around
+
+Louis Armstrong airport (MSY) is outside New Orleans in Kenner, with cheap buses and flat-fare taxis to the French Quarter. Streetcars and buses cost little and there is a one-day pass. A car is a burden in the French Quarter, where hotel parking is expensive.
+
+### Sights and museums
+
+New Orleans sights include the French Quarter, St. Louis Cathedral, the National WWII Museum, the New Orleans Museum of Art, the Cabildo, the historic cemeteries and Audubon Zoo.
+
+### Neighborhoods
+
+In New Orleans, Frenchmen Street in the Marigny is known for live music, Uptown has the Garden District and Magazine Street shops, Mid-City has City Park, and Algiers is a short ferry ride across the river.
+
+### Food
+
+New Orleans is famous for Creole cooking: gumbo, jambalaya, po-boys, red beans, oysters and beignets. Some places take cash only.
+
+### Free things and day trips
+
+Free things in New Orleans include street music, Sunday second-line parades and the French Quarter Festival in spring. Day trips include swamp tours and the plantation houses along River Road, such as Whitney and Oak Alley.
+
+### Seasons and weather
+
+New Orleans summers are very hot and humid, and hurricane season runs from June to November. Late autumn to spring is the most comfortable time. Mardi Gras is in February or early March and Jazz Fest is in spring.
+
+### Costs and practical tips
+
+If a storm threatens New Orleans, leave early. Watch for pickpockets on Bourbon Street. The drinking age is 21. TakeOff's rough estimate for a day in New Orleans is about 150 dollars per person.
+
+## Miami, United States
+
+### Getting around
+
+Miami International Airport (MIA) is large and busy, and Metrorail runs from it toward downtown for about 2.25 dollars. The Metromover in downtown Miami is free. Fort Lauderdale airport is a 25 to 40 minute alternative.
+
+### Neighborhoods
+
+Miami neighborhoods include Downtown and Brickell, the Design District, Coconut Grove, Coral Gables and Little Havana. South Beach is in the neighbouring city of Miami Beach.
+
+### Food
+
+Miami is known for Cuban and other Latin American food and for Floribbean cooking. A citywide restaurant promotion called Miami Spice runs in August and September.
+
+### Free things and day trips
+
+Riding the Miami Metromover is free, and the Calle Ocho street festival in March is free to attend. Day trips include Everglades and Biscayne national parks and the Florida Keys.
+
+### Seasons and weather
+
+Miami summers are hot and rainy with afternoon thunderstorms, and winter days are warm and pleasant. The high season runs roughly from November to April.
+
+### Costs and practical tips
+
+Hotel taxes in Miami are high and some hotels add a service charge. Take care in Little Haiti at night. TakeOff's rough estimate for a day in Miami is about 190 dollars per person.
+
+## Orlando, United States
+
+### Getting around
+
+Orlando International Airport (MCO) is about 12 miles from downtown, with Lynx buses at about 2 dollars, shuttle vans and metered taxis. The Lymmo downtown bus is free. Allow plenty of time at the airport in summer.
+
+### Sights and museums
+
+Orlando's main draws are Walt Disney World, Universal Orlando and SeaWorld. The city also has Gatorland, the Orlando Science Center, the Orlando Museum of Art and Harry P. Leu Gardens.
+
+### Neighborhoods and food
+
+International Drive is Orlando's main tourist strip, downtown has Lake Eola and nightlife, and Winter Park has historic homes and Park Avenue. CityWalk and Disney Springs have many places to eat.
+
+### Day trips
+
+Day trips from Orlando include Kennedy Space Center, Cocoa Beach, Daytona Beach, Tampa and the Dalí Museum in St. Petersburg.
+
+### Seasons and weather
+
+Orlando has daily summer thunderstorms from mid-June to September. March and April are the driest months, winters are mild, and crowds peak in summer and from Thanksgiving to New Year.
+
+### Costs and practical tips
+
+Never leave children or pets in a parked car in Orlando, where interiors heat dangerously fast. Many hotel pools have no lifeguard. TakeOff's rough estimate for a day in Orlando is about 170 dollars per person.
+
+## Nashville, United States
+
+### Getting around
+
+Nashville International Airport (BNA) is about 5 miles from downtown, with a city bus as the cheapest link and rideshare pickup areas. A bus pass for two hours costs about 2 dollars.
+
+### Sights and neighborhoods
+
+Nashville sights include the Country Music Hall of Fame, the National Museum of African American Music, the Ryman Auditorium, the Parthenon in Centennial Park and the Hermitage. Lower Broadway downtown is the music strip, with Music Row in Midtown and East Nashville across the river.
+
+### Food
+
+Nashville is known for hot chicken, for example at Prince's, and for family-style meals such as at Monell's.
+
+### Free things
+
+Free things in Nashville include tours of the State Capitol on weekdays, the Tennessee State Museum, Fort Negley and Centennial Park.
+
+### Seasons and weather
+
+Nashville summers are hot and humid, winters are short and cool, and spring and autumn can bring severe thunderstorms and tornado warnings.
+
+### Costs and practical tips
+
+Towing is strict near Vanderbilt University. TakeOff's rough estimate for a day in Nashville is about 160 dollars per person.
+
+## Atlanta, United States
+
+### Getting around
+
+Atlanta's Hartsfield-Jackson Airport (ATL) is about 8 miles south of downtown, and MARTA's Red and Gold lines run from it into the city for about 2.50 dollars. Midtown, Downtown and Decatur are walkable, but the areas are far apart.
+
+### Sights and museums
+
+Atlanta highlights are the Georgia Aquarium and World of Coca-Cola by Centennial Olympic Park, the Martin Luther King Jr. historic site, the Atlanta History Center and the Fernbank Museum.
+
+### Neighborhoods and food
+
+Atlanta's Buckhead is upscale, Little Five Points is alternative, and Inman Park and Virginia-Highland are leafy and casual. Mary Mac's and The Varsity are known for Southern food.
+
+### Free things and day trips
+
+The BeltLine walking and cycling trail is free. Day trips from Atlanta include Stone Mountain, the mountain towns of Helen and Dahlonega, and Lake Lanier.
+
+### Seasons and weather
+
+Atlanta summers are hot and humid with afternoon storms, winters are mild, and spring and autumn are the best times.
+
+### Costs and practical tips
+
+Car theft is common in Atlanta, and many streets are named Peachtree, so check the full address. TakeOff's rough estimate for a day in Atlanta is about 140 dollars per person.
+
+## Philadelphia, United States
+
+### Getting around
+
+Philadelphia International Airport (PHL) is about 25 minutes from the centre on the SEPTA Airport Line train. SEPTA buses, subways and trolleys share one fare system with contactless payment. Most walks in Center City take half an hour or less.
+
+### Sights and museums
+
+Philadelphia sights include Independence Hall and the Liberty Bell, the Philadelphia Museum of Art with the Rocky statue, the Barnes, the Franklin Institute, the Mutter Museum and Eastern State Penitentiary.
+
+### Neighborhoods and food
+
+Philadelphia's Old City is the historic core, South Philly has the Italian Market, and Manayunk and Chestnut Hill are in the northwest. Cheesesteaks are the signature food, and Reading Terminal Market is a large indoor food hall.
+
+### Free things and day trips
+
+Free things in Philadelphia include the murals, the LOVE statue, Fairmount Park and the Schuylkill River Trail. Trains reach Lancaster, Baltimore, Washington and Atlantic City.
+
+### Seasons and weather
+
+Philadelphia has cold, sometimes snowy winters, hot and humid summers, and pleasant springs and autumns.
+
+### Costs and practical tips
+
+Parking enforcement in Philadelphia is strict, and most transit runs less after about 1 in the morning. TakeOff's rough estimate for a day in Philadelphia is about 150 dollars per person.
+
+## Honolulu, United States
+
+### Getting around
+
+Honolulu airport (HNL) has a shuttle to Waikiki and city bus Route W, and a taxi to Waikiki costs about 40 dollars. A Holo card gives free transfers on TheBus with a daily cap. The Skyline rail does not yet reach downtown or Waikiki.
+
+### Sights and museums
+
+Honolulu sights include Pearl Harbor with the USS Arizona Memorial and Battleship Missouri, the Bishop Museum, Iolani Palace, the Honolulu Museum of Art, Diamond Head and Hanauma Bay.
+
+### Neighborhoods and food
+
+Waikiki has the beaches and hotels, downtown has the capitol and harbour, and Manoa is a quieter area in the foothills. Local diners such as Zippy's serve plate lunches.
+
+### Day trips
+
+Day trips from Honolulu include Kailua and Lanikai beaches and hikes elsewhere on Oahu.
+
+### Seasons and weather
+
+Honolulu is warm all year, with highs around 80 to 90 degrees. Winter is the wettest season, and hills get more showers than Waikiki. Mid-December to March and summer are the busiest times.
+
+### Costs and practical tips
+
+Lock your car and keep valuables out of sight in Honolulu, and take care in Chinatown after dark. TakeOff's rough estimate for a day in Honolulu is about 230 dollars per person.
+
+## Phoenix, United States
+
+### Getting around
+
+Phoenix Sky Harbor Airport (PHX) has a free SkyTrain to the 44th Street light rail station. A light rail or bus ride costs about 2 dollars. Amtrak does not stop in Phoenix itself.
+
+### Sights and museums
+
+Phoenix highlights include the Desert Botanical Garden, the Heard Museum of Native American arts, the Musical Instrument Museum, the Arizona Science Center and hikes up Camelback Mountain or Piestewa Peak.
+
+### Neighborhoods and food
+
+Roosevelt Row is Phoenix's arts district, Willo and Coronado are historic neighborhoods, and Old Town Scottsdale has galleries. Try frybread at the Fry Bread House and pizza at Pizzeria Bianco.
+
+### Free things
+
+Free things in Phoenix include the Gallery at City Hall and the Phoenix Police Museum, and the Phoenix Art Museum is free on a monthly Friday evening.
+
+### Seasons and weather
+
+Phoenix summers are extremely hot, with average highs above 100 degrees and monsoon dust storms from July to September. Winter is the pleasant season for outdoor activities.
+
+### Costs and practical tips
+
+Carry water, sunscreen and a hat when hiking around Phoenix, where there is little shade. Parking at Camelback Mountain fills quickly. TakeOff's rough estimate for a day in Phoenix is about 140 dollars per person.
+
+## Salt Lake City, United States
+
+### Getting around
+
+From Salt Lake City airport (SLC) the TRAX Green Line train runs downtown for about 2.50 dollars. Downtown has a free fare zone, and a day pass covers buses and light rail.
+
+### Sights and neighborhoods
+
+Salt Lake City sights include Temple Square, the State Capitol, the Church History Museum, the FamilySearch Library, the Natural History Museum of Utah and Liberty Park. Sugar House has shops and a park, and The Avenues is historic.
+
+### Food
+
+Fry sauce, a mix of ketchup and mayonnaise, is a Utah favourite, and Red Iguana is known for Mexican food.
+
+### Free things and day trips
+
+Temple Square grounds, the Capitol and Gilgal Sculpture Garden are free. Day trips from Salt Lake City include Park City, the ski resorts in Big and Little Cottonwood canyons and Antelope Island with its bison.
+
+### Seasons and weather
+
+Salt Lake City has snowy winters, when inversions can cause poor air for days, and hot dry summers. Autumn is especially pleasant.
+
+### Costs and practical tips
+
+Pioneer Park is best avoided after dark. TakeOff's rough estimate for a day in Salt Lake City is about 130 dollars per person.
+
+## San Antonio, United States
+
+### Getting around
+
+San Antonio airport (SAT) is north of downtown, with a cheap bus, shuttles and taxis. VIA buses cost under 3 dollars and there is a one-day pass.
+
+### Sights and museums
+
+San Antonio highlights are the Alamo, the River Walk, the San Antonio Missions national park, the Tower of the Americas, the Museum of Art, the McNay and the Witte Museum.
+
+### Neighborhoods and food
+
+King William is a historic district of old mansions, Southtown has art walks, and the Pearl is a converted brewery with places to eat. Casa Rio has served Mexican food on the River Walk since 1946.
+
+### Free things and day trips
+
+Entry to the missions is free, and the Alamo church is free with a reserved ticket. Day trips from San Antonio include New Braunfels and San Marcos.
+
+### Seasons and weather
+
+San Antonio summers are very hot, often in the 90s or above, and winters are cool and rainy.
+
+### Costs and practical tips
+
+Car break-ins happen in San Antonio, so hide valuables, and watch children near the unfenced River Walk. TakeOff's rough estimate for a day in San Antonio is about 120 dollars per person.
+
+## Minneapolis, United States
+
+### Getting around
+
+Minneapolis-Saint Paul airport (MSP) is about 10 miles from downtown, and the Blue Line light rail runs there for about 2 dollars and continues to the Mall of America. A day pass is available.
+
+### Sights and neighborhoods
+
+Minneapolis has the Minneapolis Institute of Art, the Walker Art Center, the Mill City Museum and the Chain of Lakes. Uptown is by the lakes, Northeast has an arts scene, and Dinkytown is the student area.
+
+### Food
+
+Eat Street has many Southeast Asian restaurants, Midtown Global Market is a food hall, and Matt's Bar is known for the Juicy Lucy cheese-stuffed burger.
+
+### Day trips
+
+Day trips from Minneapolis include the Mall of America, the Minnesota Zoo, the river town of Stillwater and Duluth.
+
+### Seasons and weather
+
+Minneapolis winters are very cold with blizzards, and summers are warm and humid. Pack heavy winter clothing from December to March.
+
+### Costs and practical tips
+
+Take care in Cedar-Riverside after dark. Bars close at 2 in the morning. TakeOff's rough estimate for a day in Minneapolis is about 140 dollars per person.
+
+## Savannah, United States
+
+### Getting around
+
+Savannah's historic district is about a mile square and easy to walk. A free shuttle loops the district and a free ferry crosses the river. Savannah airport (SAV) has shuttles and taxis.
+
+### Sights and museums
+
+Savannah sights include Forsyth Park, the squares of the historic district, the Telfair Museums, City Market, Bonaventure Cemetery, the Georgia State Railroad Museum and Wormsloe.
+
+### Food
+
+Savannah favourites include Mrs. Wilkes's Dining Room for Southern food and Leopold's for ice cream. Expect lines at the popular places.
+
+### Day trips
+
+Day trips from Savannah include Tybee Island beach, Hilton Head and Charleston.
+
+### Seasons and weather
+
+Savannah summers are long, hot and humid, and winters are short and mild.
+
+### Costs and practical tips
+
+Parking in Savannah's historic district is hard, and crime is more common outside it. TakeOff's rough estimate for a day in Savannah is about 140 dollars per person.
+
+## Charleston, United States
+
+### Getting around
+
+Charleston airport (CHS) is about 12 miles from downtown, with a cheap bus, a shared shuttle and taxis. Free DASH shuttles serve downtown, and the historic peninsula is walkable. A car is needed for the plantations.
+
+### Sights and neighborhoods
+
+Charleston sights include Fort Sumter by ferry, the Charleston Museum, the International African American Museum, the South Carolina Aquarium, the Gibbes Museum and Middleton Place. King Street is for shopping and The Battery is on the waterfront.
+
+### Food
+
+Charleston is known for seafood.
+
+### Free things and day trips
+
+Free things in Charleston include the Halsey Institute gallery, the City Gallery at Waterfront Park and watching sweetgrass basket weavers at the Market. Day trips include Sullivan's Island, Folly Beach and the Angel Oak tree.
+
+### Seasons and weather
+
+Charleston summers are hot and humid. The Spoleto arts festival runs from late May into June.
+
+### Costs and practical tips
+
+Charleston bars close at 2 in the morning. TakeOff's rough estimate for a day in Charleston is about 160 dollars per person.
+
+## Naples, Italy
+
+### Getting around
+
+The Alibus runs from Naples airport to the central station and Piazza Municipio for about 5 euros. Licensed taxis have fixed airport fares, so agree the fare before leaving. Naples transit tickets are sold at tobacco shops and in an app. Traffic in Naples is heavy.
+
+### Sights and museums
+
+Naples sights include the National Archaeological Museum with finds from Pompeii and Herculaneum, the Sansevero Chapel with the Veiled Christ, the Cathedral, Castel Nuovo, Castel Sant'Elmo, the Certosa di San Martino, Castel dell'Ovo and guided underground tours at Napoli Sotterranea. Book the Sansevero Chapel ahead.
+
+### Neighborhoods
+
+The historic centre of Naples is a dense UNESCO site crossed by the long Spaccanapoli street. Vomero is up the hill by funicular, and Chiaia, Mergellina and Posillipo line the waterfront.
+
+### Food
+
+Naples is the home of pizza, and places with the Vera Pizza Napoletana sign follow traditional rules. Buffalo mozzarella, seafood, sfogliatella pastry and rum baba are local favourites.
+
+### Free things and day trips
+
+Free things in Naples include waterfront walks, many churches and the Villa Comunale gardens. The Circumvesuviana train reaches Pompeii, Herculaneum and Sorrento, and ferries go to Capri, Ischia, Procida and the Amalfi Coast.
+
+### Seasons and weather
+
+Naples has mild short winters and long hot summers, with most rain in autumn. Some ferry routes run mainly in summer.
+
+### Costs and practical tips
+
+Use only official Naples taxis with the city crest. TakeOff's rough estimate for a day in Naples is about 95 dollars per person.
+
+## Bologna, Italy
+
+### Getting around
+
+The Marconi Express monorail links Bologna airport and the central station in a few minutes for 12.80 euros. A cheaper city bus takes about half an hour. A single city bus ticket costs a few euros and there is a day pass. Cars are restricted in parts of the historic centre.
+
+### Sights and museums
+
+Bologna sights include Piazza Maggiore with the Basilica of San Petronio and the Neptune Fountain, the Archiginnasio with its anatomical theatre, the Archaeological Museum and the climb to the Sanctuary of San Luca. The two leaning towers have been closed to visitors, so check before going.
+
+### Neighborhoods
+
+Bologna has about 62 kilometres of covered porticoes, a UNESCO site. The Quadrilatero is the old market district, and Via del Pratello and the university streets around Via Zamboni have bars and taverns.
+
+### Food
+
+Bologna is known for tortellini and for tagliatelle with ragu, and for tigelle flatbreads.
+
+### Free things and day trips
+
+Free things in Bologna include walking the porticoes and several university museums. Day trips include Florence, about 40 minutes by fast train, Milan, Venice, Imola and the Ferrari museum in Maranello.
+
+### Seasons and weather
+
+Spring to October is the usual time to visit Bologna. July and August are very hot and many shops close in August. Winters are cold.
+
+### Costs and practical tips
+
+Lock bicycles well in Bologna and watch for scooters in the centre. TakeOff's rough estimate for a day in Bologna is about 115 dollars per person.
+
+## Turin, Italy
+
+### Getting around
+
+Turin airport is about 15 km north of the city, with a bus to Porta Nuova station and a train to Porta Susa. Turin has one metro line plus buses and trams. Validate every ticket to avoid a fine.
+
+### Sights and museums
+
+Turin highlights are the Egyptian Museum, the Royal Palace, Palazzo Madama, the Mole Antonelliana with its cinema museum and the Cathedral. Booking the Egyptian Museum online is a good idea.
+
+### Neighborhoods and food
+
+In Turin, the Quadrilatero has independent shops, and San Salvario and the river near Piazza Vittorio Veneto have nightlife. Try Piedmont pasta and meat dishes, the bicerin chocolate coffee drink and gianduiotto chocolates.
+
+### Free things and day trips
+
+Many Turin churches are free. Day trips include the Venaria Reale palace, Rivoli castle and the Superga basilica by rack railway.
+
+### Seasons and weather
+
+Turin has cold winters with some snow and warm summers with thunderstorms.
+
+### Costs and practical tips
+
+Do not drive into the centre of Turin if you can avoid it. TakeOff's rough estimate for a day in Turin is about 105 dollars per person.
+
+## Verona, Italy
+
+### Getting around
+
+Verona airport is about 12 km away, with a shuttle bus to Porta Nuova station in about 15 minutes. Buses run from the station to the Arena, and tickets are cheaper bought before boarding.
+
+### Sights and museums
+
+Verona sights include the Roman Arena, Juliet's House, Castelvecchio, the Lamberti Tower, the Cathedral, Sant'Anastasia and the funicular up to Castel San Pietro.
+
+### Neighborhoods and food
+
+Piazza Bra and Piazza delle Erbe are Verona's main squares and Via Mazzini is the shopping street. Local food includes bigoli pasta and braised horse meat.
+
+### Day trips
+
+Day trips from Verona include Lake Garda, the Valpolicella wine area, Vicenza, Padua, Mantua and Venice by train.
+
+### Seasons and weather
+
+Verona summers are warm to hot and winters are cool with occasional snow. The summer opera season in the Arena fills hotels, so book months ahead.
+
+### Costs and practical tips
+
+The Verona Card covers several sights. TakeOff's rough estimate for a day in Verona is about 115 dollars per person.
+
+## Palermo, Italy
+
+### Getting around
+
+Palermo airport is about 32 km west, with shuttle buses and trains into the centre taking about an hour. A free bus covers the old town. Public transport in Palermo is unreliable at night.
+
+### Sights and museums
+
+Palermo highlights are the Palatine Chapel mosaics in the Norman Palace, the Cathedral, San Giovanni degli Eremiti, the Capuchin Catacombs, the Zisa palace, the Botanical Garden and Monreale Cathedral just outside the city.
+
+### Neighborhoods and food
+
+Ballaro is Palermo's busy food market, and Mondello is the beach area. Street food includes panelle fritters, arancine rice balls and the panino with spleen.
+
+### Day trips
+
+Day trips from Palermo include the ruins of Solunto, the villas of Bagheria and the temples at Agrigento.
+
+### Seasons and weather
+
+Palermo has mild winters and hot summers with lively evenings. Winter weeknights can be quiet.
+
+### Costs and practical tips
+
+Watch for pickpockets and bag snatching from motorbikes in Palermo, and take care on quiet streets after dark. TakeOff's rough estimate for a day in Palermo is about 85 dollars per person.

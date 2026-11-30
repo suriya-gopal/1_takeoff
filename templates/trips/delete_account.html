@@ -1,0 +1,15 @@
+{% extends "trips/base.html" %}
+{% block title %}Delete my account{% endblock %}
+{% block content %}
+  <h1 class="page-title">Delete my account</h1>
+  <p>This removes your profile, the trips you own (companions lose them too), your join requests, likes and the
+     questions you asked. Seats you hold on other trips open up again. <strong>It cannot be undone.</strong></p>
+  <form method="post" action="{% url 'trips:delete-account' %}">
+    {% csrf_token %}
+    <label for="confirm-name">Type your username, <strong>{{ user.username }}</strong>, to confirm</label>
+    <input type="text" id="confirm-name" name="username" required autocomplete="off" autocapitalize="none">
+    {% if error %}<p class="meta" role="alert">{{ error }}</p>{% endif %}
+    <p><button type="submit">Delete my account</button></p>
+  </form>
+  <p><a href="{% url 'trips:my-profile' %}">Keep my account</a></p>
+{% endblock %}

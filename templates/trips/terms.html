@@ -1,0 +1,32 @@
+{% extends "trips/base.html" %}
+{% block title %}Terms and conditions · TakeOff{% endblock %}
+{% block content %}
+  <h1 class="page-title">Terms and conditions</h1>
+  <p class="meta">The short version of how TakeOff works and what we ask of you.</p>
+
+  <h2 class="section-title">Your account</h2>
+  <p>You need an account to plan trips, ask questions and join other travelers' trips. Keep your password
+     to yourself and give us a real email address. You are responsible for what you post.</p>
+
+  <h2 class="section-title">Trips and companions</h2>
+  <p>A trip you post publicly can be seen by other members, and they can ask to join it. Be honest in your trip
+     details and polite in your messages. TakeOff does not check who people are beyond the verified tick for
+     university email addresses, so use your own judgment before you meet or travel with someone.</p>
+
+  <h2 class="section-title">AI answers can be wrong</h2>
+  <p>The day plans, answers, place ideas and packing lists on TakeOff are written by AI models. They can be
+     wrong, out of date or make up places that do not exist. Answers to your questions show the guide passages
+     they came from so you can check them. Always confirm opening hours, prices, entry rules and safety advice
+     with an official source before you book or travel.</p>
+
+  <h2 class="section-title">Bookings and prices</h2>
+  <p>TakeOff only plans. Links to hotels, flights and other sites lead to third parties we do not control.
+     Budgets and costs shown here are estimates.</p>
+
+  <h2 class="section-title">Fair use</h2>
+  <p>The AI features have hourly limits per member so everyone gets a turn. Do not try to misuse the site,
+     overload it or use it to harass other members. We may remove content or close accounts that do.</p>
+
+  <p class="meta">See also the <a href="{% url 'trips:privacy' %}">Privacy</a> page.</p>
+  <p class="meta"><em>This is a draft written for a course project. It is not legal advice.</em></p>
+{% endblock %}

@@ -1,5 +1,7 @@
 {% extends "trips/base.html" %}
 {% block title %}Community report{% endblock %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
 {% block content %}
   <h2 class="section-title">Community report</h2>
   <p class="meta">A snapshot of the trips travelers have posted publicly. Download the full list to explore it in a spreadsheet or your own tools.</p>
@@ -19,18 +21,20 @@
   <div class="report-grid">
     <section>
       <h3 class="section-title">Trips per destination</h3>
+      <details class="numbers">
+        <summary>Show the numbers</summary>
       <div class="table-wrap">
-        <table class="data">
+        <table class="data stack">
           <thead>
             <tr><th>Destination</th><th class="num">Planned</th><th class="num">Completed</th><th class="num">Total</th></tr>
           </thead>
           <tbody>
             {% for d in trips_per_destination %}
               <tr>
-                <td>{{ d.name }}, {{ d.country }}</td>
-                <td class="num">{{ d.n_planned }}</td>
-                <td class="num">{{ d.n_completed }}</td>
-                <td class="num">{{ d.n_trips }}</td>
+                <td data-label="Destination">{{ d.name }}, {{ d.country }}</td>
+                <td class="num" data-label="Planned">{{ d.n_planned }}</td>
+                <td class="num" data-label="Completed">{{ d.n_completed }}</td>
+                <td class="num" data-label="Total">{{ d.n_trips }}</td>
               </tr>
             {% empty %}
               <tr><td colspan="4" class="muted"><em>No community trips yet.</em></td></tr>
@@ -38,22 +42,23 @@
           </tbody>
         </table>
       </div>
+      </details>
     </section>
 
     <section>
       <h3 class="section-title">Trips by status</h3>
       <div class="table-wrap">
-        <table class="data">
+        <table class="data stack">
           <thead>
             <tr><th>Status</th><th class="num">Trips</th><th class="num">Avg. budget (USD)</th><th class="num">Seats open</th></tr>
           </thead>
           <tbody>
             {% for row in trips_per_status %}
               <tr>
-                <td>{{ row.label }}</td>
-                <td class="num">{{ row.n_trips }}</td>
-                <td class="num">${{ row.avg_budget_min|floatformat:"0g" }}&ndash;${{ row.avg_budget_max|floatformat:"0g" }}</td>
-                <td class="num">{{ row.seats_open }}</td>
+                <td data-label="Status">{{ row.label }}</td>
+                <td class="num" data-label="Trips">{{ row.n_trips }}</td>
+                <td class="num" data-label="Avg. budget (USD)">${{ row.avg_budget_min|floatformat:"0g" }}&ndash;${{ row.avg_budget_max|floatformat:"0g" }}</td>
+                <td class="num" data-label="Seats open">{{ row.seats_open }}</td>
               </tr>
             {% empty %}
               <tr><td colspan="4" class="muted"><em>No community trips yet.</em></td></tr>
@@ -66,13 +71,13 @@
     <section>
       <h3 class="section-title">Join requests</h3>
       <div class="table-wrap">
-        <table class="data">
+        <table class="data stack">
           <thead>
             <tr><th>Outcome</th><th class="num">Requests</th></tr>
           </thead>
           <tbody>
             {% for row in requests_per_status %}
-              <tr><td>{{ row.label }}</td><td class="num">{{ row.n_requests }}</td></tr>
+              <tr><td data-label="Outcome">{{ row.label }}</td><td class="num" data-label="Requests">{{ row.n_requests }}</td></tr>
             {% empty %}
               <tr><td colspan="2" class="muted"><em>No join requests yet.</em></td></tr>
             {% endfor %}

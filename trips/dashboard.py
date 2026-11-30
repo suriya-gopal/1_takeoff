@@ -21,12 +21,13 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 
-from .access import api_login_required
+from .access import api_staff_required
 from .ai.telemetry import TOPIC_LABELS
 from .charts import CHART_COLORS, VEGA_LITE_SCHEMA
 from .models import AIRequest
@@ -404,7 +405,9 @@ SECTIONS = [
 # ---------------------------------------------------------------------------
 @login_required
 def dashboard_page(request):
-    """The AI usage dashboard for signed-in members."""
+    """The AI usage dashboard. Staff only: it shows members' questions in aggregate and what the AI costs."""
+    if not request.user.is_staff:
+        raise PermissionDenied
     filters = Filters(request.GET)
     rows = load_rows(filters)
     summary = build_summary(rows, filters)
@@ -416,13 +419,13 @@ def dashboard_page(request):
     })
 
 
-@api_login_required
+@api_staff_required
 def dashboard_charts_json(request):
     """GET /dashboard/charts.json: the shared request rows and every chart definition."""
     return JsonResponse({"rows": load_rows(Filters(request.GET)), "charts": chart_specs()})
 
 
-@api_login_required
+@api_staff_required
 def api_dashboard_summary(request):
     """GET /api/dashboard/summary/: the tile and table numbers as JSON."""
     filters = Filters(request.GET)

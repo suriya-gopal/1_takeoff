@@ -9,6 +9,9 @@ ItineraryItem instead of items pointing straight at the Trip: when a user
 drags a city into a new position, all of that city's items travel with it.
 """
 
+from datetime import date
+
+from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
@@ -104,8 +107,14 @@ class Traveler(models.Model):
     def __str__(self):
         return f"{self.display_name}{' (verified)' if self.is_domain_verified else ''}"
 
-    # Email domains that earn the verified tick.
+    # Email domains that earn the verified tick, once Google has confirmed the address.
     VERIFIED_SUFFIXES = (".edu",)
+
+    @classmethod
+    def google_confirms(cls, extra_data):
+        """True when a Google account's data holds a confirmed address on a verified domain."""
+        email = (extra_data or {}).get("email", "").lower()
+        return bool((extra_data or {}).get("email_verified")) and email.endswith(cls.VERIFIED_SUFFIXES)
 
     @classmethod
     def for_user(cls, user):
@@ -114,14 +123,18 @@ class Traveler(models.Model):
 
         Every login path (username/password signup, Google, an admin-made account) ends up here, so
         each account gets exactly one profile without a separate setup step.
+
+        The tick is only ever added here, never removed, so one an admin set by hand stays.
         """
         profile, _ = cls.objects.get_or_create(
             user=user,
-            defaults={
-                "display_name": (user.get_full_name() or user.username)[:60],
-                "is_domain_verified": (user.email or "").lower().endswith(cls.VERIFIED_SUFFIXES),
-            },
+            defaults={"display_name": (user.get_full_name() or user.username)[:60]},
         )
+        if not profile.is_domain_verified and any(
+            cls.google_confirms(a.extra_data) for a in SocialAccount.objects.filter(user=user, provider="google")
+        ):
+            profile.is_domain_verified = True
+            profile.save(update_fields=["is_domain_verified"])
         return profile
 
 
@@ -151,6 +164,8 @@ class Trip(models.Model):
         (COMPLETED, "Completed"),
     ]
 
+    MOODS = ["Food", "Culture", "Outdoors", "Nightlife", "Relaxed", "Budget first"]
+
     trip_id = models.AutoField(primary_key=True)
 
     # CASCADE: a trip has no meaning without its owner. If the account is
@@ -177,6 +192,15 @@ class Trip(models.Model):
     visibility = models.CharField(max_length=10, choices=VISIBILITY_CHOICES, default=PRIVATE)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=DRAFT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    # Where the traveler starts from, and whether they come back to it. Free text, because the
+    # starting city does not have to be one of the cities in the catalog.
+    origin_city = models.CharField(max_length=80, blank=True, default="")
+    round_trip = models.BooleanField(default=True)
+    # The trip's moods ("Food, Culture"), picked from MOODS on the form. They go into the AI day-plan prompt.
+    moods = models.CharField(max_length=200, blank=True, default="")
+    # Secret part of the read-only share link. Empty means the trip is not shared.
+    share_token = models.CharField(max_length=43, blank=True, default="", db_index=True)
 
     # MANY-TO-MANY through an explicit join model. Declared here so that
     # trip.companions.all() reads naturally, while JoinRequest still carries
@@ -225,10 +249,54 @@ class Trip(models.Model):
         """
         return reverse("trips:trip-detail", kwargs={"pk": self.pk})
 
+    @classmethod
+    def complete_finished(cls):
+        """Mark planned trips whose end date has passed as completed; returns how many changed.
+
+        Called when the community lists are read, so a trip that is over leaves the Planned list on its own
+        (and the dated-in-the-past seed trips show up under Completed) without a scheduled job.
+        """
+        return cls.objects.filter(status=cls.PLANNED, end_date__lt=date.today()).update(status=cls.COMPLETED)
+
+    @property
+    def is_over(self):
+        """Marked completed, or its last day has passed."""
+        return self.status == self.COMPLETED or self.end_date < date.today()
+
+    @property
+    def other_year(self):
+        """True when a card must show the year, because the dates are not in this one."""
+        return self.start_date.year != date.today().year or self.end_date.year != date.today().year
+
     @property
     def duration_nights(self):
         """Total nights the trip spans, used to check against nights per stop."""
         return (self.end_date - self.start_date).days
+
+    def cover_city(self):
+        """
+        The city the card's colour block names: the first stop, unless that is where the trip starts from (the typed
+        origin city, else the owner's home city) and the trip goes on somewhere else.
+        """
+        cities = [stop.destination for stop in sorted(self.stops.all(), key=lambda stop: stop.position)]
+        if len(cities) > 1:
+            origin = self.origin_city.strip().lower()
+            first = cities[0]
+            if (first.name.lower() == origin) if origin else (first.pk == self.owner.home_city_id):
+                return cities[1]
+        return cities[0] if cities else None
+
+    @property
+    def cover_code(self):
+        """Short label for the card's colour block: that city's airport code, else its first three letters."""
+        city = self.cover_city()
+        return (city.iata_code or city.name[:3]).upper() if city else ""
+
+    @property
+    def cover_tone(self):
+        """Which of five colours the card's block uses. Set by the same city, so trips to one place match."""
+        city = self.cover_city()
+        return city.destination_id % 5 if city else 0
 
 
 class TripStop(models.Model):
@@ -346,6 +414,9 @@ class ItineraryItem(models.Model):
         default=NOT_BOOKED,
     )
     is_hidden_gem = models.BooleanField(default=False)
+    notes = models.CharField(max_length=200, blank=True, default="")
+    # True for items the day-by-day draft created, so "redo this day" replaces those and never a hand-made item.
+    ai_planned = models.BooleanField(default=False)
 
     class Meta:
         # Day-wise itinerary order: by day, then by clock time within the day.
@@ -399,6 +470,9 @@ class JoinRequest(models.Model):
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
     message = models.CharField(max_length=300, blank=True, default="")
     requested_at = models.DateTimeField(auto_now_add=True)
+    # How many times the owner has declined this person. After MAX_DECLINES they cannot ask again.
+    decline_count = models.PositiveSmallIntegerField(default=0)
+    MAX_DECLINES = 2
 
     class Meta:
         # Newest requests first — this list is a poster's inbox.
@@ -413,6 +487,24 @@ class JoinRequest(models.Model):
 
     def __str__(self):
         return f"{self.requester.display_name} -> {self.trip.title} ({self.status})"
+
+
+class TripLike(models.Model):
+    """One traveler liking one public trip. Liking again takes the like back (see views.like_trip)."""
+
+    like_id = models.AutoField(primary_key=True)
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="likes")
+    traveler = models.ForeignKey(Traveler, on_delete=models.CASCADE, related_name="likes")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            # A person can like a trip only once.
+            models.UniqueConstraint(fields=["trip", "traveler"], name="uniq_like_per_trip_per_traveler"),
+        ]
+
+    def __str__(self):
+        return f"{self.traveler} likes {self.trip}"
 
 
 class PackingTick(models.Model):
@@ -473,7 +565,8 @@ class AIRequest(models.Model):
     feature = models.CharField(max_length=20, choices=FEATURES)
     runtime = models.CharField(max_length=10, choices=RUNTIMES, default="local")
     model_name = models.CharField(max_length=120, blank=True)
-    traveler = models.ForeignKey(Traveler, null=True, blank=True, on_delete=models.SET_NULL, related_name="ai_requests")
+    # CASCADE: the Privacy page promises the questions a member asked are deleted with their account.
+    traveler = models.ForeignKey(Traveler, null=True, blank=True, on_delete=models.CASCADE, related_name="ai_requests")
     trip = models.ForeignKey(Trip, null=True, blank=True, on_delete=models.SET_NULL, related_name="ai_requests")
     status = models.CharField(max_length=20, choices=STATUSES, default="ok")
     topic = models.CharField(max_length=30, blank=True)
@@ -487,6 +580,9 @@ class AIRequest(models.Model):
     tokens_measured = models.BooleanField(default=False)
     cost_usd = models.DecimalField(max_digits=12, decimal_places=8, default=0)
     origin = models.CharField(max_length=12, choices=ORIGINS, default="live", db_index=True)
+    # Filled by `manage.py check_questions` (only when switched on): why a saved question needs a person to look.
+    flag_reason = models.CharField(max_length=200, blank=True, default="")
+    checked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -498,3 +594,40 @@ class AIRequest(models.Model):
 
     def __str__(self):
         return f"{self.get_feature_display()} ({self.status}, {self.latency_ms} ms)"
+
+
+class Report(models.Model):
+    """A member's complaint about a trip or a person, for staff to review in the admin. Exactly one of the two is set."""
+
+    OPEN, RESOLVED = "open", "resolved"
+    REASONS = [("spam", "Spam or advertising"), ("harassment", "Harassment or hate"),
+               ("unsafe", "Unsafe or suspicious"), ("other", "Something else")]
+
+    reporter = models.ForeignKey(Traveler, on_delete=models.CASCADE, related_name="reports_made")
+    trip = models.ForeignKey(Trip, null=True, blank=True, on_delete=models.CASCADE, related_name="reports")
+    traveler = models.ForeignKey(Traveler, null=True, blank=True, on_delete=models.CASCADE,
+                                 related_name="reports_about")
+    reason = models.CharField(max_length=20, choices=REASONS)
+    details = models.CharField(max_length=300, blank=True, default="")
+    status = models.CharField(max_length=10, choices=[(OPEN, "Open"), (RESOLVED, "Resolved")], default=OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["status", "-created_at"]
+
+    def __str__(self):
+        return f"{self.reporter} reported {self.trip or self.traveler}"
+
+
+class Block(models.Model):
+    """`blocker` does not want to see `blocked`, or be seen by them."""
+
+    blocker = models.ForeignKey(Traveler, on_delete=models.CASCADE, related_name="blocks_made")
+    blocked = models.ForeignKey(Traveler, on_delete=models.CASCADE, related_name="blocks_received")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["blocker", "blocked"], name="one_block_per_pair")]
+
+    def __str__(self):
+        return f"{self.blocker} blocked {self.blocked}"

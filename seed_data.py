@@ -52,20 +52,8 @@ for username, email in [("mohitg2", "mohitg2@illinois.edu"),
         print(f"  superuser already present: {username}")
 
 # ----------------------------------------------------------- destinations --
-DESTINATIONS = [
-    ("Chicago", "United States", "ORD", "America/Chicago", "170.00"),
-    ("New York", "United States", "JFK", "America/New_York", "220.00"),
-    ("Rome", "Italy", "FCO", "Europe/Rome", "125.00"),
-    ("Florence", "Italy", "FLR", "Europe/Rome", "115.00"),
-    ("Venice", "Italy", "VCE", "Europe/Rome", "150.00"),
-    ("Milan", "Italy", "MXP", "Europe/Rome", "140.00"),
-    ("Kyoto", "Japan", "", "Asia/Tokyo", "130.00"),
-    ("Tokyo", "Japan", "HND", "Asia/Tokyo", "160.00"),
-    ("Osaka", "Japan", "KIX", "Asia/Tokyo", "120.00"),
-    ("Lisbon", "Portugal", "LIS", "Europe/Lisbon", "95.00"),
-    ("Porto", "Portugal", "OPO", "Europe/Lisbon", "85.00"),
-    ("Reykjavik", "Iceland", "KEF", "Atlantic/Reykjavik", "210.00"),
-]
+from trips.destinations_data import DESTINATIONS  # the one list of cities
+
 
 cities = {}
 for name, country, iata, tz, cost in DESTINATIONS:

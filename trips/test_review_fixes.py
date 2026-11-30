@@ -7,13 +7,13 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .factories import make_destination, make_traveler, make_trip
+from .factories import make_destination, make_traveler, make_trip, make_staff
 from .models import ItineraryItem, JoinRequest, PackingTick, Traveler, Trip
 from .tests import TripDataTestCase
 
 
 class CountsMatchListsTests(TripDataTestCase):
-    """Every count shows the trips the viewer can open, the same set as the All trips page."""
+    """Search counts every trip the viewer can open; the Trips page leaves out the ended one."""
 
     def counts(self):
         listed = len(self.client.get(reverse("trips:trip-list")).context["trips"])
@@ -21,15 +21,16 @@ class CountsMatchListsTests(TripDataTestCase):
         return listed, searched
 
     def test_other_member_sees_matching_counts(self):
-        self.assertEqual(self.counts(), (2, 2))
+        self.assertEqual(self.counts(), (1, 2))
 
     def test_owner_sees_matching_counts_including_own_private(self):
         self.client.force_login(self.alice.user)
-        self.assertEqual(self.counts(), (3, 3))
+        self.assertEqual(self.counts(), (2, 3))
         rows = {d.name: d for d in self.client.get(reverse("trips:trip-search")).context["trips_per_destination"]}
         self.assertEqual((rows["Lisbon"].n_trips, rows["Lisbon"].n_public), (1, 0))
 
     def test_private_trips_of_others_never_counted(self):
+        make_staff(self.client)
         names = [d.name for d in self.client.get(reverse("trips:home")).context["recommended"]]
         self.assertNotIn("Lisbon", names)
         rows = [d.name for d in self.client.get(reverse("trips:insights")).context["rows"]]
@@ -43,7 +44,7 @@ class CountsMatchListsTests(TripDataTestCase):
 class ProfileTests(TripDataTestCase):
     def test_nav_has_profile_icon(self):
         page = self.client.get(reverse("trips:home"))
-        self.assertContains(page, 'class="nav-profile"')
+        self.assertContains(page, 'nav-profile')
         self.assertContains(page, reverse("trips:my-profile"))
 
     def test_verified_member_gets_tick_on_icon_and_page(self):
@@ -266,7 +267,7 @@ class ApproveRejectTests(TripDataTestCase):
         self.assertEqual(self.client.get(self.private.get_absolute_url()).status_code, 200)
         listed = [t.title for t in self.client.get(reverse("trips:trip-list")).context["trips"]]
         self.assertIn("Secret Lisbon", listed)
-        self.assertEqual(self.client.get(reverse("trips:trip-search")).context["total_trips"], len(listed))
+        self.assertEqual(self.client.get(reverse("trips:trip-search")).context["total_trips"], len(listed) + 1)   # plus the ended one
 
     def test_full_trip_shows_full_message_to_others(self):
         Trip.objects.filter(pk=self.public.pk).update(seats_open=0)

@@ -1,12 +1,12 @@
 {% extends "trips/base.html" %}
 {% block title %}Privacy · TakeOff{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Privacy</h1></div>{% endblock %}
 {% block content %}
-  <h1 class="page-title">Privacy</h1>
-  <p class="meta">What TakeOff keeps about you and where it goes.</p>
 
   <h2 class="section-title">What we store</h2>
   <p>Your username, email address, a password stored only as a hash, your travel profile, your trips and
-     the join requests you send or receive, and any reports and blocks you make. Reports are read only by the people
+     the join requests you send or receive, your likes and star ratings, and any reports and blocks you make. Other members see only a trip's average rating, once two people have rated it. Reports are read only by the people
      who run TakeOff. If you use the AI features we also keep a log of each use: which
      feature, how long it took and roughly what it cost. For "Ask about this trip" the questions you ask are
      stored too, so we can see how the feature is used and improve it. The text of a question is deleted after
@@ -45,5 +45,4 @@
      owner has accepted. We do not sell your data and we do not show ads.</p>
 
   <p class="meta">See also the <a href="{% url 'trips:terms' %}">Terms</a>.</p>
-  <p class="meta"><em>This is a draft written for a course project. It is not legal advice.</em></p>
 {% endblock %}

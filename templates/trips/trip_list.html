@@ -2,10 +2,11 @@
 {% load static %}
 {% block title %}Trips{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}"><link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
+{% block banner_class %}{% endblock %}
+{% block heading %}<div class="hello"><h1>Trips</h1></div>{% endblock %}
+{% block banner_extra %}{% include "trips/_search_pill.html" %}{% endblock %}
 {% block content %}
-  <h1 class="page-title">Trips</h1>
-  <p class="meta">Every public trip, plus your own private ones. {{ page_obj.paginator.count }} in all.</p>
-  <div class="tgrid" style="margin-top:.8rem" data-see-more>
+  <div class="tgrid" data-see-more>
     {% for trip in trips %}
       {% include "trips/_trip_card.html" %}
     {% empty %}

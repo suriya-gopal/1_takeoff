@@ -1,0 +1,10 @@
+{% comment %}Drawn scenery for a trip card: one of five pictures, chosen by the cover city, so trips to one place match.
+Usage: include with tone=trip.cover_tone photo=trip.photo{% endcomment %}{% load static %}
+{% if photo %}<img class="cover-photo" src="{% static 'trips/img/cities/'|add:photo.file %}" alt="{{ photo.alt }}" loading="lazy" decoding="async">
+{% else %}<svg aria-hidden="true" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">
+{% if tone == 1 %}<rect width="120" height="80" fill="#0b5fa8"/><circle cx="82" cy="32" r="13" fill="#f5a623"/><polygon points="0,66 34,38 66,62 92,46 120,64 120,80 0,80" fill="#071f49"/>
+{% elif tone == 2 %}<rect width="120" height="80" fill="#071f49"/><circle cx="70" cy="30" r="13" fill="#f5a623"/><polygon points="0,70 26,50 58,66 88,36 120,60 120,80 0,80" fill="#0b5fa8"/>
+{% elif tone == 3 %}<rect width="120" height="80" fill="#0b2f6b"/><circle cx="86" cy="26" r="11" fill="#ffc85c"/><polygon points="0,60 30,44 56,64 86,50 120,68 120,80 0,80" fill="#0b5fa8"/>
+{% elif tone == 4 %}<rect width="120" height="80" fill="#14315c"/><circle cx="34" cy="28" r="11" fill="#ffc85c"/><polygon points="0,68 40,46 70,70 98,40 120,56 120,80 0,80" fill="#071f49"/>
+{% else %}<rect width="120" height="80" fill="#0b2f6b"/><circle cx="44" cy="32" r="13" fill="#f5a623"/><polygon points="0,54 38,66 76,34 102,60 120,50 120,80 0,80" fill="#0b5fa8"/>{% endif %}
+</svg>{% endif %}

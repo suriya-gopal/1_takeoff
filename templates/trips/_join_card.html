@@ -1,0 +1,13 @@
+{# A small card for a trip the member could join. The whole card opens that trip's join form. #}
+<a class="h-tc" href="{{ trip.get_absolute_url }}?tab=people#join">
+  <div class="h-art">
+    {% include "trips/_art.html" with tone=trip.cover_tone photo=trip.photo %}
+    <b>{{ trip.cover_code }}</b>
+  </div>
+  <div class="h-txt">
+    <b>{{ trip.title }}</b>
+    <span>{{ trip.start_date|date:"M j" }} to {{ trip.end_date|date:"M j" }}</span>
+    {% if trip.budget_max_usd %}<span>Up to ${{ trip.budget_max_usd|floatformat:"0g" }}</span>{% endif %}
+  </div>
+  <div class="h-seat"><strong>{{ trip.seats_open }}</strong>seat{{ trip.seats_open|pluralize }} left</div>
+</a>

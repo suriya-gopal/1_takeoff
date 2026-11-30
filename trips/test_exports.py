@@ -9,7 +9,7 @@ from datetime import date
 from django.test import TestCase
 from django.urls import reverse
 
-from .factories import SignedInMixin, make_destination, make_traveler, make_trip
+from .factories import SignedInMixin, make_destination, make_traveler, make_trip, make_staff
 from .models import Trip
 
 
@@ -21,6 +21,10 @@ class ExportTests(SignedInMixin, TestCase):
         make_trip(owner, rome, "Italy loop", date(2026, 5, 1), visibility=Trip.PUBLIC, budget_min_usd=900, budget_max_usd=1500)
         make_trip(owner, rome, "=HYPERLINK(\"x\")", date(2026, 6, 1), visibility=Trip.PUBLIC)
         make_trip(owner, rome, "Secret", date(2026, 7, 1), visibility=Trip.PRIVATE)
+
+    def setUp(self):
+        super().setUp()
+        make_staff(self.client)
 
     def test_csv_is_an_attachment_with_a_timestamped_name_and_header_row(self):
         response = self.client.get(reverse("trips:export-trips-csv"))

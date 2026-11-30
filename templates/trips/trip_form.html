@@ -2,6 +2,8 @@
 {% load static %}
 {% block title %}Plan a trip{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/plan.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Plan a trip</h1></div>{% endblock %}
 {% block content %}
   {# One form, three steps. Every field is in the page, so without JavaScript you simply see all three steps. #}
   <form method="post" class="plan-form" id="plan-form" novalidate data-wait>
@@ -12,8 +14,7 @@
     {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
 
     <section class="plan-step" data-step="1">
-      <h1 class="page-title">Where are you going?</h1>
-      <p class="meta">Start with the basics. You can change everything later.</p>
+      <h2 class="page-title">Where are you going?</h2>
       <div class="field"><label for="{{ form.title.id_for_label }}">Trip name</label>{{ form.title }}{{ form.title.errors }}</div>
       <div class="field"><label for="{{ form.origin_city.id_for_label }}">{{ form.origin_city.label }}</label>{{ form.origin_city }}{{ form.origin_city.errors }}</div>
       <div class="field"><label for="{{ form.stop_1.id_for_label }}">Where to (in order, up to 3 cities)</label>
@@ -24,8 +25,7 @@
     </section>
 
     <section class="plan-step" data-step="2">
-      <h1 class="page-title">When and how much?</h1>
-      <p class="meta">Dates, budget and who is coming.</p>
+      <h2 class="page-title">When and how much?</h2>
       <div class="plan-two">
         <div class="field"><label for="{{ form.start_date.id_for_label }}">Start</label>{{ form.start_date }}{{ form.start_date.errors }}</div>
         <div class="field"><label for="{{ form.end_date.id_for_label }}">End</label>{{ form.end_date }}{{ form.end_date.errors }}</div>
@@ -42,8 +42,7 @@
     </section>
 
     <section class="plan-step" data-step="3">
-      <h1 class="page-title">Make it yours</h1>
-      <p class="meta">Pick what you like. This shapes the AI day plan.</p>
+      <h2 class="page-title">Make it yours</h2>
       <fieldset class="field mood-chips">
         <legend>{{ form.moods.label }}</legend>
         <div class="chips wrap">{% for m in form.moods %}<label class="chip">{{ m.tag }}<span>{{ m.choice_label }}</span></label>{% endfor %}</div>

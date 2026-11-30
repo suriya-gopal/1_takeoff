@@ -1,6 +1,7 @@
 {% extends "trips/base.html" %}
 {% block title %}Menu · TakeOff{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Menu</h1></div>{% endblock %}
 {% block content %}
-  <h1 class="page-title">Menu</h1>
   {% include "trips/_menu_links.html" %}
 {% endblock %}

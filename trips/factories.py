@@ -42,3 +42,8 @@ class SignedInMixin:
         if user is None:
             user = User.objects.create_user(self.signed_in_as, f"{self.signed_in_as}@illinois.edu", "pw")
         self.client.force_login(user)
+
+
+def make_staff(client):
+    """Give the signed-in test user the staff flag, which Insights and Reports ask for."""
+    User.objects.filter(pk=client.session["_auth_user_id"]).update(is_staff=True)

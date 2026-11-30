@@ -32,45 +32,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// 4. Phone menu: the hamburger opens a drawer over the current page and closes it again. Tapping the dimmed
-//    area or pressing Esc also closes it. Without this script the hamburger is a plain link to /more/.
-(function () {
-  var toggle = document.querySelector("[data-menu-toggle]");
-  var drawer = document.getElementById("menu-drawer");
-  if (!toggle || !drawer) return;
-
-  function setOpen(open) {
-    drawer.hidden = !open;
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  }
-  toggle.addEventListener("click", function (event) {
-    event.preventDefault();
-    setOpen(drawer.hidden);
-  });
-  drawer.addEventListener("click", function (event) {
-    if (event.target.closest("[data-menu-close]")) setOpen(false);
-  });
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && !drawer.hidden) { setOpen(false); toggle.focus(); }
-  });
-  // Coming back with the Back button must not show the menu still open.
-  window.addEventListener("pageshow", function () { setOpen(false); });
-})();
-
-// 5. Account menu (desktop): the avatar opens a small panel. A click elsewhere or Esc closes it.
-(function () {
-  var account = document.querySelector("[data-account]");
-  if (!account) return;
-  document.addEventListener("click", function (event) {
-    if (account.open && !account.contains(event.target)) account.open = false;
-  });
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && account.open) { account.open = false; account.querySelector("summary").focus(); }
-  });
-})();
-
-// 6. Home rows (desktop): the two arrows beside a row's title scroll that row. An arrow is disabled when the row
+// 4. Home rows (desktop): the two arrows beside a row's title scroll that row. An arrow is disabled when the row
 //    cannot go further that way. The arrows are hidden on phones, where the row is swiped.
 (function () {
   function rowOf(button) { return button.closest(".row-head").nextElementSibling; }
@@ -98,7 +60,7 @@ if ("serviceWorker" in navigator) {
   });
 })();
 
-// 7. Long trip lists on phones: show six cards, then "See more". Without JavaScript every card shows, and
+// 5. Long trip lists on phones: show six cards, then "See more". Without JavaScript every card shows, and
 //    lists.css only hides cards on narrow screens, so desktops are unaffected.
 (function () {
   document.querySelectorAll("[data-see-more]").forEach(function (list) {
@@ -116,3 +78,44 @@ if ("serviceWorker" in navigator) {
     list.after(button);
   });
 })();
+
+// 6. Confirmations ("Request sent.", "Trip not saved...") float over the page and leave after a few seconds.
+//    Without JavaScript they stay at the top of the page. Failures stay longer than successes.
+(function () {
+  function expire(note) {
+    var stay = note.classList.contains("error") ? 7000 : note.classList.contains("info") ? 8000 : 4000;
+    note.addEventListener("click", function () { note.remove(); });
+    setTimeout(function () { note.remove(); }, stay);
+  }
+  document.querySelectorAll("[data-toast]").forEach(function (box) {
+    box.classList.add("toast");
+    box.querySelectorAll(".flash").forEach(expire);
+  });
+  // For actions that do not reload the page.
+  window.takeoffToast = function (text, kind) {
+    var box = document.querySelector(".toast.live");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "flash-messages toast live";
+      box.setAttribute("aria-hidden", "true");  // the page's own status line already reads it out
+      document.body.appendChild(box);
+    }
+    var note = document.createElement("p");
+    note.className = "flash " + kind;
+    note.textContent = text;
+    box.replaceChildren(note);
+    expire(note);
+  };
+})();
+
+// A question box grows with its text, and Enter sends it (Shift+Enter starts a new line).
+function grow(box) { box.style.height = "auto"; box.style.height = box.scrollHeight + 2 + "px"; }
+document.querySelectorAll("textarea[data-grow]").forEach(function (box) {
+  if (box.value) grow(box);
+  box.addEventListener("input", function () { grow(box); });
+  box.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    box.form.requestSubmit();
+  });
+});

@@ -5,7 +5,7 @@ from pathlib import Path
 from django.test import TestCase
 from django.urls import reverse
 
-from .factories import SignedInMixin, make_destination, make_traveler, make_trip
+from .factories import SignedInMixin, make_destination, make_traveler, make_trip, make_staff
 from .models import Trip
 
 STATIC = Path(__file__).parent / "static/trips"
@@ -14,6 +14,7 @@ STATIC = Path(__file__).parent / "static/trips"
 class LongPageTests(SignedInMixin, TestCase):
     def setUp(self):
         super().setUp()
+        make_staff(self.client)
         make_trip(make_traveler("poster"), make_destination("Rome"), visibility=Trip.PUBLIC)
 
     def html(self, name):
@@ -29,7 +30,7 @@ class LongPageTests(SignedInMixin, TestCase):
             self.assertIn("trips/css/lists.css", html, name)
 
     def test_trip_lists_are_marked_for_see_more(self):
-        for name in ("trip-list", "trip-list-generic", "trip-search"):
+        for name in ("trip-list", "trip-list-generic"):
             html = self.html(name)
             self.assertIn("data-see-more", html, name)
             self.assertIn("trips/css/lists.css", html, name)

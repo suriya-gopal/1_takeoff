@@ -2,10 +2,10 @@
 {% load static %}
 {% block title %}Sign up &middot; TakeOff{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/auth.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Create your account</h1></div>{% endblock %}
 {% block content %}
   <section class="auth-card panel">
-    <h1 class="page-title">Create your account</h1>
-    <p class="meta">Post your trips, find companions and join trips other travelers have planned.</p>
 
     <form method="post" action="{% url 'trips:signup' %}" novalidate>
       {% csrf_token %}

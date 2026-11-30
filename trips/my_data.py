@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_safe
 
-from .models import AIRequest, Block, JoinRequest, PackingTick, Report, Traveler, TripLike
+from .models import AIRequest, Block, JoinRequest, PackingTick, Report, Traveler, TripLike, TripRating
 
 
 def _trip(trip):
@@ -39,6 +39,8 @@ def collect(user):
              "at": r.requested_at}
             for r in JoinRequest.objects.filter(trip__owner=me).select_related("trip", "requester")],
         "likes": [like.trip.title for like in TripLike.objects.filter(traveler=me).select_related("trip")],
+        "ratings": [{"trip": r.trip.title, "stars": r.stars}
+                    for r in TripRating.objects.filter(traveler=me).select_related("trip")],
         "packing_ticks": list(PackingTick.objects.filter(traveler=me).values("trip__title", "item")),
         "questions": [
             {"question": r.query_text, "at": r.created_at, "marked_for_review": r.flag_reason}

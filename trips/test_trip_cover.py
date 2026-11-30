@@ -48,56 +48,35 @@ class CoverOnCardsTests(SignedInMixin, TestCase):
         super().setUp()
         rome = Destination.objects.create(name="Rome", country="Italy", avg_daily_cost_usd=100, iata_code="FCO")
         make_trip(make_traveler("poster"), rome, title="Rome in spring", visibility=Trip.PUBLIC, status=Trip.PLANNED,
-                  start=date.today() + timedelta(days=30))
+                  start=date.today() + timedelta(days=30), seats_open=2)
 
     def card(self, path):
         html = self.client.get(path).content.decode()
-        return html.split('<article class="card tcard')[1].split("</article>")[0]
+        return html.split('<article class="h-tc')[1].split("</article>")[0]
 
-    def test_cover_comes_first_in_the_card_and_holds_code_badge_and_seats(self):
+    def test_scenery_comes_first_and_the_card_holds_code_label_and_seats(self):
         card = self.card(reverse("trips:trip-list-generic"))
-        cover = card.split('class="tcard-cover')[1].split("</div>")[0]
-        self.assertIn("FCO", cover)
-        self.assertIn("COMMUNITY", cover)
-        self.assertIn("seat", cover)
-        self.assertLess(card.index("tcard-cover"), card.index("tcard-title"))
+        for text in ('class="h-art"', "FCO", "Community", "<strong>2</strong> seats left"):
+            self.assertIn(text, card)
+        self.assertLess(card.index("h-art"), card.index("h-txt"))
 
-    def test_every_card_page_has_a_cover(self):
-        for name in ("trips:home", "trips:trip-list", "trips:trip-list-generic"):
-            self.assertIn("tcard-cover", self.client.get(reverse(name)).content.decode(), name)
+    def test_every_card_page_has_the_scenery(self):
+        for name in ("trips:trip-list", "trips:trip-list-generic"):
+            self.assertIn('class="h-art"', self.client.get(reverse(name)).content.decode(), name)
 
-    def test_only_the_airport_code_is_decoration(self):
-        # The badge and seats in the cover are real information (the plain row is hidden on desktop), so only the code is aria-hidden.
-        cover = self.card(reverse("trips:trip-list-generic")).split('class="tcard-cover')[1].split("</div>")[0]
-        self.assertIn('class="cover-code" aria-hidden="true"', cover)
-        self.assertNotIn('aria-hidden="true">COMMUNITY', cover)
-        self.assertIn('class="tcard-cover tone-', self.card(reverse("trips:trip-list-generic")))
+    def test_only_the_drawing_and_airport_code_are_decoration(self):
+        card = self.card(reverse("trips:trip-list-generic"))
+        self.assertIn('<b aria-hidden="true">FCO</b>', card)
+        self.assertNotIn('aria-hidden="true">Community', card)
 
 
-class CoverToneColoursTests(TestCase):
-    """The five block colours stay inside the navy, amber and blue theme (no purple, orange or magenta)."""
+class SceneryColoursTests(TestCase):
+    """The five drawings stay inside the navy, amber and blue theme."""
 
-    THEME = {
-        "0b2f6b", "1f5aa8", "0b5fa8", "3d8bd6", "14315c", "2c4f82",
-        "f5a623", "ffc85c", "dce8f8", "eaf1fb",
-    }
-
-    def rules(self):
-        css = (Path(__file__).parent / "static/trips/css/home.css").read_text()
-        found = re.findall(r"\.tcard-cover\.tone-(\d) \{([^}]*)\}", css)
-        return {int(n): body for n, body in found}
-
-    def test_there_are_five_tone_rules(self):
-        self.assertEqual(sorted(self.rules()), [0, 1, 2, 3, 4])
+    THEME = {"0b2f6b", "0b5fa8", "071f49", "14315c", "f5a623", "ffc85c"}
 
     def test_every_colour_is_a_theme_colour(self):
-        for n, body in self.rules().items():
-            for hex_ in re.findall(r"#([0-9a-fA-F]{6})", body):
-                self.assertIn(hex_.lower(), self.THEME, f"tone-{n} uses #{hex_}")
-
-    def test_light_tones_use_navy_text(self):
-        rules = self.rules()
-        for n in (3, 4):
-            self.assertIn("color: #0b2f6b", rules[n], f"tone-{n} needs navy text")
-        for n in (0, 1, 2):
-            self.assertNotIn("color:", rules[n].replace("background", ""), f"tone-{n} keeps white text")
+        art = (Path(__file__).parent.parent / "templates/trips/_art.html").read_text()
+        found = set(re.findall(r'fill="#([0-9a-f]{6})"', art))
+        self.assertTrue(found)
+        self.assertLessEqual(found, self.THEME)

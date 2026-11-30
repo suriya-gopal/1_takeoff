@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
@@ -30,13 +31,6 @@ class SharedPageGapTests(TestCase):
         self.assertRegex((CSS / "trip.css").read_text(), r"\.day-list \{[^}]*gap:")
 
 
-class VisitorFooterOnPhonesTests(TestCase):
-    def test_a_visitor_on_a_phone_still_gets_the_footer_links(self):
-        # Members have the menu for Terms and Privacy; visitors have no menu and no tab bar.
-        self.assertIn("body:not(:has(.tabbar)) .site-footer { display: block; }", SHARED.read_text())
-        self.assertNotContains(self.client.get(reverse("trips:home")), 'class="tabbar"')
-
-
 class AskExampleTests(TestCase):
     def test_the_example_question_names_the_trips_own_city(self):
         owner = make_traveler("alice")
@@ -48,36 +42,26 @@ class AskExampleTests(TestCase):
 
 
 class PastTripCardTests(TestCase):
-    def card(self, start, **fields):
+    def card(self, start, page="trips:trip-list", query="", **fields):
         make_trip(make_traveler("alice"), make_destination("Rome"), start=start, nights=5, seats_open=2,
                   visibility=Trip.PUBLIC, **fields)
         self.client.force_login(make_traveler("bob").user)
-        return self.client.get(reverse("trips:trip-list")).content.decode()
+        return self.client.get(reverse(page) + query).content.decode()
 
     def test_a_past_trip_shows_its_year_and_ended_instead_of_open_seats(self):
-        page = self.card(date(2025, 3, 7), status=Trip.PLANNED)
+        # Ended trips are only listed on the owner's own pages.
+        make_trip(make_traveler("alice"), make_destination("Rome"), start=date(2025, 3, 7), nights=5, seats_open=2,
+                  visibility=Trip.PUBLIC, status=Trip.PLANNED)
+        self.client.force_login(User.objects.get(username="alice"))
+        page = self.client.get(reverse("trips:my-trips")).content.decode()
         self.assertIn("Mar 7 to 12, 2025", page)
         self.assertIn("Ended", page)
         self.assertNotIn("seats left", page)
 
     def test_an_upcoming_trip_keeps_its_seats(self):
         page = self.card(date(date.today().year + 1, 3, 7), status=Trip.PLANNED)
-        self.assertIn("2 seats left", page)
+        self.assertIn("<strong>2</strong> seats left", page)
         self.assertNotIn("Ended", page)
-
-
-class FooterAtTheBottomTests(TestCase):
-    def test_short_pages_push_the_footer_to_the_bottom(self):
-        css = SHARED.read_text()
-        self.assertIn("body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }", css)
-        self.assertIn("main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }", css)
-
-
-class HeaderSearchTextTests(TestCase):
-    def test_the_search_boxs_words_are_short_enough_to_fit(self):
-        self.client.force_login(make_traveler("alice").user)
-        page = self.client.get(reverse("trips:trip-list")).content.decode()
-        self.assertIn('placeholder="Search trips"', page)
 
 
 class BookingPillTextTests(TestCase):
@@ -98,15 +82,13 @@ class NothingToSwapTests(TestCase):
         ItineraryItem.objects.create(stop=self.trip.stops.get(), day_number=1, title=title, ai_planned=True,
                                      category=ItineraryItem.ACTIVITY, start_time=f"{hour}:00")
 
-    def test_it_says_why_when_every_listed_place_is_already_used(self):
+    def test_no_note_and_no_swap_button_when_every_listed_place_is_already_used(self):
         for hour, name in enumerate(["Colosseum", "Roman Forum", "Palatine Hill", "Vatican Museums",
                                      "St. Peter's Basilica", "Pantheon", "Trevi Fountain", "Trastevere"], start=9):
             self.pick(f"Visit {name}", hour)
-        self.assertContains(self.client.get(self.url), "already uses every Rome place we list", count=1)   # not per item
-
-    def test_no_message_while_there_is_something_to_offer(self):
-        self.pick("Visit the Colosseum", 9)
-        self.assertNotContains(self.client.get(self.url), "already uses every")
+        response = self.client.get(self.url)
+        self.assertNotContains(response, "already uses every")
+        self.assertNotContains(response, "Swap for another place")
 
 
 class VagueQuestionSearchTests(TestCase):

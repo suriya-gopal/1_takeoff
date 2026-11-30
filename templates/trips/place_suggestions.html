@@ -2,14 +2,15 @@
 {% load static %}
 {% block title %}Find places{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Find places</h1><p>{{ trip.title }}</p></div>{% endblock %}
 {% block content %}
-  <h2 class="section-title">Find places &middot; {{ trip.title }}</h2>
-  <p class="meta">Ideas for what to do and eat in each city. Add the ones you want now and schedule them later.</p>
+  {% include "trips/_crumb.html" with itinerary=True %}
 
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
-  {% if notice %}<p class="meta" role="status">{{ notice }}</p>{% endif %}
+  {% if notice %}<div class="flash-messages" role="status" data-toast><p class="flash success">{{ notice }}</p></div>{% endif %}
 
-  <div class="card ai-card">
+  <div class="card ai-card find-form">
     <form method="post" data-wait>
       {% csrf_token %}
       <div><label for="stop">City</label>
@@ -27,13 +28,13 @@
   </div>
 
   {% if shown or only_free or only_gems %}
-    <p class="chips" aria-label="Filter">
+    <p class="chips find-filters" aria-label="Filter">
       <a class="chip{% if only_free %} on{% endif %}" href="?{% if not only_free %}free=1{% endif %}{% if only_gems %}&gems=1{% endif %}">Free only</a>
       <a class="chip{% if only_gems %} on{% endif %}" href="?{% if only_free %}free=1&{% endif %}{% if not only_gems %}gems=1{% endif %}">Hidden gems only</a>
     </p>
   {% endif %}
 
-  <div class="trip-grid">
+  <div class="trip-grid find-results">
     {% for index, place in shown %}
       <div class="card place-card">
         <p class="title">{{ place.name }}{% if place.hidden_gem %} <span class="badge">Hidden gem</span>{% endif %}</p>
@@ -49,9 +50,5 @@
       </div>
     {% endfor %}
   </div>
-  <p class="meta">Suggestions come from an AI assistant and can be wrong. Check opening times and details before you go.</p>
-  <p class="back-link"><a class="btn secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
-  <div class="float-bar">
-    <a class="btn primary" href="{{ trip.get_absolute_url }}?tab=days">View itinerary</a>
-  </div>
+  {% if shown %}<p class="meta">Suggestions come from an AI assistant and can be wrong. Check opening times and details before you go.</p>{% endif %}
 {% endblock %}

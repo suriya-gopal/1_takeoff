@@ -2,14 +2,10 @@
 {% load static %}
 {% block title %}Community trips{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}"><link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
+{% block banner_class %}{% endblock %}
+{% block heading %}<div class="hello"><h1>Community trips</h1></div>{% endblock %}
+{% block banner_extra %}{% include "trips/_search_pill.html" %}{% endblock %}
 {% block content %}
-  <h1 class="page-title">Community trips</h1>
-  <p class="meta">Trips travelers have posted for others to join.</p>
-
-  <nav class="seg" aria-label="Trip status">
-    <a href="{{ planned_url }}"{% if tab == 'planned' %} class="on" aria-current="page"{% endif %}>Planned</a>
-    <a href="{{ completed_url }}"{% if tab == 'completed' %} class="on" aria-current="page"{% endif %}>Completed</a>
-  </nav>
   <nav class="filter-bar" aria-label="Filters and sort">
     <div class="chips" aria-label="Filters">
       {% for chip in chips %}<a class="chip{% if chip.on %} on{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>{% endfor %}
@@ -20,11 +16,11 @@
     </div>
   </nav>
 
-  <div class="tgrid" style="margin-top:.9rem" data-see-more>
+  <div class="tgrid" data-see-more>
     {% for trip in trips %}
       {% include "trips/_trip_card.html" with show_join=True %}
     {% empty %}
-      <p class="hint">{% if tab == 'completed' %}No completed community trips yet.{% else %}No planned community trips match. Try removing a filter above, or <a href="{% url 'trips:trip-create' %}">post your own trip</a>.{% endif %}</p>
+      <p class="hint">No planned community trips match. Try removing a filter above, or <a href="{% url 'trips:trip-create' %}">post your own trip</a>.</p>
     {% endfor %}
   </div>
   {% include "trips/_pager.html" with page=page_obj %}

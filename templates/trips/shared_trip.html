@@ -2,10 +2,11 @@
 {% load static %}
 {% block title %}{{ trip.title }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>{{ trip.title }}</h1><p>{{ trip.start_date }} to {{ trip.end_date }} &middot; {{ trip.duration_nights }} night{{ trip.duration_nights|pluralize }} &middot; a read-only view of this plan</p></div>{% endblock %}
 {% block content %}
-  <h1 class="page-title">{{ trip.title }}</h1>
-  <p class="meta">{{ trip.start_date }} to {{ trip.end_date }} &middot; {{ trip.duration_nights }} night{{ trip.duration_nights|pluralize }}
-     &middot; a read-only view of this plan</p>
+  <p class="meta phone-note">{{ trip.start_date }} to {{ trip.end_date }} &middot; {{ trip.duration_nights }} night{{ trip.duration_nights|pluralize }} &middot; a read-only view of this plan</p>
+  {% include "trips/_photo_band.html" with photo=trip.photo %}
   <p>{% for stop in stops %}{{ stop.destination.name }}{% if not forloop.last %} &rarr; {% endif %}{% endfor %}</p>
 
   <div class="day-list">
@@ -13,7 +14,7 @@
     <div class="card day-card">
       <p class="title">Day {{ day.number }} &middot; {{ day.date|date:"D, M j" }}{% if day.city %} &middot; {{ day.city }}{% endif %}</p>
       {% for item in day.items %}
-        <p class="slot"><strong>{% if item.start_time %}{{ item.start_time|time:"H:i" }}{% else %}{{ item.slot }}{% endif %}</strong> &middot; {{ item.title }}</p>
+        <p class="slot"><strong>{% if item.start_time %}{{ item.start_time|time:"H:i" }}{% else %}{{ item.slot }}{% endif %}</strong> &middot; {{ item.headline }}</p>
       {% empty %}
         <p class="meta">Nothing planned yet.</p>
       {% endfor %}

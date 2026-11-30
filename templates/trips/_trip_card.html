@@ -1,38 +1,38 @@
-{% comment %}One trip as a card. The title link covers the whole card; the owner's name and the buttons stay separate taps.
-   Pass show_join=True to add a "Request to join" button. Cards read trip.n_likes (see card_trips in views.py).{% endcomment %}
-<article class="card tcard{% if trip.visibility == 'public' %} community{% endif %}">
-  {# On desktop (home.css) the badge and seats move onto a colour block that leads the card. Each width shows one copy (the other is display:none), so screen readers hear it once. #}
-  <div class="tcard-cover tone-{{ trip.cover_tone }}">
-    <span class="cover-code" aria-hidden="true">{{ trip.cover_code }}</span>
-    <span class="cover-badge">{% if trip.visibility == 'public' %}COMMUNITY{% else %}PRIVATE{% endif %}</span>
-    <span class="cover-seats">{% if trip.is_over %}Ended{% else %}{{ trip.seats_open }} seat{{ trip.seats_open|pluralize }} left{% endif %}</span>
+{% comment %}One trip as a card: scenery, facts and the navy "seats left" strip. The title link covers the whole card; the
+like button and "Request to join" stay separate taps. Pass show_join=True for the join button.
+Cards read trip.n_likes (see card_trips in views.py).{% endcomment %}
+<article class="h-tc{% if trip.visibility == 'public' %} community{% endif %}">
+  <div class="h-art">
+    {% include "trips/_art.html" with tone=trip.cover_tone photo=trip.photo %}
+    <span class="vis">{% if trip.visibility == 'public' %}Community{% else %}Private{% endif %}</span>
+    <b aria-hidden="true">{{ trip.cover_code }}</b>
   </div>
-  <div class="tcard-top">
-    {% if trip.visibility == 'public' %}<span class="badge community">COMMUNITY</span>{% else %}<span class="badge">PRIVATE</span>{% endif %}
-    <span class="seats">{% if trip.is_over %}Ended{% else %}{{ trip.seats_open }} seat{{ trip.seats_open|pluralize }} left{% endif %}</span>
-  </div>
-  <h3 class="tcard-title"><a href="{{ trip.get_absolute_url }}">{{ trip.title }}</a></h3>
-  <div class="tcard-route">{% for stop in trip.stops.all %}{{ stop.destination.name }}{% if not forloop.last %} &rarr; {% endif %}{% empty %}Route not set yet{% endfor %}</div>
-  <div class="tcard-line">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+  <div class="h-txt">
+    <b><a href="{{ trip.get_absolute_url }}">{{ trip.title }}</a></b>
+    <span>{% for stop in trip.stops.all %}{{ stop.destination.name }}{% if not forloop.last %} &rarr; {% endif %}{% empty %}Route not set yet{% endfor %}</span>
     <span>{{ trip.start_date|date:"M j" }} to {% if trip.start_date|date:"M" == trip.end_date|date:"M" %}{{ trip.end_date|date:"j" }}{% else %}{{ trip.end_date|date:"M j" }}{% endif %}{% if trip.other_year %}, {{ trip.end_date|date:"Y" }}{% endif %}</span>
-  </div>
-  <div class="tcard-foot">
-    <span class="tcard-line" style="margin:0"><span class="who">{% include "trips/_traveler.html" with t=trip.owner %}</span></span>
-    {% if trip.visibility == 'public' %}
-      {% if user.is_authenticated %}
-        <form class="like-form" method="post" action="{% url 'trips:trip-like' trip.pk %}">
-          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit" class="like-btn{% if trip.pk in liked_ids %} on{% endif %}" aria-pressed="{% if trip.pk in liked_ids %}true{% else %}false{% endif %}" aria-label="Like this trip">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>{{ trip.n_likes|default:0 }} like{{ trip.n_likes|default:0|pluralize }}
-          </button>
-        </form>
+    <div class="h-by">
+      {% if user.is_authenticated and trip.owner.user_id == user.id %}
+        <span class="who mine">Your trip</span>
       {% else %}
-        <span class="like-btn">{{ trip.n_likes|default:0 }} like{{ trip.n_likes|default:0|pluralize }}</span>
+        <span class="who">{% include "trips/_traveler.html" with t=trip.owner %}</span>
       {% endif %}
+      {% if trip.visibility == 'public' %}
+        {% if user.is_authenticated %}
+          <form class="like-form" method="post" action="{% url 'trips:trip-like' trip.pk %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="like-btn{% if trip.pk in liked_ids %} on{% endif %}" aria-pressed="{% if trip.pk in liked_ids %}true{% else %}false{% endif %}" aria-label="Like this trip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>{{ trip.n_likes|default:0 }} like{{ trip.n_likes|default:0|pluralize }}
+            </button>
+          </form>
+        {% else %}
+          <span class="like-btn">{{ trip.n_likes|default:0 }} like{{ trip.n_likes|default:0|pluralize }}</span>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% if show_join and trip.status == 'planned' and trip.seats_open > 0 and trip.owner.user_id != user.id %}
+      <div class="tcard-actions"><a class="btn primary" href="{{ trip.get_absolute_url }}?tab=people#join" title="Request to join"><span class="visually-hidden">Request to join</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11a4 4 0 100-8 4 4 0 000 8zM3 21c0-3.9 3.1-7 7-7 1.6 0 3.1.5 4.3 1.5M18 14v7M14.5 17.5h7"/></svg></a></div>
     {% endif %}
   </div>
-  {% if show_join and trip.status == 'planned' and trip.seats_open > 0 and trip.owner.user_id != user.id %}
-    <div class="tcard-actions"><a class="btn primary" href="{{ trip.get_absolute_url }}?tab=people#join">Request to join</a></div>
-  {% endif %}
+  <div class="h-seat">{% if trip.is_over %}Ended{% else %}<strong>{{ trip.seats_open }}</strong> seat{{ trip.seats_open|pluralize }} left{% endif %}{% if trip.n_ratings >= 2 %} <span class="h-stars" title="Average from people who went">&middot; &#9733; {{ trip.avg_stars|floatformat:1 }} ({{ trip.n_ratings }})</span>{% endif %}</div>
 </article>

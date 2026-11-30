@@ -1,8 +1,8 @@
 {% extends "trips/base.html" %}
 {% block title %}Terms and conditions · TakeOff{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Terms and conditions</h1></div>{% endblock %}
 {% block content %}
-  <h1 class="page-title">Terms and conditions</h1>
-  <p class="meta">The short version of how TakeOff works and what we ask of you.</p>
 
   <h2 class="section-title">Your account</h2>
   <p>You need an account to plan trips, ask questions and join other travelers' trips. Keep your password
@@ -28,5 +28,4 @@
      overload it or use it to harass other members. We may remove content or close accounts that do.</p>
 
   <p class="meta">See also the <a href="{% url 'trips:privacy' %}">Privacy</a> page.</p>
-  <p class="meta"><em>This is a draft written for a course project. It is not legal advice.</em></p>
 {% endblock %}

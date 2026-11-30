@@ -11,6 +11,7 @@ experimenting in the Vega editor, always chart the live feeds.
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncMonth
 from django.http import JsonResponse
@@ -24,9 +25,8 @@ from .views import destination_popularity
 
 VEGA_LITE_SCHEMA = "https://vega.github.io/schema/vega-lite/v5.json"
 
-# Navy, sky and sun come from the TakeOff logo; the rest keep neighbouring bars distinguishable.
-# Muted, professional palette built around the site's navy (one colour per country).
-CHART_COLORS = ["#1f3a68", "#4a78a8", "#3f8f87", "#b8975a", "#6b7a90", "#7d6b91", "#a3684f"]
+# The site's navy, sky and sun, then lighter and darker steps so neighbouring bars stay distinguishable.
+CHART_COLORS = ["#0b2f6b", "#f5a623", "#0b5fa8", "#7fb2e5", "#071f49", "#b97708", "#5d7499"]
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +194,9 @@ def departure_chart_json(request):
 # ---------------------------------------------------------------------------
 @login_required
 def insights_page(request):
-    """Popular destinations and departure timing, charted from the live feeds."""
+    """Popular destinations and departure timing, charted from the live feeds. Staff only."""
+    if not request.user.is_staff:
+        raise PermissionDenied
     feeds = [
         {"label": "Trips per destination", "url": reverse("trips:api-insights-destinations")},
         {"label": "Departures per month", "url": reverse("trips:api-insights-departures")},

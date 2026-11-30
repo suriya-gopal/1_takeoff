@@ -1,9 +1,10 @@
 {% extends "trips/base.html" %}
 {% block title %}Not allowed{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>You can&rsquo;t open that page</h1></div>{% endblock %}
 {% block content %}
   <section class="card" style="padding:1.4rem 1.2rem;margin-top:1rem;text-align:center">
-    <h1 class="page-title">You can&rsquo;t open that page</h1>
-    <p class="meta" style="margin:.5rem 0 1.2rem">This page is only for the people who run TakeOff.</p>
+    <p class="meta" style="margin:0 0 1.2rem">This page is only for the people who run TakeOff.</p>
     <a class="btn primary block" href="{% url 'trips:home' %}">Back to home</a>
   </section>
 {% endblock %}

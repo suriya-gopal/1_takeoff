@@ -1,0 +1,29 @@
+{# Home's ticket for the next trip: the route as a road between stops, and a countdown stub. #}
+{% if next_trip %}
+  <section class="h-next" aria-label="Your next trip: {{ next_trip.title }}">
+    <div class="h-trip">
+      <header>
+        <h2>{{ next_trip.title }}</h2>
+        <span>{{ next_trip.start_date|date:"M j" }} to {{ next_trip.end_date|date:"M j" }}, {{ next_trip.duration_nights }} night{{ next_trip.duration_nights|pluralize }}</span>
+      </header>
+      {% include "trips/_route.html" %}
+      <div class="h-actions">
+        <a class="btn primary-navy" href="{{ next_trip.get_absolute_url }}">Open trip</a>
+        <a class="btn ghost" href="{{ next_trip.get_absolute_url }}?tab=days">Add to itinerary</a>
+        <a class="btn ghost" href="{% url 'trips:ask-trip' next_trip.pk %}" aria-label="Ask about this trip">Ask</a>
+      </div>
+    </div>
+    <div class="h-stub">
+      <div class="h-count">{% if days_to_go %}<strong>{{ days_to_go }}</strong><span>day{{ days_to_go|pluralize }} to go</span>{% else %}<strong>Enjoy!</strong>{% endif %}</div>
+      <a class="btn primary-navy" href="{{ next_trip.get_absolute_url }}">Open trip</a>
+    </div>
+  </section>
+{% else %}
+  <section class="h-next empty">
+    <div class="h-trip">
+      <h2>No trip planned yet</h2>
+      <p>Pick cities, dates and a budget, then build the days.</p>
+      <div><a class="btn primary-navy" href="{% url 'trips:trip-create' %}">Plan a trip</a></div>
+    </div>
+  </section>
+{% endif %}

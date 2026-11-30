@@ -1,9 +1,9 @@
 {% extends "trips/base.html" %}
 {% load static %}
 {% block title %}AI usage{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>AI usage</h1></div>{% endblock %}
 {% block content %}
-  <h2 class="section-title">AI usage</h2>
-  <p class="meta">How TakeOff's AI features perform, how members use them and what they cost. Every chart answers the question written above it.</p>
 
   <form class="panel dash-filters" method="get" action="{% url 'trips:dashboard' %}">
     <label>Period

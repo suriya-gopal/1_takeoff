@@ -1,7 +1,7 @@
 """URL routes owned by the trips app."""
 
 from django.contrib.auth.views import (
-    LogoutView, PasswordResetCompleteView, PasswordResetConfirmView, PasswordResetDoneView)
+    PasswordResetCompleteView, PasswordResetConfirmView, PasswordResetDoneView)
 from django.urls import path, reverse_lazy
 
 from . import accounts, budget, charts, dashboard, exports, itinerary, my_data, reports, safety, shell, views
@@ -15,7 +15,7 @@ urlpatterns = [
     # Accounts: username/password login, signup and logout (logout accepts POST only)
     path("login/", accounts.TakeOffLoginView.as_view(), name="login"),
     path("signup/", accounts.SignUpView.as_view(), name="signup"),
-    path("logout/", LogoutView.as_view(), name="logout"),
+    path("logout/", accounts.TakeOffLogoutView.as_view(), name="logout"),
     path("password-reset/", accounts.LimitedPasswordResetView.as_view(), name="password-reset"),
     path("password-reset/sent/", PasswordResetDoneView.as_view(template_name="accounts/password_reset_sent.html"),
          name="password-reset-sent"),
@@ -31,6 +31,7 @@ urlpatterns = [
     path("more/", shell.more, name="more"),
     path("terms/", shell.terms, name="terms"),
     path("privacy/", shell.privacy, name="privacy"),
+    path("photo-credits/", shell.photo_credits, name="photo-credits"),
     path("offline/", shell.offline, name="offline"),
     path("manifest.webmanifest", shell.manifest, name="manifest"),
     path("sw.js", shell.service_worker, name="service-worker"),
@@ -39,7 +40,9 @@ urlpatterns = [
     path("trips/", views.trip_list_view, name="trip-list"),
     path("trips/manual/", views.trip_manual_view, name="trip-manual"),
     path("trips/generic/", views.TripListView.as_view(), name="trip-list-generic"),  # the Community hub
+    path("trips/highly-rated/", views.highly_rated, name="highly-rated"),
     path("trips/<int:pk>/like/", views.like_trip, name="trip-like"),
+    path("trips/<int:pk>/rate/", views.rate_trip, name="trip-rate"),
     path("trips/<int:pk>/", views.TripDetailView.as_view(), name="trip-detail"),
     path("trips/<int:pk>/budget/", budget.trip_budget_page, name="trip-budget"),
     # Edit the itinerary (owner and co-owners, POST only), plus the calendar file
@@ -54,6 +57,7 @@ urlpatterns = [
     path("trips/<int:pk>/leave/", itinerary.trip_leave, name="trip-leave"),
     path("trips/<int:pk>/calendar.ics", itinerary.trip_calendar, name="trip-calendar"),
     path("profile/", views.my_profile, name="my-profile"),
+    path("profile/trips/", views.my_trips, name="my-trips"),
     path("trips/<int:pk>/report/", safety.report, name="trip-report"),
     path("travelers/<int:traveler_id>/block/", safety.block, name="block"),
     path("travelers/<int:traveler_id>/unblock/", safety.unblock, name="unblock"),

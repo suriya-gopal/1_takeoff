@@ -2,10 +2,10 @@
 {% load static %}
 {% block title %}Log in &middot; TakeOff{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/auth.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Welcome back</h1></div>{% endblock %}
 {% block content %}
   <section class="auth-card panel">
-    <h1 class="page-title">Welcome back</h1>
-    <p class="meta">Log in to plan trips, search the community and send join requests.</p>
 
     {% if next and not user.is_authenticated %}
       <p class="auth-note">Please log in to open that page.</p>

@@ -9,6 +9,8 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.views.decorators.cache import never_cache
 
+from .ai import retrieval
+
 
 @login_required
 def more(request):
@@ -23,6 +25,10 @@ def privacy(request):
     return render(request, "trips/privacy.html", {
         "gemini_fallback": settings.AI_ASK_GEMINI_FALLBACK, "question_check": settings.AI_QUESTION_CHECK,
     })
+
+
+def photo_credits(request):
+    return render(request, "trips/photo_credits.html", {"cities": retrieval.city_photos()})
 
 
 def offline(request):

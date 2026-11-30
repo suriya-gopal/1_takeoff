@@ -12,8 +12,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.db.models import Count, Q
-from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.db.models import Avg, Count, Q
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
 from django.urls import reverse
@@ -29,7 +29,7 @@ from . import discover
 from .access import api_login_required
 from .forms import JoinRequestForm, TripForm
 from .itinerary import TABS, trip_days
-from .models import Block, Destination, ItineraryItem, JoinRequest, Traveler, Trip, TripLike
+from .models import Block, Destination, ItineraryItem, JoinRequest, Traveler, Trip, TripLike, TripRating
 from .paging import paginate, url_with
 from .safety import hidden_ids, without_blocked
 
@@ -86,7 +86,9 @@ def card_trips(queryset):
     return (
         queryset.select_related("owner")
         .prefetch_related("stops__destination")
-        .annotate(n_likes=Count("likes", distinct=True))
+        .annotate(n_likes=Count("likes", distinct=True), n_ratings=Count("ratings", distinct=True),
+                  # Joining likes repeats every rating the same number of times, so the average is unchanged.
+                  avg_stars=Avg("ratings__stars"))
         .order_by("start_date", "title")  # soonest first (counting likes would otherwise leave the order open)
     )
 
@@ -98,43 +100,91 @@ def liked_ids(user):
     return set(TripLike.objects.filter(traveler__user=user).values_list("trip_id", flat=True))
 
 
+def route_for(trip):
+    """
+    The stops drawn on Home's next-trip ticket, as {code, name, nights}, and how many were left out.
+    The ticket has room for three, so a longer route keeps its first two cities and its last.
+    """
+    stops = [
+        {"code": (s.destination.iata_code or s.destination.name[:3]).upper(), "name": s.destination.name,
+         "nights": s.nights}
+        for s in sorted(trip.stops.all(), key=lambda s: s.position)
+    ]
+    if len(stops) <= 3:
+        return stops, 0
+    return stops[:2] + stops[-1:], len(stops) - 3
+
+
+def todays_plan(trip, today):
+    """What Home's "Today" panel shows for a trip in progress. Day 1 is the start date."""
+    day = (today - trip.start_date).days + 1
+    items = list(ItineraryItem.objects.filter(stop__trip=trip, day_number=day)
+                 .select_related("stop__destination").order_by("start_time", "item_id"))
+    if items:
+        city = items[0].stop.destination.name
+    else:
+        # Nothing planned: walk the route's nights to find the city for this day.
+        stops = sorted(trip.stops.all(), key=lambda s: s.position)
+        nights, city = 0, stops[-1].destination.name if stops else ""
+        for stop in stops:
+            nights += stop.nights
+            if day <= nights:
+                city = stop.destination.name
+                break
+    return {"trip": trip, "day": day, "days": (trip.end_date - trip.start_date).days + 1, "city": city,
+            "items": items}
+
+
+def joinable_trips(me, user, like, limit=3):
+    """Public trips `me` could ask to join: not theirs, not full, not closed. Trips like their next one come first."""
+    open_trips = without_blocked(
+        Trip.objects.filter(visibility=Trip.PUBLIC, status=Trip.PLANNED, seats_open__gte=1,
+                            end_date__gte=date.today())
+        .exclude(owner=me)
+        .exclude(pk__in=JoinRequest.objects.filter(requester=me, status=JoinRequest.ACCEPTED).values("trip_id")),
+        user,
+    )
+    first = list(card_trips(open_trips.filter(pk__in=[t.pk for t in like]))[:limit])
+    rest = card_trips(open_trips.exclude(pk__in=[t.pk for t in first]))[:limit - len(first)]
+    return first + list(rest)
+
+
 def home(request):
     """
-    Home. A signed-in member sees a countdown to their next trip (with today's plan while it is on), then
-    swipeable rows: trips like theirs, recommended destinations and community trips. A visitor sees only the
-    destinations and sign-up buttons: no member's trip or name is shown without signing in.
+    Home. A signed-in member sees their next trip as a route ticket with a countdown, today's plan for a trip in
+    progress, trips they could join and what recommended cities cost a day. A visitor sees only the destinations
+    and sign-up buttons: no member's trip or name is shown without signing in.
     """
     user = request.user
     today = date.today()
     Trip.complete_finished()
-    ctx = {
-        "community": [],
-        "liked_ids": liked_ids(user),
-        "next_trip": None,
-        "like_yours": [],
-    }
+    ctx = {"next_trip": None, "like_yours": [], "today": None, "joinable": [], "route": [], "today_date": today}
     destinations = destination_popularity(user)
 
     if user.is_authenticated:
         me = Traveler.for_user(user)
-        ctx["community"] = card_trips(without_blocked(Trip.objects.filter(visibility=Trip.PUBLIC, status=Trip.PLANNED), user))[:6]
-        next_trip = me.trips.filter(end_date__gte=today).prefetch_related("stops__destination").first()  # soonest first
+        mine = list(me.trips.filter(end_date__gte=today).prefetch_related("stops__destination"))  # soonest first
+        current = next((t for t in mine if t.start_date <= today), None)
+        next_trip = next((t for t in mine if t.start_date > today), current)
         ctx.update(traveler=me, next_trip=next_trip)
+        ctx["to_rate"] = (Trip.objects.filter(status=Trip.COMPLETED, end_date__lte=today,
+                                              join_requests__requester=me, join_requests__status=JoinRequest.ACCEPTED)
+                          .exclude(ratings__traveler=me).order_by("-end_date").first())
         if next_trip:
             ctx["days_to_go"] = max((next_trip.start_date - today).days, 0)
-            if next_trip.start_date <= today:
-                # The trip is on: show what is planned for today (day 1 is the start date).
-                ctx["today_items"] = ItineraryItem.objects.filter(
-                    stop__trip=next_trip, day_number=(today - next_trip.start_date).days + 1
-                ).order_by("start_time", "item_id")
+            ctx["route"], ctx["more_stops"] = route_for(next_trip)
             ctx["like_yours"] = card_trips(without_blocked(discover.trips_like(next_trip), user))[:6]
+        if current:
+            ctx["today"] = todays_plan(current, today)
+        ctx["joinable"] = joinable_trips(me, user, ctx["like_yours"])
         # Recommended: popular cities, leaving out the ones already in this member's trips or their home city.
         # (TakeOff does not keep past searches, so trips and home city are the only signals.)
         known = list(Destination.objects.filter(stops__trip__owner=me).values_list("pk", flat=True))
         if me.home_city_id:
             known.append(me.home_city_id)
         destinations = destinations.exclude(pk__in=known) or destinations
-    ctx["recommended"] = destinations[:6]
+    ctx["recommended"] = list(destinations[:6])
+    ctx["top_cost"] = max((d.avg_daily_cost_usd for d in ctx["recommended"][:4]), default=0)
     return render(request, "trips/home.html", ctx)
 
 
@@ -148,14 +198,19 @@ def trip_manual_view(request):
 
 @login_required
 def trip_list_view(request):
-    """Every public trip plus the signed-in traveler's private ones, soonest departure first, 12 per page."""
-    page = paginate(request, card_trips(visible_trips(request.user)))
+    """Public trips plus the traveler's private ones that have not ended, soonest departure first, 12 per page.
+
+    Ended trips a member took part in stay in Profile (see Trip.is_over for what "ended" means).
+    """
+    Trip.complete_finished()
+    current = visible_trips(request.user).exclude(status=Trip.COMPLETED).filter(end_date__gte=date.today())
+    page = paginate(request, card_trips(current))
     return render(request, "trips/trip_list.html", {"trips": page, "page_obj": page, "liked_ids": liked_ids(request.user)})
 
 
 class TripListView(LoginRequiredMixin, ListView):
     """
-    The Community hub: public trips on a Planned tab (the default) and a Completed tab, 12 per page.
+    The Community hub: public trips that have not ended, 12 per page.
     Chips narrow the list to confirmed (verified) travelers, trips with seats open, or a lower budget.
     """
 
@@ -163,15 +218,14 @@ class TripListView(LoginRequiredMixin, ListView):
     template_name = "trips/community.html"
     context_object_name = "trips"
     FILTERS = [("verified", "Confirmed travelers only"), ("seats", "Seats open"), ("under", "Under $1,500")]
-    # Sort choices: key in the address, label, and the order. "soon" is the default and keeps the tab's own order.
+    # Sort choices: key in the address, label, and the order. "soon" is the default.
     SORTS = [("soon", "Soonest", None), ("cheap", "Cheapest", ("budget_min_usd", "start_date")),
              ("seats", "Most seats", ("-seats_open", "start_date"))]
 
     def get_queryset(self):
         Trip.complete_finished()
         params = self.request.GET
-        self.tab = params.get("tab") if params.get("tab") == Trip.COMPLETED else Trip.PLANNED
-        trips = card_trips(without_blocked(Trip.objects.filter(visibility=Trip.PUBLIC, status=self.tab), self.request.user))
+        trips = card_trips(without_blocked(Trip.objects.filter(visibility=Trip.PUBLIC, status=Trip.PLANNED), self.request.user))
         if params.get("verified"):
             trips = trips.filter(owner__is_domain_verified=True)
         if params.get("seats"):
@@ -180,15 +234,14 @@ class TripListView(LoginRequiredMixin, ListView):
             trips = trips.filter(budget_min_usd__lte=1500)
         self.sort = params.get("sort") if params.get("sort") in {key for key, _, _ in self.SORTS} else "soon"
         order = {key: fields for key, _, fields in self.SORTS}[self.sort]
-        return trips.order_by(*order) if order else trips.order_by("-start_date" if self.tab == Trip.COMPLETED else "start_date")
+        return trips.order_by(*(order or ("start_date",)))
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         request = self.request
         page = paginate(request, ctx["object_list"])
         ctx.update(
-            trips=page, page_obj=page, tab=self.tab, liked_ids=liked_ids(request.user),
-            planned_url=url_with(request, tab=None), completed_url=url_with(request, tab=Trip.COMPLETED),
+            trips=page, page_obj=page, liked_ids=liked_ids(request.user),
             sorts=[
                 {"label": label, "on": key == self.sort, "url": url_with(request, sort=None if key == "soon" else key)}
                 for key, label, _ in self.SORTS
@@ -210,10 +263,74 @@ def like_trip(request, pk):
     like, created = TripLike.objects.get_or_create(trip=trip, traveler=Traveler.for_user(request.user))
     if not created:
         like.delete()
+    messages.success(request, "Added to your likes." if created else "Removed from your likes.")
     target = request.POST.get("next", "")
     if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
         target = reverse("trips:trip-list-generic")
     return redirect(target)
+
+
+MIN_RATINGS = 2        # one person's score alone neither ranks a trip nor shows (it would also say who gave it)
+HIGHLY_RATED_FROM = 4  # average stars
+
+
+def in_city(trips, city):
+    """Only trips with a stop in this city or country. Filtering by id keeps the like and rating counts intact."""
+    return trips.filter(pk__in=Trip.objects.filter(
+        Q(stops__destination__name__icontains=city) | Q(stops__destination__country__icontains=city)).values("pk"))
+
+
+def highly_rated_trips(user, city=""):
+    """Finished public trips that travellers who went rated well: best average first, then most ratings."""
+    trips = card_trips(without_blocked(Trip.objects.filter(visibility=Trip.PUBLIC, status=Trip.COMPLETED), user))
+    trips = trips.filter(n_ratings__gte=MIN_RATINGS, avg_stars__gte=HIGHLY_RATED_FROM)
+    if city:
+        trips = in_city(trips, city)
+    return trips.order_by("-avg_stars", "-n_ratings", "title")
+
+
+@login_required
+def highly_rated(request):
+    """Every highly rated finished trip, optionally for one city or country."""
+    Trip.complete_finished()
+    city = request.GET.get("city", "").strip()
+    page = paginate(request, highly_rated_trips(request.user, city))
+    return render(request, "trips/highly_rated.html", {
+        "trips": page, "page_obj": page, "city": city, "liked_ids": liked_ids(request.user),
+        "cities": Destination.objects.order_by("name").values_list("name", flat=True).distinct(),
+    })
+
+
+@login_required
+@require_POST
+def rate_trip(request, pk):
+    """Save or change this traveller's 1 to 5 stars for a finished trip they went on."""
+    me = Traveler.for_user(request.user)
+    Trip.complete_finished()
+    trip = get_object_or_404(Trip, pk=pk)
+    if not trip.can_rate(me):
+        raise Http404("Only people who went can rate a finished trip.")
+    stars = request.POST.get("stars", "")
+    if stars not in {"1", "2", "3", "4", "5"}:
+        return HttpResponseBadRequest("Choose 1 to 5 stars.")
+    TripRating.objects.update_or_create(trip=trip, traveler=me, defaults={"stars": int(stars)})
+    messages.success(request, "Thanks for rating this trip.")
+    target = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        target = trip.get_absolute_url()
+    return redirect(target)
+
+
+RECENT_TRIPS = 3   # on the profile; the rest are on "My trips"
+
+
+@login_required
+def my_trips(request):
+    """Every trip the signed-in member planned, soonest first."""
+    trips = card_trips(Traveler.for_user(request.user).trips)
+    return render(request, "trips/my_trips.html", {
+        "trips_page": paginate(request, trips), "liked_ids": liked_ids(request.user),
+    })
 
 
 @login_required
@@ -229,8 +346,9 @@ def my_profile(request):
     return render(request, "trips/traveler_profile.html", {
         "blocks": Block.objects.filter(blocker=me).select_related("blocked"),
         "traveler": me, "trips": trips, "co_owned": co_owned, "sent": sent, "received": received,
+        "recent_trips": trips.order_by("-created_at", "-pk")[:RECENT_TRIPS],
+        "trips_count": trips.count(),
         # Each long list has its own page number in the address, so turning one page leaves the others alone.
-        "trips_page": paginate(request, trips, "p_trips"),
         "received_page": paginate(request, received, "p_in"),
         "sent_page": paginate(request, sent, "p_out"),
         "liked_ids": liked_ids(request.user),
@@ -306,10 +424,17 @@ class TripDetailView(LoginRequiredMixin, View):
         items = list(ItineraryItem.objects.filter(stop__trip=trip).select_related("stop__destination")
                      .order_by("day_number", "start_time", "item_id"))
         planned = sum(item.estimated_cost_usd for item in items)
+        route, more_stops = route_for(trip)
+        my_request = None if is_owner else trip.join_requests.filter(requester=me).first()
         return render(
             request,
             "trips/trip_detail.html",
             {
+                "route": route,
+                "more_stops": more_stops,
+                "days_to_go": max((trip.start_date - date.today()).days, 0),
+                "can_request": (not is_owner and not is_co_owner and not my_request and trip.visibility == Trip.PUBLIC
+                                and trip.status == Trip.PLANNED and trip.seats_open > 0 and not trip.is_over),
                 "trip": trip,
                 "stops": trip.stops.all(),
                 "is_owner": is_owner,
@@ -317,6 +442,8 @@ class TripDetailView(LoginRequiredMixin, View):
                 if is_owner and trip.share_token else "",
                 "is_co_owner": is_co_owner,
                 "can_plan": is_owner or is_co_owner,
+                "can_rate": trip.can_rate(me),
+                "my_stars": TripRating.objects.filter(trip=trip, traveler=me).values_list("stars", flat=True).first(),
                 "co_owners": co_owners,
                 "item_days": itinerary_by_day(trip),
                 # Tabs: ?tab= picks one (Overview when missing or unknown). All panels are in the page so
@@ -332,7 +459,7 @@ class TripDetailView(LoginRequiredMixin, View):
                 "status_choices": ItineraryItem.BOOKING_STATUS_CHOICES,
                 # Who asked to join is the owner's business only; other members just see the form.
                 "join_requests": trip.join_requests.select_related("requester") if is_owner or is_co_owner else [],
-                "my_request": None if is_owner else trip.join_requests.filter(requester=me).first(),
+                "my_request": my_request,
                 "form": form,
             },
             status=status,
@@ -347,7 +474,9 @@ class TripDetailView(LoginRequiredMixin, View):
         form = JoinRequestForm(request.POST, trip=trip, requester=Traveler.for_user(request.user))
         if form.is_valid():
             form.save()
+            messages.success(request, "Request sent.")
             return redirect(trip.get_absolute_url())  # redirect so a refresh cannot re-submit the form
+        messages.error(request, "Request not sent. See the note below.")
         return self._render(request, trip, form, status=400, tab="people")
 
 
@@ -366,7 +495,12 @@ class TripCreateView(LoginRequiredMixin, CreateView):
         note = form.long_stop_note()
         if note:
             messages.info(self.request, note)   # shown once on the trip page the form redirects to
+        messages.success(self.request, "Trip saved.")
         return super().form_valid(form)
+
+    def form_invalid(self, form):
+        messages.error(self.request, "Trip not saved. Check the fields marked below.")
+        return super().form_invalid(form)
 
 
 # ---------------------------------------------------------------------------
@@ -374,13 +508,12 @@ class TripCreateView(LoginRequiredMixin, CreateView):
 # ---------------------------------------------------------------------------
 class TripSearchView(LoginRequiredMixin, ListView):
     """
-    Search page with two forms:
+    Search page. The one form on it uses GET, so a result link can be bookmarked or shared:
 
-      GET  /trips/search/?q=lisbon&tab=planned  filter public trips by destination, country, date, status
-      POST /trips/search/                       find open trips within a budget and group size
+      GET /trips/search/?q=lisbon&starts_after=2026-12-01&max_budget=1200&people=2
 
-    The filter uses GET so a result link can be bookmarked or shared. The budget search uses POST
-    so a personal budget stays out of the URL, browser history and server logs.
+    Only trips that have not ended are listed. POST (budget and group size, kept out of the address)
+    still works for older callers, but the page no longer has a form for it.
     """
 
     model = Trip
@@ -390,7 +523,8 @@ class TripSearchView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         # Only public trips: a page reachable by a plain link must never expose private ones.
         Trip.complete_finished()
-        return card_trips(without_blocked(Trip.objects.filter(visibility=Trip.PUBLIC), self.request.user))
+        upcoming = Trip.objects.filter(visibility=Trip.PUBLIC, end_date__gte=date.today()).exclude(status=Trip.COMPLETED)
+        return card_trips(without_blocked(upcoming, self.request.user))
 
     def post(self, request, *args, **kwargs):
         self.object_list = self.get_queryset()
@@ -439,13 +573,20 @@ class TripSearchView(LoginRequiredMixin, ListView):
 
         q = params.get("q", "").strip()
         country = params.get("country", "").strip()
-        tab = params.get("tab", "").strip()  # "planned" or "completed"
-        try:
-            starts_after = parse_date(params.get("starts_after", "").strip())
-        except ValueError:
-            starts_after = None
+        def day(name):   # an impossible date simply does not filter
+            try:
+                return parse_date(params.get(name, "").strip())
+            except ValueError:
+                return None
 
-        searching = bool(q or country or tab or starts_after)
+        starts_after, ends_by = day("starts_after"), day("ends_by")
+
+        def whole(name):   # a missing, negative or non-number value simply does not filter
+            text = params.get(name, "").strip()
+            return int(text) if text.isdecimal() else None
+
+        max_budget, people = whole("max_budget"), whole("people")
+        searching = bool(q or country or starts_after or ends_by or max_budget is not None or people)
         search_results = None
         if searching:
             search_results = self.get_queryset()
@@ -457,17 +598,23 @@ class TripSearchView(LoginRequiredMixin, ListView):
                 )
             if country:
                 search_results = search_results.filter(stops__destination__country=country)
-            if tab in (Trip.PLANNED, Trip.COMPLETED):
-                search_results = search_results.filter(status=tab)
+            if max_budget is not None:
+                search_results = search_results.filter(budget_min_usd__lte=max_budget)
+            if people:
+                search_results = search_results.filter(seats_open__gte=people)
             if starts_after:
                 search_results = search_results.filter(start_date__gte=starts_after)
+            if ends_by:
+                search_results = search_results.filter(end_date__lte=ends_by)
             search_results = search_results.distinct()  # joins can repeat a trip
 
         ctx.update(
             q=q,
             country=country,
-            tab=tab,
+            max_budget=params.get("max_budget", ""),
+            people=params.get("people", ""),
             starts_after=params.get("starts_after", ""),
+            ends_by=params.get("ends_by", ""),
             search_results=search_results,
             searching=searching,
             countries=Destination.objects.order_by("country").values_list("country", flat=True).distinct(),
@@ -476,6 +623,8 @@ class TripSearchView(LoginRequiredMixin, ListView):
         # 12 results per page (?rpage=2), and the full community list below them pages separately (?page=2).
         if searching:
             ctx["results_page"] = paginate(self.request, search_results, "rpage")
+        if q:
+            ctx["top_rated"] = highly_rated_trips(self.request.user, q)[:3]
         ctx["trips"] = ctx["page_obj"] = paginate(self.request, ctx["object_list"])
 
         # Totals and grouped summaries shown under the results. They count only what this member can

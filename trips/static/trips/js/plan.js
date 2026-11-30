@@ -64,6 +64,25 @@
     });
   });
 
+  var stops = ["id_stop_1", "id_stop_2", "id_stop_3"].map(function (id) { return document.getElementById(id); });
+
+  // Show one city box; "Add another city" reveals the next. Without JavaScript all three are there.
+  var more = document.createElement("button");
+  more.type = "button";
+  more.className = "add-city";
+  more.textContent = "+ Add another city";
+  var extra = stops.slice(1);
+  extra.forEach(function (s) { s.hidden = !s.value && !(s.nextElementSibling && s.nextElementSibling.matches(".errorlist")); });
+  function syncMore() { more.hidden = extra.every(function (s) { return !s.hidden; }); }
+  more.addEventListener("click", function () {
+    var next = extra.filter(function (s) { return s.hidden; })[0];
+    next.hidden = false;
+    next.focus();
+    syncMore();
+  });
+  stops[0].parentNode.appendChild(more);
+  syncMore();
+
   // The seats box only matters when the trip is posted for companions.
   var companions = document.getElementById("id_looking_for_companions");
   var seats = form.querySelector("[data-seats]");

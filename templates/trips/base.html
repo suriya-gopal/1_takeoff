@@ -14,125 +14,51 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/takeoff.css' %}">{# last, so the shared design wins over page styles #}
 </head>
-<body>
-  {% with route=request.resolver_match.url_name %}
-  <header class="site-header">
-    <div class="bar">
-      {% if user.is_authenticated %}
-        <a class="menu-link" href="{% url 'trips:more' %}" aria-label="Open menu" aria-controls="menu-drawer" aria-expanded="false" data-menu-toggle>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </a>
-      {% endif %}
-      <a class="brand" href="{% url 'trips:home' %}" aria-label="TakeOff home">
-        <img class="brand-logo" src="{% static 'trips/img/logo-mark.png' %}" alt="" width="40" height="40">
-        <span class="brand-name">TakeOff</span>
-      </a>
-      <nav class="subnav" aria-label="Primary">
-        <a href="{% url 'trips:home' %}"{% if route == 'home' %} class="on"{% endif %}>Home</a>
-        <a href="{% url 'trips:trip-list-generic' %}"{% if route == 'trip-list-generic' %} class="on"{% endif %}>Community</a>
-        {% if user.is_authenticated %}
-          <a href="{% url 'trips:trip-list' %}"{% if route == 'trip-list' %} class="on"{% endif %}>Trips</a>
-          <a href="{% url 'trips:insights' %}"{% if route == 'insights' %} class="on"{% endif %}>Insights</a>
-          <a href="{% url 'trips:reports' %}"{% if route == 'reports' %} class="on"{% endif %}>Reports</a>
-          {% if user.is_staff %}<a href="{% url 'trips:dashboard' %}"{% if route == 'dashboard' %} class="on"{% endif %}>AI usage</a>{% endif %}
-        {% endif %}
-      </nav>
-      {% if user.is_authenticated %}
-        <form class="header-search" action="{% url 'trips:trip-search' %}" method="get" role="search">
-          <input type="search" name="q" placeholder="Search trips" aria-label="Search community trips by destination">
-        </form>
-        <a class="header-search-icon" href="{% url 'trips:trip-search' %}" aria-label="Search trips">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-        </a>
-        <a class="header-cta" href="{% url 'trips:trip-create' %}">+ Plan a trip</a>
-        <details class="account" data-account>
-          <summary aria-label="Account menu">
-            <span class="avatar">{{ user.get_short_name|default:user.username|slice:":1"|upper }}</span>{% if user.traveler.is_domain_verified %}<span class="avatar-tick" aria-hidden="true">&#10003;</span>{% endif %}
-          </summary>
-          <div class="account-menu">
-            <p class="account-name">{{ user.get_full_name|default:user.username }}{% if user.traveler.is_domain_verified %}<small>Verified traveler</small>{% endif %}</p>
-            <a class="nav-profile" href="{% url 'trips:my-profile' %}">My profile</a>
-            <form method="post" action="{% url 'trips:logout' %}" data-logout>
-              {% csrf_token %}
-              <button type="submit">Log out</button>
-            </form>
+<body class="page-{{ request.resolver_match.url_name }} {% if user.is_authenticated %}signed-in{% else %}guest{% endif %}">
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="app">
+    {% if user.is_authenticated %}{% include "trips/_nav.html" %}{% endif %}
+    <div class="main">
+      <header class="banner {% block banner_class %}short{% endblock %}">
+        {% include "trips/_scene.html" %}
+        <div class="brandrow">
+          <a class="brand" href="{% url 'trips:home' %}" aria-label="TakeOff home"><img src="{% static 'trips/img/logo-mark.png' %}" alt="" width="34" height="34">TakeOff</a>
+          {% if user.is_authenticated %}
+            <a class="brand-me" href="{% url 'trips:my-profile' %}" aria-label="My profile">{% include "trips/_avatar.html" %}</a>
+          {% else %}
+            <span class="auth-links"><a href="{% url 'trips:login' %}">Log in</a><a class="cta" href="{% url 'trips:signup' %}">Sign up</a></span>
+          {% endif %}
+        </div>
+        {% block heading %}{% endblock %}
+        {% block banner_extra %}{% endblock %}
+      </header>
+      <main class="content" id="content">
+        {% if messages %}
+          <div class="flash-messages" role="status" data-toast>
+            {% for message in messages %}<p class="flash {{ message.tags }}">{{ message }}</p>{% endfor %}
           </div>
-        </details>
-        <a class="header-avatar" href="{% url 'trips:my-profile' %}" aria-label="My profile">
-          <span class="avatar">{{ user.get_short_name|default:user.username|slice:":1"|upper }}</span>{% if user.traveler.is_domain_verified %}<span class="avatar-tick" aria-hidden="true">&#10003;</span>{% endif %}
-        </a>
-      {% else %}
-        <a class="header-login" href="{% url 'trips:login' %}">Log in</a>
-        <a class="header-cta" href="{% url 'trips:signup' %}">Sign up</a>
+        {% endif %}
+        {% block send_search %}{% endblock %}
+        {% block filter %}{% endblock %}
+        {% block content %}{% endblock %}
+        {% block stats %}{% endblock %}
+      </main>
+      {% if not user.is_authenticated %}
+        <footer class="legal">
+          <a href="{% url 'trips:terms' %}">Terms</a>
+          <a href="{% url 'trips:privacy' %}">Privacy</a>
+          <a href="{% url 'trips:photo-credits' %}">Credits</a>
+          <span>&copy; {% now "Y" %} TakeOff</span>
+        </footer>
       {% endif %}
     </div>
-  </header>
-  {% if user.is_authenticated %}
-    {# Phone menu: opens over the current page. Without JavaScript the hamburger link goes to /more/ instead. #}
-    <div class="menu-drawer" id="menu-drawer" hidden>
-      <div class="menu-scrim" data-menu-close></div>
-      <nav class="menu-panel" aria-label="Menu">{% include "trips/_menu_links.html" %}</nav>
-    </div>
-  {% endif %}
-  <main>
-    {% if messages %}
-      <div class="flash-messages" role="status">
-        {% for message in messages %}<p class="flash {{ message.tags }}">{{ message }}</p>{% endfor %}
-      </div>
-    {% endif %}
-    {% block send_search %}{% endblock %}
-    {% block filter %}{% endblock %}
-    {% block content %}{% endblock %}
-    {% block stats %}{% endblock %}
-  </main>
-  <footer class="site-footer">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <p class="footer-name">TakeOff</p>
-        <p>Plan together. Travel together. Find companions for your next trip.</p>
-      </div>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="{% url 'trips:home' %}">Home</a>
-        <a href="{% url 'trips:trip-list-generic' %}">Community trips</a>
-        {% if user.is_authenticated %}
-          <a href="{% url 'trips:trip-create' %}">Plan a trip</a>
-          <a href="{% url 'trips:trip-search' %}">Search trips</a>
-        {% else %}
-          <a href="{% url 'trips:signup' %}">Create an account</a>
-          <a href="{% url 'trips:login' %}">Log in</a>
-        {% endif %}
-        <a href="{% url 'trips:terms' %}">Terms</a>
-        <a href="{% url 'trips:privacy' %}">Privacy</a>
-      </nav>
-    </div>
-    <p class="footer-note">&copy; {% now "Y" %} TakeOff</p>
-  </footer>
-
-  {% if user.is_authenticated %}
-  <nav class="tabbar" aria-label="Main">
-    <a class="tab{% if route == 'home' %} on{% endif %}" href="{% url 'trips:home' %}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span>
-    </a>
-    <a class="tab{% if route == 'trip-list' or route == 'trip-detail' or route == 'trip-search' %} on{% endif %}" href="{% url 'trips:trip-list' %}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L3 5v16l6-2 6 2 6-2V3l-6 2-6-2z"/><path d="M9 3v16M15 5v16"/></svg><span>Trips</span>
-    </a>
-    <a class="tab-plan" href="{% url 'trips:trip-create' %}" aria-label="Plan a trip">
-      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
-    </a>
-    <a class="tab{% if route == 'trip-list-generic' %} on{% endif %}" href="{% url 'trips:trip-list-generic' %}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.3c1.8.8 3 2.6 3 4.7"/></svg><span>Community</span>
-    </a>
-    <a class="tab{% if route == 'my-profile' or route == 'more' %} on{% endif %}" href="{% url 'trips:my-profile' %}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Me</span>
-    </a>
-  </nav>
-  {% endif %}
-  {% endwith %}
+  </div>
   <script src="{% static 'trips/js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

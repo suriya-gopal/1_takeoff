@@ -2,9 +2,10 @@
 {% load static %}
 {% block title %}Day-by-day plan{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Day-by-day plan</h1><p>{{ trip.title }}</p></div>{% endblock %}
 {% block content %}
-  <h2 class="section-title">Day-by-day plan &middot; {{ trip.title }}</h2>
-  <p class="meta">A suggested outline for each city on your route. Review it, then save what you like to your itinerary.</p>
+  {% include "trips/_crumb.html" with itinerary=True %}
 
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
 
@@ -14,9 +15,8 @@
       <input type="hidden" name="action" value="draft">
       <div>{{ form.interests.label_tag }} {{ form.interests }} {{ form.interests.errors }}</div>
       <div class="checkbox-row"><label for="{{ form.with_kids.id_for_label }}">{{ form.with_kids }} {{ form.with_kids.label }}</label></div>
-      <p><button class="btn primary" type="submit">{% if plan %}Draft again{% else %}Draft my days{% endif %}</button></p>
-      <p class="meta">Drafting takes about a minute for each week of the trip. Keep this page open.</p>
-      <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>This can take a few seconds</p>
+      <p><button class="btn primary block" type="submit">{% if plan %}Draft again{% else %}Draft my days{% endif %}</button></p>
+      <p class="wait-note" role="status"><span class="spinner" aria-hidden="true"></span>About a minute per week of the trip. Keep this page open.</p>
     </form>
   </div>
 
@@ -53,8 +53,4 @@
     </form>
   {% endif %}
 
-  <p class="back-link"><a class="btn secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
-  <div class="float-bar">
-    <a class="btn primary" href="{{ trip.get_absolute_url }}?tab=days">View itinerary</a>
-  </div>
 {% endblock %}

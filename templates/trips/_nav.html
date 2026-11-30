@@ -1,0 +1,22 @@
+{% load static %}
+{% comment %}The one navigation for members: a floating dock on phones, an icon rail on tablets and a side menu from
+1100 px. "wide" links show only in the side menu; on smaller screens they are reached from Profile.{% endcomment %}
+{% with route=request.resolver_match.url_name %}
+<nav class="nav" aria-label="Main">
+  <a class="logo" href="{% url 'trips:home' %}" aria-label="TakeOff home"><img src="{% static 'trips/img/logo-mark.png' %}" alt="" width="40" height="40"><span>TakeOff</span></a>
+  <a href="{% url 'trips:home' %}"{% if route == 'home' %} class="on" aria-current="page"{% endif %}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Home</span></a>
+  <a href="{% url 'trips:trip-list' %}"{% if route == 'trip-list' or route == 'trip-detail' or route == 'trip-search' %} class="on" aria-current="page"{% endif %}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L3 5v16l6-2 6 2 6-2V3l-6 2zM9 3v16M15 5v16"/></svg><span>Trips</span></a>
+  <a href="{% url 'trips:trip-create' %}" class="plan{% if route == 'trip-create' %} on{% endif %}" aria-label="Plan a trip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Plan a trip</span></a>
+  <a href="{% url 'trips:trip-list-generic' %}"{% if route == 'trip-list-generic' %} class="on" aria-current="page"{% endif %}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.3a3.2 3.2 0 010 5.4M18 14.3c1.8.8 3 2.6 3 4.7"/></svg><span>Community</span></a>
+  {% if user.is_staff %}
+  <a href="{% url 'trips:insights' %}" class="wide{% if route == 'insights' %} on" aria-current="page{% endif %}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Insights</span></a>
+  <a href="{% url 'trips:reports' %}" class="wide{% if route == 'reports' %} on" aria-current="page{% endif %}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span>Reports</span></a>
+  <a href="{% url 'trips:dashboard' %}" class="wide{% if route == 'dashboard' %} on" aria-current="page{% endif %}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg><span>AI usage</span></a>
+  {% endif %}
+  <a href="{% url 'trips:my-profile' %}" class="me{% if route == 'my-profile' or route == 'my-trips' or route == 'more' %} on" aria-current="page{% endif %}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Me</span></a>
+  <a class="who nav-profile" href="{% url 'trips:my-profile' %}" aria-label="My profile{% if user.traveler.is_domain_verified %}, Verified traveler{% endif %}">
+    {% include "trips/_avatar.html" %}
+    <span>{{ user.get_short_name|default:user.username }}</span>
+  </a>
+</nav>
+{% endwith %}

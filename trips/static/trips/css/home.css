@@ -1,21 +1,6 @@
 /* Trip cards and the pages that list them: home, Community hub, All trips, search results, profile. */
 
-/* ---- Trip card (templates/trips/_trip_card.html) ---- */
-.tcard { position: relative; padding: 16px; min-width: 0; }
-.tcard.community { background: #fff8e6; }
-.hscroll > .tcard { width: 300px; }
-.tcard-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.tcard .badge { font-size: .69rem; letter-spacing: .04em; padding: 3px 8px; }
-.tcard .seats { font-size: .82rem; font-weight: 700; color: var(--sky); }
-.tcard-title { margin: .6rem 0 .1rem; font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em; }
-.tcard-title a { color: var(--navy); text-decoration: none; }
-/* The title link stretches over the whole card, so the whole card is one tap target. */
-.tcard-title a::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
-.tcard-route { font-size: .88rem; color: #3e4e69; }
-.tcard-line { display: flex; align-items: center; gap: .4rem; margin-top: .4rem; font-size: .82rem; color: var(--muted); }
-.tcard-line svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tcard-line .who { font-weight: 600; color: #3e4e69; }
-.tcard-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .6rem; position: relative; z-index: 1; }
+/* ---- Trip card: the like button and join button (the card itself is styled in takeoff.css) ---- */
 .like-form { margin: 0; }
 .like-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .7rem; margin: -6px -.7rem -6px 0; background: transparent; color: var(--muted); border-radius: 22px; font-size: .82rem; font-weight: 600; }
 .like-btn:hover { background: rgba(11, 47, 107, .06); color: var(--navy); }
@@ -27,56 +12,18 @@ span.like-btn:hover { background: transparent; color: var(--muted); }
 .tcard-actions { display: flex; gap: .5rem; margin-top: .7rem; position: relative; z-index: 1; }
 .tcard-actions .btn { min-height: 44px; flex: 1; font-size: .88rem; }
 
-/* Grid for the list pages: one column on a phone, more when there is room. */
-.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .8rem; }
-
 /* Page links under a long list */
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.2rem 0; font-size: .88rem; color: var(--muted); }
 .pager a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border: 1.5px solid var(--navy); border-radius: 22px; font-weight: 700; color: var(--navy); text-decoration: none; }
 .pager a:hover { background: var(--navy); color: #fff; }
 .pager .gap { min-width: 5.5rem; }
 
-/* ---- Home ---- */
-h1.page-title.greeting { margin-bottom: .6rem; }
-.home-search { position: relative; margin: 0; }
-.home-search input[type="search"] { height: 52px; padding-left: 46px; border-radius: 26px; }
-.home-search svg { position: absolute; left: 14px; top: 15px; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.home-chips { margin: .35rem 0 -4px; }  /* chips are 44px tall; this keeps Home from scrolling on phones */
-.next-trip { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 1rem; background: var(--navy); color: #fff; }
-a.next-trip, a.next-trip:hover { display: flex; color: #fff; }
-.next-count { width: 52px; height: 52px; flex: none; border-radius: 14px; background: var(--sun); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; line-height: 1; }
-.next-count strong { font-size: 1.3rem; }
-.next-count span { font-size: .62rem; letter-spacing: .04em; }
-.next-trip .next-text { flex: 1; min-width: 0; }
-.next-trip small { display: block; font-size: .69rem; font-weight: 600; color: #bbd0f5; letter-spacing: .04em; }
-.next-trip b { display: block; font-size: 1.1rem; }
-.next-trip .next-when { font-size: .82rem; color: #d6e3fa; }
-.next-trip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.today-plan { margin-top: .6rem; padding: 12px 16px; }
-.today-plan h2 { margin: 0 0 .3rem; font-size: 1rem; }
-.today-plan ul { margin: 0; padding-left: 1.1rem; font-size: .92rem; }
+/* ---- Home (signed-out rows; the member layout is in takeoff.css) ---- */
 .dest-card { width: 160px; padding: 14px; }
 .hscroll > .dest-card { width: 160px; }
 .dest-card .code { display: inline-block; font-size: .69rem; font-weight: 800; letter-spacing: .06em; padding: 3px 8px; border-radius: 8px; background: #eaf2fc; color: var(--navy); }
 .dest-card b { display: block; margin-top: .5rem; color: var(--navy); }
 .dest-card span.cost { font-size: .82rem; color: var(--muted); }
-/* Desktop (768 px up): bigger headline, one search bar, three large entry cards. Phones keep the layout above. */
-.home-tiles { display: none; }
-@media (min-width: 768px) {
-  h1.page-title.greeting { margin: 1.4rem 0 1rem; font-size: 2.4rem; letter-spacing: -.02em; }
-  .home-search input[type="search"] { height: 60px; padding-left: 54px; font-size: 1.05rem; border-radius: 30px; }
-  .home-search svg { left: 18px; top: 18px; }
-  /* The search bar on this page replaces the chips and the header search box. */
-  .home-chips, body:has(.home-search) .header-search, body:has(.home-search) .header-search-icon { display: none; }
-  /* With the header search gone, nothing pushes the button and avatar to the right edge. */
-  body:has(.home-search) .header-cta { margin-left: auto; }
-  .home-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.4rem; }
-  a.tile { display: flex; flex-direction: column; gap: .35rem; padding: 22px; min-height: 140px; text-decoration: none; }
-  .tile svg { width: 40px; height: 40px; padding: 9px; box-sizing: border-box; border-radius: 12px; background: var(--sun); fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .tile b { margin-top: .4rem; font-size: 1.15rem; color: var(--navy); }
-  .tile span { font-size: .92rem; color: var(--muted); }
-  .tile:hover { box-shadow: 0 6px 18px rgba(11, 47, 107, .14); }
-}
 .landing { padding: 1.2rem; margin-top: 1rem; background: var(--navy); color: #fff; }
 .landing h1 { color: #fff; margin: 0 0 .3rem; font-size: 1.6rem; letter-spacing: -.02em; }
 .landing p { margin: 0 0 1rem; color: #d6e3fa; }
@@ -96,7 +43,7 @@ a.next-trip, a.next-trip:hover { display: flex; color: #fff; }
 /* ---- Profile ---- */
 /* Phone: avatar on top, everything centred, one short line per detail. From 600 px it sits side by side. */
 .profile-card { display: flex; flex-direction: column; align-items: center; gap: .7rem; padding: 20px 16px; margin-top: .8rem; text-align: center; }
-.profile-card h1 { margin: 0 0 .3rem; font-size: 1.4rem; }
+.profile-card h2 { margin: 0 0 .3rem; font-size: 1.4rem; }
 .profile-facts { margin: 0; }
 .profile-facts .fact { display: block; margin: .15rem 0; }
 @media (min-width: 600px) {
@@ -134,25 +81,6 @@ a.next-trip, a.next-trip:hover { display: flex; color: #fff; }
 .filter-bar { display: flex; flex-direction: column; gap: .5rem; }
 .sort-label { flex: none; align-self: center; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 @media (min-width: 768px) {
-  .filter-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; position: sticky; top: 61px; z-index: 20; margin: 0 -1rem; padding: .6rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .filter-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; margin: 0 -1rem; padding: .6rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
   .filter-bar .chips { overflow-x: visible; flex-wrap: wrap; }
-}
-/* The header is 61 px tall until the header search box appears at 960 px, then 65 px. */
-@media (min-width: 960px) { .filter-bar { top: 65px; } }
-
-/* ---- Trip cards, desktop (768 px up): a colour block leads, then the name, then two meta lines. Phones keep the plain card. ---- */
-.tcard-cover { display: none; }
-@media (min-width: 768px) {
-  .tcard { padding-top: 0; overflow: hidden; }
-  .tcard-top { display: none; }  /* the badge and seats live on the cover here */
-  .tcard-cover { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: .3rem .6rem; position: relative; min-height: 92px; margin: 0 -16px; padding: 12px 16px; color: #fff; background: var(--navy); }
-  .tcard-cover.tone-0 { background: linear-gradient(135deg, #0b2f6b, #1f5aa8); }
-  .tcard-cover.tone-1 { background: linear-gradient(135deg, #0b5fa8, #3d8bd6); }
-  .tcard-cover.tone-2 { background: linear-gradient(135deg, #14315c, #2c4f82); }
-  .tcard-cover.tone-3 { background: linear-gradient(135deg, #f5a623, #ffc85c); color: #0b2f6b; }
-  .tcard-cover.tone-4 { background: linear-gradient(135deg, #dce8f8, #eaf1fb); color: #0b2f6b; }
-  .cover-code { position: absolute; top: 8px; left: 16px; font-size: 1.9rem; font-weight: 800; letter-spacing: .08em; opacity: .9; line-height: 1; }
-  .cover-badge, .cover-seats { font-size: .69rem; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; border-radius: 10px; background: rgba(255, 255, 255, .92); color: var(--navy); }
-  .cover-seats { color: var(--sky); }
-  .tcard-title { margin-top: .9rem; }
 }

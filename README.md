@@ -27,7 +27,7 @@ optionally post the trip publicly so other travelers can ask to join.
 - **Verified travelers** — accounts that sign in with Google using a confirmed
   `.edu` address get a verified badge, so strangers feel comfortable joining each
   other's trips.
-- **Insights** — interactive Vega-Lite charts fed by JSON endpoints.
+- **Insights** (staff only) — interactive Vega-Lite charts fed by JSON endpoints.
 - **Destinations** — 40 cities with written guides: 25 in the United States, 9 in Italy and 6 elsewhere. The guides
   answer **Ask** and are given to the day-by-day drafts. Newer city sections draw on
   [Wikivoyage](https://en.wikivoyage.org) (CC BY-SA 4.0), rewritten; daily costs are our own rough estimates.
@@ -36,7 +36,7 @@ optionally post the trip publicly so other travelers can ask to join.
 - **Route order and sharing** — planners can move a city earlier or later (its items move with it); the owner can
   create, and switch off, a read-only link that opens without an account.
 - **Trip budget in local currency** — live exchange rates for any public trip.
-- **Reports and exports** — community totals plus CSV and JSON downloads.
+- **Reports and exports** (staff only) — community totals plus CSV and JSON downloads.
 - **Accounts** — sign up, log in and log out with a username and password,
   or with **Continue with Google**; private pages and APIs need a signed-in user. Forgotten passwords are reset by
   email, and members can delete their own account.
@@ -357,6 +357,7 @@ brew install postgresql@16 && brew services start postgresql@16
 "$(brew --prefix postgresql@16)/bin/createdb" takeoff
 
 python manage.py migrate
+python manage.py add_trip_photos   # gives existing trips a landmark photo (safe to run again)
 python manage.py createcachetable   # one-time: the table for the AI rate limits and saved replies
 python manage.py shell < seed_data.py   # first time only: test data (it wipes the app tables)
 python manage.py add_destinations   # adds any missing cities; never changes or deletes data

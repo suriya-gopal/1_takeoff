@@ -2,17 +2,18 @@
 {% load static %}
 {% block title %}Packing list{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Packing list</h1><p>{{ trip.title }}</p></div>{% endblock %}
 {% block content %}
-  <h2 class="section-title">Packing list &middot; {{ trip.title }}</h2>
-  <p class="meta">Based on your route, dates, typical weather for that time of year and what you have planned.</p>
+  {% include "trips/_crumb.html" %}
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
   {% if items %}
     <ul class="checklist" data-tick-url="{% url 'trips:packing-tick' trip.pk %}">
       {% for entry in items %}
-        <li><label><input type="checkbox" data-item="{{ entry.item }}"{% if entry.ticked %} checked{% endif %}> <strong>{{ entry.item }}</strong> <span class="meta">&middot; {{ entry.reason }}</span></label></li>
+        <li><label><input type="checkbox" data-item="{{ entry.item }}"{% if entry.ticked %} checked{% endif %}> <strong>{{ entry.item }}</strong> <span class="meta">{{ entry.reason }}</span></label></li>
       {% endfor %}
     </ul>
-    <p class="meta" id="tick-status" role="status" aria-live="polite">Tick items as you pack them. Ticks are saved automatically.</p>
+    <p class="visually-hidden" id="tick-status" role="status" aria-live="polite">Tick items as you pack them. Ticks are saved automatically. Based on your route, dates, typical weather and what you have planned.</p>
     <script>
       // Save each tick as it changes; undo the tick on screen if the save fails.
       document.querySelectorAll(".checklist input[type=checkbox]").forEach(function (box) {
@@ -24,14 +25,15 @@
             .then(function (r) {
               if (!r.ok) throw new Error();
               status.textContent = "Saved.";
+              window.takeoffToast("Saved.", "success");
             })
             .catch(function () {
               box.checked = !box.checked;
               status.textContent = "Could not save that tick. Please try again.";
+              window.takeoffToast("Could not save that tick.", "error");
             });
         });
       });
     </script>
   {% endif %}
-  <p class="back-link"><a class="btn secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
 {% endblock %}

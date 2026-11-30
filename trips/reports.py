@@ -1,16 +1,19 @@
 """Community report: grouped summaries of public trips with links to the downloadable exports."""
 
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.db.models import Avg, Count, Q, Sum
 from django.views.generic import TemplateView
 
 from .models import Destination, JoinRequest, Trip
 
 
-class ReportsView(LoginRequiredMixin, TemplateView):
-    """GET /reports/ — what the community has posted, summarised and ready to download."""
+class ReportsView(UserPassesTestMixin, TemplateView):
+    """GET /reports/ — what the community has posted, summarised and ready to download. Staff only."""
 
     template_name = "trips/reports.html"
+
+    def test_func(self):
+        return self.request.user.is_staff   # signed out: sent to log in; signed in but not staff: 403
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)

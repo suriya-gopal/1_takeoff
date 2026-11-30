@@ -11,7 +11,7 @@ Accounts: log in, sign up and log out with a username and password.
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, PasswordResetView
+from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import F
@@ -34,6 +34,20 @@ class TakeOffLoginView(LoginView):
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "You are logged in.")
+        return response
+
+
+class TakeOffLogoutView(LogoutView):
+    """Django's logout (POST only), with a line confirming it."""
+
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        messages.success(request, "You are logged out.")   # added after the old session is gone
+        return response
+
 
 class SignUpView(CreateView):
     """Create an account and its travel profile, sign the new user in, then continue to ?next= or home."""
@@ -50,6 +64,7 @@ class SignUpView(CreateView):
         user = form.save()
         Traveler.for_user(user)  # every account gets its travel profile straight away
         login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(self.request, "Your account is ready.")
         return redirect(self.get_success_url())
 
     def get_success_url(self):

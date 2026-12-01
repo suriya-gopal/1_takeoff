@@ -2,9 +2,9 @@
 {% load static %}
 {% block title %}Insights{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Where is everyone going?</h1></div>{% endblock %}
 {% block content %}
-  <h2 class="section-title">Where is everyone going?</h2>
-  <p class="meta">What the TakeOff community is planning: the most popular destinations and the months people travel.</p>
 
   <figure class="chart">
     <div class="chart-canvas" data-chart-spec="{{ destinations_spec_url }}"

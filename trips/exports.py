@@ -3,6 +3,7 @@
 import csv
 
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_safe
@@ -59,6 +60,8 @@ def _stamp():
 @require_safe
 def export_trips_csv(request):
     """GET /export/trips.csv — public trips as a spreadsheet, named trips_YYYY-MM-DD_HH-MM.csv."""
+    if not request.user.is_staff:
+        raise PermissionDenied
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = f'attachment; filename="trips_{_stamp()}.csv"'
 
@@ -77,6 +80,8 @@ def export_trips_csv(request):
 @require_safe
 def export_trips_json(request):
     """GET /export/trips.json — the same trips as formatted JSON with generation metadata."""
+    if not request.user.is_staff:
+        raise PermissionDenied
     trips = [_record(trip) for trip in _public_trips(request.user)]
     payload = {
         "generated_at": timezone.localtime().isoformat(timespec="seconds"),

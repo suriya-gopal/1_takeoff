@@ -51,6 +51,9 @@ class TripForm(forms.ModelForm):
     stop_3 = forms.ModelChoiceField(Destination.objects.all(), required=False, label="Stop 3 (optional)",
                                     widget=forms.Select(attrs={"aria-label": "Stop 3 (optional)"}))
 
+    # A list instead of free text, so the card photo and the route can rely on the city name.
+    origin_city = forms.ChoiceField(required=False, label="Leaving from")
+
     class Meta:
         model = Trip
         # No "owner" field: the trip always belongs to the signed-in traveler (set in the view).
@@ -63,7 +66,6 @@ class TripForm(forms.ModelForm):
             "budget_min_usd": "Budget minimum (USD)",
             "budget_max_usd": "Budget maximum (USD)",
             "seats_open": "Seats open for companions",
-            "origin_city": "Leaving from",
             "round_trip": "Round trip",
         }
         help_texts = {"round_trip": "Return to your starting city"}
@@ -73,7 +75,6 @@ class TripForm(forms.ModelForm):
             "end_date": forms.DateInput(attrs={"type": "date"}),
             # inputmode brings up the number pad on a phone; autocomplete lets the phone offer a saved city.
             "title": forms.TextInput(attrs={"autocomplete": "off", "enterkeyhint": "next"}),
-            "origin_city": forms.TextInput(attrs={"autocomplete": "address-level2", "enterkeyhint": "next", "placeholder": "e.g. Chicago"}),
             "budget_min_usd": forms.NumberInput(attrs={"inputmode": "numeric", "min": 0, "step": 50}),
             "budget_max_usd": forms.NumberInput(attrs={"inputmode": "numeric", "min": 0, "step": 50}),
             "group_size": forms.NumberInput(attrs={"inputmode": "numeric", "min": 1}),
@@ -82,6 +83,8 @@ class TripForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        names = Destination.objects.order_by("name").values_list("name", flat=True)
+        self.fields["origin_city"].choices = [("", "Somewhere else")] + [(n, n) for n in names]
         # The seats box only shows when "looking for companions" is on, so it can arrive empty (= 0 seats).
         self.fields["seats_open"].required = False
         self.fields["group_size"].widget.attrs["min"] = 1  # Django would otherwise put the model's 0 here

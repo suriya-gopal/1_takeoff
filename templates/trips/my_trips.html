@@ -1,0 +1,17 @@
+{% extends "trips/base.html" %}
+{% load static %}
+{% block title %}My trips{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>My trips</h1></div>{% endblock %}
+{% block content %}
+  <p class="crumb"><a href="{% url 'trips:my-profile' %}">&lsaquo; My profile</a></p>
+  <div class="tgrid profile-trips">
+    {% for trip in trips_page %}
+      {% include "trips/_trip_card.html" %}
+    {% empty %}
+      <p class="empty-note">You have not planned a trip yet. <a href="{% url 'trips:trip-create' %}">Plan one</a>.</p>
+    {% endfor %}
+  </div>
+  {% include "trips/_pager.html" with page=trips_page %}
+{% endblock %}

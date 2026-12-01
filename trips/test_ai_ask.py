@@ -100,11 +100,15 @@ class AskPageTests(TestCase):
         self.assertEqual(response.context["result"]["unsupported"], ["125"])
         self.assertContains(response, "Check this")
 
-    def test_the_guide_source_is_credited(self):
-        with mock.patch(GENERATE, return_value="Rome has many places to eat."):
-            response = self.ask("Where should I eat in Rome?")
+    def test_the_guide_source_is_credited_on_the_credits_page(self):
+        response = self.client.get(reverse("trips:photo-credits"))
         self.assertContains(response, "Wikivoyage")
         self.assertContains(response, "CC BY-SA 4.0")
+
+    def test_a_check_line_sits_after_the_sources_not_in_the_answer_box(self):
+        with mock.patch(GENERATE, return_value="Rome has many places to eat."):
+            html = self.ask("Where should I eat in Rome?").content.decode()
+        self.assertGreater(html.index("Please confirm details with official sources before you go."), html.index("Sources from the guides"))
 
     def test_an_invented_name_is_cut_from_the_answer(self):
         with mock.patch(GENERATE, return_value="Try carbonara. You should also visit Sukiyabashi Jiro in Rome."):

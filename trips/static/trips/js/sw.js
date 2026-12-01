@@ -5,7 +5,7 @@
 // - Pages: network first. A trip page you opened is kept so you can read it without a connection.
 //   Other pages fall back to the "offline" page.
 // Pages are only kept for /trips/<number>/ and are cleared on logout (see app.js).
-const VERSION = "takeoff-v3";
+const VERSION = "takeoff-v4";
 const SHELL = "takeoff-shell-" + VERSION;
 const PAGES = "takeoff-pages-" + VERSION;
 const TRIP_PAGE = /^\/trips\/\d+\/$/;

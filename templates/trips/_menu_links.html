@@ -1,10 +1,13 @@
 <ul class="menu-list">
-  <li><a href="{% url 'trips:trip-search' %}">Search trips<small>By destination, dates, budget or group size</small></a></li>
+  <li><a href="{% url 'trips:trip-search' %}">Search trips</a></li>
+  {% if user.is_staff %}
   <li><a href="{% url 'trips:insights' %}">Insights<small>Popular destinations and departures</small></a></li>
   <li><a href="{% url 'trips:reports' %}">Reports<small>Community trips and exports</small></a></li>
-  {% if user.is_staff %}<li><a href="{% url 'trips:dashboard' %}">AI usage<small>Cost and speed of the AI features (staff)</small></a></li>{% endif %}
+  <li><a href="{% url 'trips:dashboard' %}">AI usage<small>Cost and speed of the AI features (staff)</small></a></li>
+  {% endif %}
   <li><a href="{% url 'trips:terms' %}">Terms and conditions</a></li>
   <li><a href="{% url 'trips:privacy' %}">Privacy</a></li>
+  <li><a href="{% url 'trips:photo-credits' %}">Credits</a></li>
   <li>
     <form method="post" action="{% url 'trips:logout' %}" data-logout>{% csrf_token %}<button type="submit">Log out</button></form>
   </li>

@@ -17,6 +17,7 @@ import os
 import re
 import threading
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +27,9 @@ GUIDES_PATH = Path(__file__).resolve().parent / "knowledge" / "destination_guide
 
 # BGE models expect this instruction in front of short search queries (from the model card); others need none.
 QUERY_PREFIXES = {"bge": "Represent this sentence for searching relevant passages: "}
+
+# A photo is one block in the guide: the image line, then "Photo: AUTHOR, LICENSE, SOURCE URL" right under it.
+_PHOTO = re.compile(r"!\[(?P<alt>[^\]]*)\]\([^)]*/(?P<file>[^/)]+)\) Photo: (?P<author>.*), (?P<license>[^,]+), (?P<source>https?://\S+)")
 
 _ABBREV = re.compile(r"\b(St|Mt|Dr|Mr|Mrs|Ms|vs|approx|e\.g|i\.e)\.", re.I)
 
@@ -59,6 +63,11 @@ def split_paragraph(text, max_words):
     return pieces
 
 
+def _blocks(path):
+    """The guide's blank-line separated blocks, each joined onto one line."""
+    return [" ".join(block.split()) for block in re.split(r"\n\s*\n", Path(path).read_text(encoding="utf-8"))]
+
+
 def load_chunks(path=GUIDES_PATH, max_words=None):
     """
     Parse the guides into hybrid chunks.
@@ -70,15 +79,14 @@ def load_chunks(path=GUIDES_PATH, max_words=None):
     """
     max_words = settings.AI_ASK_CHUNK_WORDS if max_words is None else max_words
     chunks, city, topic, counter = [], None, None, defaultdict(int)
-    for block in re.split(r"\n\s*\n", Path(path).read_text(encoding="utf-8")):
-        block = " ".join(block.split())
+    for block in _blocks(path):
         if block.startswith("## "):
             city = block[3:]
             continue
         if block.startswith("### "):
             topic = block[4:]
             continue
-        if not block or block.startswith("# ") or city is None:
+        if not block or block.startswith(("# ", "![")) or city is None:  # "![" is a photo, not guide text
             continue
         key = re.sub(r"[^a-z]+", "-", city.split(",")[0].lower()).strip("-")
         counter[key] += 1
@@ -93,6 +101,24 @@ def load_chunks(path=GUIDES_PATH, max_words=None):
 def guide_cities():
     """The 'City, Country' names that have a guide."""
     return sorted({c["city"] for c in load_chunks(max_words=0)})
+
+
+def guide_photos(path=GUIDES_PATH):
+    """Each city's photos as listed in the guide: {"City, Country": [{file, alt, author, license, source}, ...]}."""
+    photos, city = {}, None
+    for block in _blocks(path):
+        if block.startswith("## "):
+            city = block[3:]
+        match = _PHOTO.fullmatch(block)
+        if match and city:
+            photos.setdefault(city, []).append({k: match[k] for k in ("file", "alt", "author", "license", "source")})
+    return photos
+
+
+@lru_cache(maxsize=1)
+def city_photos():
+    """guide_photos() of the real guide, read once per process (restart the server after editing the guide)."""
+    return guide_photos()
 
 
 def guide_notes(name, country, max_words=150):

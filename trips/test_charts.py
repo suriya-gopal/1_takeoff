@@ -5,7 +5,7 @@ from datetime import date
 from django.test import TestCase
 from django.urls import reverse
 
-from .factories import SignedInMixin, make_destination, make_traveler, make_trip
+from .factories import SignedInMixin, make_destination, make_traveler, make_trip, make_staff
 from .models import Trip
 
 
@@ -65,6 +65,10 @@ class CrossOriginTests(TestCase):
 
 
 class InsightsPageTests(SignedInMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        make_staff(self.client)
+
     def test_page_embeds_both_charts_with_a_text_fallback(self):
         response = self.client.get(reverse("trips:insights"))
         self.assertContains(response, reverse("trips:chart-spec-destinations"))

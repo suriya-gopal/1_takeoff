@@ -1,4 +1,4 @@
-"""Tap targets of at least 44px, header lined up with the page, and the card block shows where the trip goes."""
+"""Tap targets of at least 44px, and the card block shows where the trip goes."""
 
 import re
 from pathlib import Path
@@ -18,15 +18,9 @@ def rule(path, selector):
 
 
 class TapTargetTests(TestCase):
-    def test_logo_chips_and_see_all_are_44px(self):
-        self.assertIn("min-height: 44px", rule(SHARED, ".brand"))
+    def test_chips_and_see_all_are_44px(self):
         self.assertIn("height: 44px", rule(SHARED, ".chip"))
         self.assertIn("min-height: 44px", rule(HOME, ".row-head a"))
-
-    def test_header_uses_the_same_width_as_the_page(self):
-        css = SHARED.read_text()
-        self.assertIn("header.site-header { padding-left: 1.5rem; padding-right: 1.5rem; }", css)
-        self.assertIn(".site-header .bar { max-width: 1052px; }", css)
 
 
 class CoverCodeStartTests(TestCase):
@@ -56,25 +50,6 @@ class CoverCodeStartTests(TestCase):
     def test_a_trip_that_stays_home_keeps_its_city(self):
         trip = make_trip(self.owner, self.chicago, origin_city="Chicago")
         self.assertEqual(trip.cover_code, "CHI")
-
-
-class FooterAlignmentTests(TestCase):
-    def test_footer_lines_up_with_the_page_and_log_in_is_tappable(self):
-        css = SHARED.read_text()
-        self.assertIn("footer.site-footer .footer-note { max-width: 1052px;", css)
-        self.assertIn(".footer-grid { max-width: 1052px;", css)
-        self.assertIn("min-height: 44px", rule(SHARED, ".header-login"))
-
-
-class FooterOneAxisTests(TestCase):
-    def test_everything_is_centred_and_the_note_is_just_the_name(self):
-        css = SHARED.read_text()
-        self.assertIn("text-align: center", rule(SHARED, "footer.site-footer"))
-        self.assertIn("flex-direction: column", rule(SHARED, ".footer-grid"))
-        self.assertIn("justify-content: center", rule(SHARED, ".footer-links"))
-        base = (Path(settings.BASE_DIR) / "templates/trips/base.html").read_text()
-        self.assertNotIn("student project", base)
-        self.assertNotIn("Champaign", base.split('<footer class="site-footer">')[1])
 
 
 class ServiceWorkerFreshFilesTests(TestCase):

@@ -1,0 +1,2 @@
+{# The signed-in member's initial, with the verified tick. #}
+<span class="avatar">{{ user.get_short_name|default:user.username|slice:":1"|upper }}{% if user.traveler.is_domain_verified %}<span class="avatar-tick" aria-hidden="true">&#10003;</span>{% endif %}</span>

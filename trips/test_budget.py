@@ -133,7 +133,8 @@ class BudgetViewTests(SignedInMixin, TestCase):
         get.return_value = rates_response("0.9")
         response = self.client.get(reverse("trips:trip-budget", args=[self.public.pk]), {"currency": "EUR"})
         self.assertContains(response, "Typical costs along the route")
-        self.assertContains(response, "Frankfurter")
+        self.assertContains(response, "Total (EUR)")
+        self.assertNotContains(response, "Exchange rates from")
 
     @mock.patch("trips.budget.requests.get", side_effect=requests.ConnectionError)
     def test_page_explains_when_rates_are_unavailable(self, _):

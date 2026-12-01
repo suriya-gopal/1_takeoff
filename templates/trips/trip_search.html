@@ -3,43 +3,24 @@
 {% block title %}Search trips{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}"><link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
 
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Search trips</h1></div>{% endblock %}
 {# Search forms first. Their results are shown right below them (see the filter block). #}
 {% block send_search %}
-  <h1 class="page-title">Search trips</h1>
-
   <div class="card search-panel" id="dates">
-    <h2>Search by destination or date</h2>
+    <h2 class="visually-hidden">Search by destination or date</h2>
     <form method="get" action="{% url 'trips:trip-search' %}">
       <div class="inline-form">
         <div><label for="q">Destination or trip name</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="e.g. Lisbon, Japan" enterkeyhint="search" autocomplete="off"></div>
-        <div><label for="country">Country</label>
-          <select id="country" name="country">
-            <option value="">Any country</option>
-            {% for c in countries %}<option value="{{ c }}" {% if c == country %}selected{% endif %}>{{ c }}</option>{% endfor %}
-          </select></div>
-        <div><label for="starts_after">Starts on/after</label><input id="starts_after" type="date" name="starts_after" value="{{ starts_after }}"></div>
+        <div><label for="starts_after">Start date</label><input id="starts_after" type="date" name="starts_after" value="{{ starts_after }}"></div>
+        <div><label for="ends_by">End date</label><input id="ends_by" type="date" name="ends_by" value="{{ ends_by }}"></div>
+        <div><label for="max_budget">Budget (USD)</label><input id="max_budget" type="number" name="max_budget" min="0" step="50" inputmode="numeric" value="{{ max_budget }}" placeholder="Any"></div>
+        <div><label for="people">People</label><input id="people" type="number" name="people" min="1" inputmode="numeric" value="{{ people }}" placeholder="Any"></div>
       </div>
-      <div class="chips" style="margin:.8rem 0">
-        <a class="chip{% if tab == '' %} on{% endif %}" href="?q={{ q|urlencode }}&amp;country={{ country|urlencode }}">All</a>
-        <a class="chip{% if tab == 'planned' %} on{% endif %}" href="?tab=planned&amp;q={{ q|urlencode }}&amp;country={{ country|urlencode }}">Planned trips</a>
-        <a class="chip{% if tab == 'completed' %} on{% endif %}" href="?tab=completed&amp;q={{ q|urlencode }}&amp;country={{ country|urlencode }}">Completed trips</a>
+      <div class="search-actions">
+        <button type="submit" class="btn primary">Search</button>
+        {% if searching %}<a class="btn secondary" href="{% url 'trips:trip-search' %}">Clear</a>{% endif %}
       </div>
-      <input type="hidden" name="tab" value="{{ tab }}">
-      <button type="submit" class="btn primary block">Search</button>
-      {% if searching %}<a class="btn secondary block" style="margin-top:.5rem" href="{% url 'trips:trip-search' %}">Clear</a>{% endif %}
-    </form>
-  </div>
-
-  <div class="card search-panel" id="budget">
-    <h2>Find trips that fit my budget</h2>
-    <form method="post" action="{% url 'trips:trip-search' %}">
-      {% csrf_token %}
-      <div class="inline-form">
-        <div><label for="min_budget">From per person (USD, optional)</label><input id="min_budget" type="number" name="min_budget" min="0" step="50" inputmode="numeric" value="{{ posted_min }}"></div>
-        <div><label for="max_budget">Up to per person (USD)</label><input id="max_budget" type="number" name="max_budget" min="0" step="50" inputmode="numeric" value="{{ posted_budget }}" required></div>
-        <div><label for="group_size">Group size</label><input id="group_size" type="number" name="group_size" min="1" inputmode="numeric" value="{{ posted_group|default:'1' }}" required></div>
-      </div>
-      <button type="submit" class="btn primary block" style="margin-top:.8rem">Find matches</button>
     </form>
   </div>
 {% endblock %}
@@ -49,15 +30,22 @@
   {% if searching %}
     <h2 class="section-title">Search results</h2>
     {% if results_page %}<p class="result-count">{{ results_page.paginator.count }} trip{{ results_page.paginator.count|pluralize }} found</p>{% endif %}
-    <div class="tgrid" data-see-more>
+    <div class="tgrid profile-trips" data-see-more>
       {% for trip in results_page %}
         {% include "trips/_trip_card.html" %}
       {% empty %}
-        <p class="hint">No trips match that search. Try a shorter word, a different country, or remove the date.
+        <p class="hint">No trips match that search. Try a shorter word or fewer filters.
           <a href="{% url 'trips:trip-search' %}">Clear the search</a> to see every community trip.</p>
       {% endfor %}
     </div>
     {% include "trips/_pager.html" with page=results_page %}
+  {% endif %}
+
+  {% if top_rated %}
+    <div class="row-head"><h2 class="section-title">Highly rated in {{ q }}</h2><a href="{% url 'trips:highly-rated' %}?city={{ q|urlencode }}">View all</a></div>
+    <div class="tgrid profile-trips">
+      {% for trip in top_rated %}{% include "trips/_trip_card.html" %}{% endfor %}
+    </div>
   {% endif %}
 
   {% if budget_searched %}
@@ -65,33 +53,24 @@
     {% if budget_error %}
       <p class="errorlist">{{ budget_error }}</p>
     {% else %}
-      {% if budget_total > 12 %}<p class="result-count">Showing the 12 cheapest of {{ budget_total }}. Lower the top figure to narrow them down.</p>{% endif %}
-      <div class="tgrid">
+      {% if budget_total > 12 %}<p class="result-count">Showing the 12 cheapest of {{ budget_total }}.</p>{% endif %}
+      <div class="tgrid profile-trips">
         {% for trip in budget_results %}
           {% include "trips/_trip_card.html" %}
         {% empty %}
-          <p class="hint">No open trips fit that budget and group size. Try a higher budget, a smaller group, or clear the &ldquo;From&rdquo; figure.</p>
+          <p class="hint">No open trips fit. Try a higher budget or a smaller group.</p>
         {% endfor %}
       </div>
     {% endif %}
   {% endif %}
 {% endblock %}
 
-{# The full list of community trips. #}
-{% block content %}
-  <h2 class="section-title">All community trips</h2>
-  <div class="tgrid" data-see-more>
-    {% for trip in trips %}
-      {% include "trips/_trip_card.html" %}
-    {% empty %}
-      <p class="empty-note">No community trips yet.</p>
-    {% endfor %}
-  </div>
-  {% include "trips/_pager.html" with page=page_obj %}
-{% endblock %}
+{# Nothing is listed until a search is made; browsing is what Community is for. #}
+{% block content %}{% endblock %}
 
-{# Totals and grouped summaries. #}
+{# Totals and grouped summaries: of use to staff only. #}
 {% block stats %}
+{% if user.is_staff %}
   <h2 class="section-title">Summaries</h2>
   <div class="stats">
     <div class="stat-chip"><strong>{{ total_trips }}</strong><span>trips you can see</span></div>
@@ -127,4 +106,5 @@
     </div>
   </div>
   </details>
+{% endif %}
 {% endblock %}

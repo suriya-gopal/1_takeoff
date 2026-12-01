@@ -13,8 +13,11 @@ from datetime import date
 
 from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+
+from .place_name import place_name
 
 
 class Destination(models.Model):
@@ -220,6 +223,9 @@ class Trip(models.Model):
         """The owner and accepted companions may use the planning tools (drafts, places)."""
         return traveler == self.owner or self.co_owners().filter(pk=traveler.pk).exists()
 
+    # File name of the landmark photo in static/trips/img/cities/, chosen by refresh_cover_photo().
+    cover_photo = models.CharField(max_length=60, blank=True, default="", editable=False)
+
     class Meta:
         # Soonest departures first — what a "my trips" list should show.
         ordering = ["start_date", "title"]
@@ -263,6 +269,11 @@ class Trip(models.Model):
         """Marked completed, or its last day has passed."""
         return self.status == self.COMPLETED or self.end_date < date.today()
 
+    def can_rate(self, traveler):
+        """Went on it (join request accepted, so never the owner), and it is both completed and past its dates."""
+        return (self.status == self.COMPLETED and self.end_date <= date.today()
+                and self.join_requests.filter(requester=traveler, status=JoinRequest.ACCEPTED).exists())
+
     @property
     def other_year(self):
         """True when a card must show the year, because the dates are not in this one."""
@@ -285,6 +296,37 @@ class Trip(models.Model):
             if (first.name.lower() == origin) if origin else (first.pk == self.owner.home_city_id):
                 return cities[1]
         return cities[0] if cities else None
+
+    @staticmethod
+    def pick_photo(city, exclude_pk=None):
+        """The city's photo used by the fewest other trips (the first listed on a tie), or None if it has none."""
+        from .ai import retrieval  # imported here so loading the models does not load the AI libraries
+
+        photos = retrieval.city_photos().get(f"{city.name}, {city.country}", []) if city else []
+        others = Trip.objects.exclude(pk=exclude_pk).filter(cover_photo__in=[p["file"] for p in photos])
+        used = dict(others.order_by().values_list("cover_photo").annotate(models.Count("pk")))
+        return min(photos, key=lambda p: used.get(p["file"], 0), default=None)
+
+    def refresh_cover_photo(self):
+        """Keep the photo while it still shows the cover city; otherwise take that city's least used one."""
+        from .ai import retrieval
+
+        city = self.cover_city()
+        photos = retrieval.city_photos().get(f"{city.name}, {city.country}", []) if city else []
+        if self.cover_photo in [p["file"] for p in photos]:
+            return
+        chosen = Trip.pick_photo(city, exclude_pk=self.pk)
+        self.cover_photo = chosen["file"] if chosen else ""
+        Trip.objects.filter(pk=self.pk).update(cover_photo=self.cover_photo)
+
+    @property
+    def photo(self):
+        """The chosen photo with its alt text and credit, or None to show the drawn scenery."""
+        if not self.cover_photo:
+            return None
+        from .ai import retrieval
+
+        return next((p for listed in retrieval.city_photos().values() for p in listed if p["file"] == self.cover_photo), None)
 
     @property
     def cover_code(self):
@@ -430,6 +472,17 @@ class ItineraryItem(models.Model):
             )
         ]
 
+    # For display only: the place's name. The stored title is unchanged.
+    @property
+    def headline(self):
+        return place_name(self.title)
+
+    @property
+    def activity(self):
+        """The full wording, only when it says more than the place name (not just "Visit the")."""
+        rest = self.title.removeprefix("Visit ").removeprefix("Explore ").removeprefix("the ")
+        return "" if rest == self.headline else self.title
+
     def __str__(self):
         return f"Day {self.day_number}: {self.title} [{self.get_category_display()}]"
 
@@ -505,6 +558,28 @@ class TripLike(models.Model):
 
     def __str__(self):
         return f"{self.traveler} likes {self.trip}"
+
+
+class TripRating(models.Model):
+    """
+    1 to 5 stars from someone who went on a finished trip (see Trip.can_rate). The owner does not rate their own
+    trip. Likes are separate: anyone may like a plan, only travellers may say how it went.
+    """
+
+    rating_id = models.AutoField(primary_key=True)
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="ratings")
+    traveler = models.ForeignKey(Traveler, on_delete=models.CASCADE, related_name="ratings")
+    stars = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["trip", "traveler"], name="uniq_rating_per_trip_per_traveler"),
+            models.CheckConstraint(condition=models.Q(stars__gte=1, stars__lte=5), name="rating_stars_1_to_5"),
+        ]
+
+    def __str__(self):
+        return f"{self.traveler} gave {self.trip} {self.stars} stars"
 
 
 class PackingTick(models.Model):

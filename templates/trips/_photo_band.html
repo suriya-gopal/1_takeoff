@@ -1,0 +1,7 @@
+{# The trip's landmark photo with its credit. Include with photo=trip.photo; draws nothing without one. #}{% load static %}
+{% if photo %}
+<figure class="trip-photo">
+  <img class="cover-photo" src="{% static 'trips/img/cities/'|add:photo.file %}" alt="{{ photo.alt }}" decoding="async">
+  <figcaption><a href="{% url 'trips:photo-credits' %}">Photo: {{ photo.author }}, {{ photo.license }}</a></figcaption>
+</figure>
+{% endif %}

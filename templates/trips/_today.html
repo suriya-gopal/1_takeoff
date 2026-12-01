@@ -1,0 +1,15 @@
+{# What is planned for today on the trip in progress. #}
+<section class="h-panel h-today">
+  <div class="h-head">
+    <h2>Today{% if today.city %} in {{ today.city }}{% endif %}</h2>
+    <small>{{ today.trip.title }} &middot; Day {{ today.day }} of {{ today.days }}</small>
+    <a href="{{ today.trip.get_absolute_url }}?tab=days">Open day</a>
+  </div>
+  {% if today.items %}
+    <ol class="h-timeline">
+      {% for item in today.items %}<li><time>{{ item.start_time|time:"g:i A"|default:"Any time" }}</time><span>{{ item.headline }}</span></li>{% endfor %}
+    </ol>
+  {% else %}
+    <p class="empty-note">Nothing is planned for today yet. <a href="{{ today.trip.get_absolute_url }}?tab=days">Add something</a>.</p>
+  {% endif %}
+</section>

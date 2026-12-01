@@ -13,7 +13,7 @@ class VisitorPrivacyTests(TestCase):
     def setUp(self):
         self.owner = make_traveler("priya-poster")
         make_trip(self.owner, make_destination("Rome"), title="Rome in spring", visibility=Trip.PUBLIC,
-                  status=Trip.PLANNED, start=date.today() + timedelta(days=30))
+                  status=Trip.PLANNED, start=date.today() + timedelta(days=30), seats_open=2)
 
     def assert_nothing_personal(self, response):
         for private in ("Rome in spring", "priya", "Priya", "seat"):

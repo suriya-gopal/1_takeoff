@@ -1,6 +1,6 @@
 {# Block a traveler, in two taps. Usage: {% include "trips/_block_button.html" with t=traveler %} #}
 <details class="block-confirm">
-  <summary>Block {{ t.display_name }}</summary>
+  <summary title="Block {{ t.display_name }}">Block{% if short %}<span class="visually-hidden">{% endif %} {{ t.display_name }}{% if short %}</span>{% endif %}</summary>
   <p class="meta">You will no longer see each other's public trips. Blocking also ends any request or shared trip
     between you. You can unblock on your profile, but a trip you shared is not restored.</p>
   <form method="post" action="{% url 'trips:block' t.pk %}">

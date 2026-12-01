@@ -6,18 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# A server error page cannot count on the site's files loading, so its few styles are written here. #}
   <style>
-    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0f1b33; background: #f4f7fc; }
-    main { max-width: 440px; margin: 3rem auto; padding: 0 1rem; }
-    .card { background: #fff; border-radius: 20px; padding: 1.6rem 1.2rem; text-align: center; box-shadow: 0 1px 2px rgba(11, 47, 107, .08), 0 6px 18px rgba(11, 47, 107, .06); }
-    h1 { margin: 0 0 .5rem; font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; color: #0b2f6b; }
+    body { margin: 0; font-family: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0f1b33; background: #f4f7fc; }
+    header { background: #0b2f6b; border-bottom: 10px solid #f5a623; color: #fff; padding: 2.2rem 1rem; text-align: center; }
+    h1 { margin: 0; font-family: Sora, system-ui, sans-serif; font-size: 1.6rem; line-height: 1.2; }
+    main { max-width: 440px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: #fff; border: 1px solid #dde5f1; border-radius: 22px; padding: 1.6rem 1.2rem; text-align: center; }
     p { margin: 0 0 1.2rem; color: #55657f; }
-    a.btn { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 25px; background: #f5a623; color: #0b2f6b; font-weight: 700; text-decoration: none; }
+    a.btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 24px; background: #0b2f6b; color: #fff; font-weight: 700; text-decoration: none; }
   </style>
 </head>
 <body>
+  <header><h1>Something went wrong</h1></header>
   <main>
     <div class="card">
-      <h1>Something went wrong</h1>
       <p>We hit a problem on our side. Please try again in a moment.</p>
       <a class="btn" href="/">Back to TakeOff</a>
     </div>

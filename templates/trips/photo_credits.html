@@ -1,0 +1,21 @@
+{% extends "trips/base.html" %}
+{% block title %}Credits &middot; TakeOff{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Credits</h1></div>{% endblock %}
+{% block content %}
+  <h2 class="section-title">Travel guides</h2>
+  <p class="meta">Some facts in our city guides come from <a href="https://en.wikivoyage.org" rel="noopener">Wikivoyage</a> (CC BY-SA 4.0), rewritten.</p>
+  <h2 class="section-title">Photos</h2>
+  <p class="meta">All photos come from Wikimedia Commons. We resized them and converted them to WebP, and cards and page
+     tops crop them to fit. Licences: <a href="https://creativecommons.org/licenses/">Creative Commons</a>.</p>
+  {% for city, photos in cities.items %}
+    <h2 class="section-title">{{ city }}</h2>
+    <ul class="credit-list">
+      {% for photo in photos %}
+        <li>{{ photo.alt }}. Photo: {{ photo.author }}, {{ photo.license }}. <a href="{{ photo.source }}" rel="noopener">Source</a></li>
+      {% endfor %}
+    </ul>
+  {% empty %}
+    <p class="meta">No photos yet.</p>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{# Top of a trip's sub page: back to the trip, and optionally on to its itinerary. #}
+<p class="crumb">
+  <a href="{{ trip.get_absolute_url }}{% if tab %}?tab={{ tab }}{% endif %}">&lsaquo; {{ trip.title }}</a>
+  {% if itinerary %}<a href="{{ trip.get_absolute_url }}?tab=days">View itinerary &rsaquo;</a>{% endif %}
+</p>

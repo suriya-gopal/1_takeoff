@@ -7,9 +7,11 @@ site with a profile named after their Google account and can plan trips straight
 """
 
 from django.contrib.auth.signals import user_logged_in
+from django.db import transaction
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
-from .models import Traveler
+from .models import Traveler, Trip, TripStop
 
 
 @receiver(user_logged_in)
@@ -45,3 +47,19 @@ def fill_names_from_google(sender, request, sociallogin, **kwargs):
         changed.append("last_name")
     if changed:
         user.save(update_fields=changed)
+
+
+# ---------------------------------------------------------------------------
+# Trip photos
+# ---------------------------------------------------------------------------
+# A signal is Django telling us that a row was saved or deleted. Any change to a trip's stops (the form,
+# moving a city, the admin, the seed script) can change its cover city, so the photo is checked here.
+@receiver(post_save, sender=TripStop)
+@receiver(post_delete, sender=TripStop)
+def refresh_trip_photo(sender, instance, **kwargs):
+    def refresh(trip_id=instance.trip_id):
+        trip = Trip.objects.filter(pk=trip_id).first()  # gone when the whole trip was deleted
+        if trip:
+            trip.refresh_cover_photo()
+
+    transaction.on_commit(refresh)  # after the whole change, not halfway through a reorder

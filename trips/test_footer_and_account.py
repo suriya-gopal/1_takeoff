@@ -1,4 +1,4 @@
-"""A footer without placeholders, and members can delete their own account."""
+"""Members can delete their own account, and raw JSON links stay with staff."""
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -6,28 +6,6 @@ from django.urls import reverse
 
 from .factories import SignedInMixin, make_destination, make_traveler, make_trip
 from .models import JoinRequest, Traveler, Trip
-
-
-class FooterTests(SignedInMixin, TestCase):
-    def footer(self):
-        html = self.client.get(reverse("trips:home")).content.decode()
-        return html.split('<footer class="site-footer">')[1].split("</footer>")[0]
-
-    def test_no_placeholder_address_or_developer_links(self):
-        footer = self.footer()
-        for gone in ("mailto:", "xyz@", "JSON", "/api/"):
-            self.assertNotIn(gone, footer)
-
-    def test_the_useful_links_stay(self):
-        footer = self.footer()
-        for name in ("home", "trip-list-generic", "trip-create", "trip-search", "terms", "privacy"):
-            self.assertIn(f'href="{reverse("trips:" + name)}"', footer, name)
-
-    def test_visitors_get_sign_up_and_log_in(self):
-        self.client.logout()
-        footer = self.footer()
-        self.assertIn(reverse("trips:signup"), footer)
-        self.assertNotIn(reverse("trips:trip-search"), footer)
 
 
 class DeleteAccountTests(TestCase):

@@ -1,0 +1,8 @@
+{# Five buttons in one form, so rating is a single tap and needs no JavaScript. #}
+<form class="card rate-card" method="post" action="{% url 'trips:trip-rate' trip.pk %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <p>{% if mine %}Your rating of{% else %}How was{% endif %} <strong>{{ trip.title }}</strong>{% if not mine %}?{% endif %}</p>
+  <div class="stars">
+    {% for n in "12345" %}<button type="submit" name="stars" value="{{ n }}" aria-label="{{ n }} star{% if n != '1' %}s{% endif %}"{% if mine and n|add:0 <= mine %} class="on"{% endif %}>&#9733;</button>{% endfor %}
+  </div>
+</form>

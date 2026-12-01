@@ -7,6 +7,15 @@ drawn from Wikivoyage (https://en.wikivoyage.org, CC BY-SA 4.0), rewritten in ou
 
 ## Chicago, United States
 
+![Chicago skyline above the boats in Monroe Harbor](../../static/trips/img/cities/chicago-1.webp)
+Photo: Alvesgaspar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicago_September_2016-33.jpg
+
+![Buckingham Fountain in Grant Park, Chicago](../../static/trips/img/cities/chicago-2.webp)
+Photo: H. Michael Miley from Schaumburg, USA, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Buckingham_Fountain_Wikivoyage.jpg
+
+![The Wrigley Building towers seen from below, Chicago](../../static/trips/img/cities/chicago-3.webp)
+Photo: Daniel Schwen, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Wrigley_Building.jpg
+
 ### Getting around
 
 Chicago is easy to see without a car. The CTA runs the "L" trains and city buses, and riders pay with a Ventra card, the Ventra app or a contactless bank card tapped at the gate. The Blue Line runs around the clock between O'Hare International Airport and downtown, a ride of roughly 45 minutes, while the Orange Line links Midway Airport to the Loop. Divvy bikes are available across the city, and the Lakefront Trail gives cyclists and runners about 18 miles of path beside Lake Michigan. Downtown streets follow a grid, so walking between the Loop, River North and the Magnificent Mile is simple. Parking downtown is expensive, which is another reason most visitors leave the car at home.
@@ -20,6 +29,15 @@ Start in Millennium Park, home of the mirrored Cloud Gate sculpture, then walk n
 Chicago is known for deep-dish pizza, the Chicago-style hot dog, which is traditionally served without ketchup, and the Italian beef sandwich. Summer is the busiest season, with free concerts in Millennium Park and festivals almost every weekend; Lollapalooza fills Grant Park in early August and hotel prices jump that week. Winters are long, cold and windy, so visitors from December to March should pack a warm coat, hat and gloves. In TakeOff's destination data a typical day in Chicago costs about 170 US dollars per person, including a mid-range hotel share, meals and local transport.
 
 ## New York, United States
+
+![The Statue of Liberty on Liberty Island, New York](../../static/trips/img/cities/new-york-1.webp)
+Photo: Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:New_York_City_(New_York,_USA),_Statue_of_Liberty_--_2012_--_6660.jpg
+
+![Brooklyn Bridge cables with the Manhattan skyline, New York](../../static/trips/img/cities/new-york-2.webp)
+Photo: Arild Vågen, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_August_2017.jpg
+
+![The Empire State Building at dusk, New York](../../static/trips/img/cities/new-york-3.webp)
+Photo: Dllu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg
 
 ### Getting around
 
@@ -39,6 +57,15 @@ New York is famous for pizza sold by the slice, bagels, pastrami sandwiches from
 
 ## Rome, Italy
 
+![The Colosseum seen from the Roman Forum, Rome](../../static/trips/img/cities/rome-1.webp)
+Photo: Wilfredor, CC0, https://commons.wikimedia.org/wiki/File:Colosseum_of_Rome_and_Roman_forum.jpg
+
+![The columns and front of the Pantheon, Rome](../../static/trips/img/cities/rome-2.webp)
+Photo: John Samuel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pantheon_(Rome)_-_Exterior_05.jpg
+
+![The Trevi Fountain, Rome](../../static/trips/img/cities/rome-3.webp)
+Photo: Wilfredor, CC0, https://commons.wikimedia.org/wiki/File:Fontaine_Trevi_-_Rome.jpg
+
 ### Getting around
 
 Rome's historic center is compact, and most visitors walk between the main sights. The Metro has three lines, A, B and C, which are handy for reaching the Vatican and the Colosseum but do not reach every part of the old center, where buses and trams fill the gaps. Single tickets are time-based, and contactless bank cards work at Metro gates. From Fiumicino Airport (FCO), the Leonardo Express train reaches Termini station in about 32 minutes; regional trains to Trastevere are slower but cheaper. Licensed taxis from Fiumicino to the old center charge a fixed fare. Driving in the center is restricted by a limited traffic zone, so renting a car is not useful.
@@ -57,6 +84,15 @@ Rome is hot in July and August, often above 32 degrees Celsius, so plan outdoor 
 
 ## Florence, Italy
 
+![Florence Cathedral and its dome above the rooftops, Florence](../../static/trips/img/cities/florence-1.webp)
+Photo: Dllu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Florence_Cathedral_seen_from_Piazzale_Michelangelo_night_dllu.jpg
+
+![Ponte Vecchio lit up at dusk, Florence](../../static/trips/img/cities/florence-2.webp)
+Photo: Martin Falbisoner, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Ponte_Vecchio_at_dusk_1.JPG
+
+![The battlements and clock of Palazzo Vecchio, Florence](../../static/trips/img/cities/florence-3.webp)
+Photo: Jebulon, CC0, https://commons.wikimedia.org/wiki/File:CoA_Fa%C3%A7ade_Palazzo_Vecchio_Florence.jpg
+
 ### Getting around
 
 Florence is small and best seen on foot; the walk from Santa Maria Novella train station to the Duomo takes about ten minutes. The center is a limited traffic zone (ZTL), and cars without a permit are fined automatically, so visitors who rent a car should park outside it. Many travelers arrive by high-speed train from Rome, which takes about 1 hour 30 minutes, or from Milan, about 1 hour 55 minutes. Florence's small airport (FLR) is linked to the center by tram line T2. Pisa, with the larger airport and the Leaning Tower, is about an hour away by train.
@@ -70,6 +106,15 @@ The Duomo's dome by Brunelleschi can be climbed, but entry is by timed reservati
 Florentine specialties include bistecca alla fiorentina, a thick T-bone steak sold by weight and served rare, and lampredotto, a tripe sandwich from street carts. The Mercato Centrale has a food hall upstairs with many cheap options. Popular day trips go to Siena, San Gimignano and the Chianti wine region by bus, car or organized tour. Florence charges a tourist tax per night at hotels. TakeOff's destination data puts a typical day in Florence at about 115 US dollars per person.
 
 ## Venice, Italy
+
+![The Grand Canal and Rialto Bridge, Venice](../../static/trips/img/cities/venice-1.webp)
+Photo: Martin Falbisoner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Panorama_of_Canal_Grande_and_Ponte_di_Rialto,_Venice_-_September_2017.jpg
+
+![St Mark's Basilica from the square, Venice](../../static/trips/img/cities/venice-2.webp)
+Photo: Zairon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Fassade_1.jpg
+
+![The church of Santa Maria della Salute, Venice](../../static/trips/img/cities/venice-3.webp)
+Photo: kallerna, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Basilica_Santa_Maria_della_Salute_Venice_2.jpg
 
 ### Getting around
 
@@ -85,6 +130,15 @@ Venetians snack on cicchetti, small bites served in wine bars called bacari, usu
 
 ## Milan, Italy
 
+![Milan Cathedral on Piazza del Duomo, Milan](../../static/trips/img/cities/milan-1.webp)
+Photo: Steffen Schmitz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Milano,_Duomo_with_Milan_Cathedral_and_Galleria_Vittorio_Emanuele_II,_2016.jpg
+
+![The glass dome of Galleria Vittorio Emanuele II, Milan](../../static/trips/img/cities/milan-2.webp)
+Photo: Terragio67, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:The_glass_dome_-_Galleria_Vittorio_Emanuele_II_-_Milan.jpg
+
+![A courtyard of Sforza Castle, Milan](../../static/trips/img/cities/milan-3.webp)
+Photo: Terragio67, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Castello_Sforzesco_(Milano)_-_Portico_dell_Elefante.jpg
+
 ### Getting around
 
 Milan has five Metro lines, M1 to M5, plus trams and buses, and riders can tap a contactless bank card at Metro gates. From Malpensa Airport (MXP), the Malpensa Express train reaches Cadorna or Centrale station in roughly 40 to 50 minutes, and airport buses run to Centrale. Linate Airport, much closer to the city, is linked by Metro line M4. Milano Centrale is a major rail hub, with high-speed trains to Venice, Florence and Rome and regional trains to the lakes.
@@ -98,6 +152,15 @@ The Duomo, Milan's Gothic cathedral, has rooftop terraces reached by stairs or l
 Milanese dishes include saffron risotto alla milanese, cotoletta, a breaded veal cutlet, and ossobuco. Panettone, the sweet Christmas bread, comes from Milan. The early-evening aperitivo is a local habit: from about 6 to 9 pm many bars serve snacks or a small buffet with a drink, and the Navigli canal district is the most popular area for it. Milan is busiest and most expensive during its fashion weeks and the Salone del Mobile design fair in April. TakeOff's destination data puts a typical day in Milan at about 140 US dollars per person.
 
 ## Tokyo, Japan
+
+![Senso-ji temple in Asakusa, Tokyo](../../static/trips/img/cities/tokyo-1.webp)
+Photo: Guilhem Vellut from Annecy, France, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Senso-ji_Temple_@_Asakusa_(13824525803).jpg
+
+![Tokyo Tower seen from below, Tokyo](../../static/trips/img/cities/tokyo-2.webp)
+Photo: Ermell, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Japan-Tokyo-tower-1024.jpg
+
+![The bridge to the Imperial Palace, Tokyo](../../static/trips/img/cities/tokyo-3.webp)
+Photo: Chris 73, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Imperial_Palace_Tokyo_Nijubashi_Bridge.JPG
 
 ### Getting around
 
@@ -117,6 +180,15 @@ Cherry blossoms usually peak in Tokyo in late March or early April, and this is 
 
 ## Kyoto, Japan
 
+![Kinkaku-ji, the Golden Pavilion, Kyoto](../../static/trips/img/cities/kyoto-1.webp)
+Photo: Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day,_Kyoto,_Japan.jpg
+
+![Torii gates at Fushimi Inari shrine, Kyoto](../../static/trips/img/cities/kyoto-2.webp)
+Photo: Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Double_torii_path_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg
+
+![Kiyomizu-dera temple among autumn leaves, Kyoto](../../static/trips/img/cities/kyoto-3.webp)
+Photo: Martin Falbisoner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-01.jpg
+
 ### Getting there and around
 
 Kyoto has no airport of its own. International travelers usually fly into Kansai International Airport (KIX) near Osaka and take the JR Haruka limited express, which reaches Kyoto Station in about 75 to 80 minutes. From Tokyo, the shinkansen bullet train takes about 2 hours 15 minutes. Inside the city, buses reach most temples but are often crowded; the two subway lines and the private Keihan and Hankyu railways are faster for some trips. Renting a bicycle works well because central Kyoto is flat. IC cards such as Suica and ICOCA are accepted on buses and trains.
@@ -130,6 +202,15 @@ Fushimi Inari Taisha, famous for thousands of red torii gates climbing the mount
 Kyoto is known for kaiseki, a multi-course seasonal meal, and for tofu dishes such as yudofu. Nishiki Market, a long covered street of food stalls, is good for tasting pickles, sweets and skewers, though eating while walking is discouraged there. The nearby town of Uji is famous for matcha green tea. Cherry blossoms in early April and autumn leaves from mid to late November are the most beautiful and most crowded seasons, so book hotels months ahead. TakeOff's destination data puts a typical day in Kyoto at about 130 US dollars per person.
 
 ## Osaka, Japan
+
+![The moat and walls of Osaka Castle, Osaka](../../static/trips/img/cities/osaka-1.webp)
+Photo: Martin Falbisoner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Osaka_Castle_Outer_Moat_and_Osaka_Business_Park,_November_2016.jpg
+
+![The Dotonbori canal, Osaka](../../static/trips/img/cities/osaka-2.webp)
+Photo: 32linesky, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Osaka_Dotonbori_Canal.jpg
+
+![The Umeda Sky Building seen from below, Osaka](../../static/trips/img/cities/osaka-3.webp)
+Photo: Martin Falbisoner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Umeda_Sky_Building,_Osaka,_November_2016_-01.jpg
 
 ### Getting around
 
@@ -145,6 +226,15 @@ Osaka Castle, rebuilt in the twentieth century, has a museum inside and a large 
 
 ## Lisbon, Portugal
 
+![Belem Tower on the Tagus, Lisbon](../../static/trips/img/cities/lisbon-1.webp)
+Photo: Berthold Werner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lisbon_Torre_de_Bel%C3%A9m_BW_2018-10-03_16-33-21.jpg
+
+![A yellow tram climbing through Alfama, Lisbon](../../static/trips/img/cities/lisbon-2.webp)
+Photo: Ingo Mehling, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lissabon_-_Alfama_-_Largo_Santa_Luzia_-_Streetcar_-_1.jpg
+
+![The arch on Praca do Comercio, Lisbon](../../static/trips/img/cities/lisbon-3.webp)
+Photo: Diego Delso, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Arco_Triunfal_da_Rua_Augusta,_Plaza_del_Comercio,_Lisboa,_Portugal,_2012-05-12,_DD_02.JPG
+
 ### Getting around
 
 Lisbon is built on steep hills, so comfortable shoes matter. The Metro's Red Line connects Humberto Delgado Airport (LIS) to the city in about 20 minutes. Historic Tram 28 climbs through Graça, Alfama and Baixa, but it is often packed and known for pickpockets, so ride early in the morning. The Santa Justa lift and the Glória, Bica and Lavra funiculars have been out of service since the Glória derailment of September 2025, with no reopening date as of November 2026; the Graça funicular reopened in April 2026. A rechargeable Navegante card, often still called by its old name Viva Viagem, works on the Metro, trams, buses and ferries. Trains from Rossio station reach Sintra in about 40 minutes, and trains from Cais do Sodré run along the coast to Cascais.
@@ -159,6 +249,15 @@ The pastel de nata, a custard tart, is Lisbon's signature pastry, and Pastéis d
 
 ## Porto, Portugal
 
+![The Dom Luis I Bridge over the Douro, Porto](../../static/trips/img/cities/porto-1.webp)
+Photo: Diego Delso, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Puente_Don_Luis_I,_Oporto,_Portugal,_2012-05-09,_DD_13.JPG
+
+![Houses of the Ribeira along the Douro, Porto](../../static/trips/img/cities/porto-2.webp)
+Photo: Diego Delso, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Cais_da_Ribeira,_Oporto,_Portugal,_2012-05-09,_DD_14.JPG
+
+![The Clerigos Tower above the rooftops, Porto](../../static/trips/img/cities/porto-3.webp)
+Photo: Alvesgaspar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Porto_April_2019-1.jpg
+
 ### Getting around
 
 Porto is compact but hilly. Metro line E, the violet line, connects Francisco Sá Carneiro Airport (OPO) to the city center in about 30 minutes, and riders pay with a rechargeable Andante card. The upper deck of the Dom Luís I bridge carries Metro trains and pedestrians across the Douro River to Vila Nova de Gaia, while the lower deck carries cars and walkers along the waterfront. The Guindais funicular saves the climb between the riverside and the upper town. Trains from São Bento and Campanhã stations run up the Douro Valley.
@@ -172,6 +271,15 @@ The Ribeira district along the river is the postcard view of Porto, with colorfu
 The francesinha is Porto's signature dish: a sandwich layered with meats, covered in melted cheese and a beer-based sauce, often served with fries. Tripas à moda do Porto, a tripe and bean stew, explains why locals are nicknamed tripeiros. Porto is one of the most affordable cities in western Europe, and TakeOff's destination data puts a typical day there at about 85 US dollars per person, the lowest of all twelve destinations in the app. June 23 is the São João festival, Porto's biggest party.
 
 ## Reykjavik, Iceland
+
+![Hallgrimskirkja church, Reykjavik](../../static/trips/img/cities/reykjavik-1.webp)
+Photo: rheins, Public domain, https://commons.wikimedia.org/wiki/File:Church_Hallgr%C3%ADmskirkja_-_2013.08_-_panoramio.jpg
+
+![Rooftops, bay and mountains seen from above, Reykjavik](../../static/trips/img/cities/reykjavik-2.webp)
+Photo: Jakub Hałun, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:View_of_Reykjav%C3%ADk_from_Hallgr%C3%ADmskirkja,_20230507_1227_5715.jpg
+
+![Tjornin pond in the city centre, Reykjavik](../../static/trips/img/cities/reykjavik-3.webp)
+Photo: Anthony Inswasty, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_frozen_pond,_Reykjavik,_Iceland.jpg
 
 ### Getting there and around
 
@@ -190,6 +298,15 @@ The northern lights can only be seen when the sky is dark, so the season runs fr
 Iceland is one of the most expensive countries in Europe. Restaurant meals and especially alcohol cost much more than in most countries, so many travelers buy groceries at budget supermarkets such as Bónus. Tap water is excellent and free, and tipping is not expected. Cards are accepted almost everywhere, even for small amounts, and many fuel pumps need a card with a PIN. Swimming pools heated by geothermal water are cheap and found in every neighborhood. TakeOff's destination data puts a typical day in Reykjavik at about 210 US dollars per person, among the most expensive destinations in the app.
 
 ## Washington DC, United States
+
+![The United States Capitol, Washington DC](../../static/trips/img/cities/washington-dc-1.webp)
+Photo: Architect of the Capitol, Public domain, https://commons.wikimedia.org/wiki/File:United_States_Capitol_-_west_front.jpg
+
+![The Lincoln Memorial, Washington DC](../../static/trips/img/cities/washington-dc-2.webp)
+Photo: Martin Falbisoner, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Lincoln_Memorial_east_side.JPG
+
+![The Washington Monument at sunset, Washington DC](../../static/trips/img/cities/washington-dc-3.webp)
+Photo: Rhododendrites, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Washington_Monument_at_sunrise_(97797).jpg
 
 ### Getting around
 
@@ -225,6 +342,15 @@ Hotel prices in Washington DC rise sharply during cherry blossom season and inau
 
 ## Boston, United States
 
+![The Massachusetts State House, Boston](../../static/trips/img/cities/boston-1.webp)
+Photo: King of Hearts, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Massachusetts_State_House_Boston_November_2016.jpg
+
+![The downtown skyline across the harbor, Boston](../../static/trips/img/cities/boston-2.webp)
+Photo: Willem van Bergen from Rotterdam, The Netherlands, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Boston_skyline_from_Boston_Harbor.jpg
+
+![The footbridge in the Public Garden, Boston](../../static/trips/img/cities/boston-3.webp)
+Photo: Christian David, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lagoon_bridge_in_the_Boston_Public_Garden,_Boston,_Massachusetts.jpg
+
 ### Getting around
 
 Boston's Logan Airport (BOS) is close to downtown. The Silver Line SL1 bus from Logan to South Station is free and connects to the Red Line, while the trip back to the airport costs the normal fare. A subway ride costs about 2.40 dollars with free transfers within two hours.
@@ -256,6 +382,15 @@ June to September is Boston's busiest season and can be humid. May is good for b
 Drivers in Boston can be aggressive and parking limits are strictly enforced. Evening commuter trains thin out, with last departures around 9 or 10 at night. TakeOff's rough estimate for a day in Boston is about 200 dollars per person.
 
 ## San Francisco, United States
+
+![The Golden Gate Bridge from the shore, San Francisco](../../static/trips/img/cities/san-francisco-1.webp)
+Photo: Frank Schulenburg, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Marshall%E2%80%99s_Beach,_March_2018.jpg
+
+![A cable car on a city street, San Francisco](../../static/trips/img/cities/san-francisco-2.webp)
+Photo: Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:San_Francisco_(California,_USA),_Cable_Car_--_2012_--_4180.jpg
+
+![The Painted Ladies at Alamo Square, San Francisco](../../static/trips/img/cities/san-francisco-3.webp)
+Photo: Bernard Gagnon, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Alamo_Square,_San_Francisco.jpg
 
 ### Getting around
 
@@ -291,6 +426,15 @@ Car break-ins are common in San Francisco, so leave nothing visible in a parked 
 
 ## Seattle, United States
 
+![The downtown skyline from above, Seattle](../../static/trips/img/cities/seattle-1.webp)
+Photo: King of Hearts, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Seattle_from_Space_Needle_June_2018_003.jpg
+
+![The Space Needle and Mount Rainier, Seattle](../../static/trips/img/cities/seattle-2.webp)
+Photo: CommunistSquared, CC0, https://commons.wikimedia.org/wiki/File:Seattle_Kerry_Park_Skyline.jpg
+
+![The Public Market sign at Pike Place, Seattle](../../static/trips/img/cities/seattle-3.webp)
+Photo: Daniel Schwen, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pike_Place_Market_Seattle.jpg
+
 ### Getting around
 
 Seattle-Tacoma Airport (SEA) is about 14 miles south of downtown, and the Link light rail 1 Line runs into the city. A light rail or bus ride costs about 3 dollars, and an ORCA card gives free transfers within two hours. Downtown driving is slow and parking is hard to find.
@@ -321,6 +465,15 @@ Take care walking alone at night in southern downtown and SoDo. Turn your wheels
 
 ## Los Angeles, United States
 
+![The Hollywood Sign, Los Angeles](../../static/trips/img/cities/los-angeles-1.webp)
+Photo: Thomas Wolf, www.foto-tw.de, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Hollywood_Sign_(Zuschnitt).jpg
+
+![Griffith Observatory, Los Angeles](../../static/trips/img/cities/los-angeles-2.webp)
+Photo: Matthew Field, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Griffith_observatory_2006.jpg
+
+![Santa Monica Pier and its Ferris wheel, Los Angeles](../../static/trips/img/cities/los-angeles-3.webp)
+Photo: John Salatas, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Santa_Monica_Wheel_in_Pier.jpg
+
 ### Getting around
 
 Los Angeles has Los Angeles International Airport (LAX) and smaller airports at Burbank, Long Beach and Ontario. The FlyAway bus links LAX with Union Station. A Metro ride with a TAP card costs about 1.75 dollars with a two-hour transfer and a daily cap. Los Angeles is spread out and rush-hour freeway traffic is heavy.
@@ -346,6 +499,15 @@ Los Angeles is warm and dry for much of the year, and the coast can be much cool
 Hotel parking in Los Angeles can be expensive. Avoid walking near Skid Row, especially at night. TakeOff's rough estimate for a day in Los Angeles is about 190 dollars per person.
 
 ## San Diego, United States
+
+![The California Tower in Balboa Park, San Diego](../../static/trips/img/cities/san-diego-1.webp)
+Photo: Christian David, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:California_Tower_seen_from_the_Alcazar_Garden,_Balboa_Park,_San_Diego,_California.jpg
+
+![The skyline reflected in the bay, San Diego](../../static/trips/img/cities/san-diego-2.webp)
+Photo: russellstreet, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:San_Diego_skyline_at_dusk_from_Coronado_2015.jpg
+
+![A sea lion at La Jolla, San Diego](../../static/trips/img/cities/san-diego-3.webp)
+Photo: Rhododendrites, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:California_sea_lion_in_La_Jolla_(70568).jpg
 
 ### Getting around
 
@@ -373,6 +535,15 @@ Rip currents are strong in San Diego, so swim where there are lifeguards. Alcoho
 
 ## Las Vegas, United States
 
+![The Welcome to Fabulous Las Vegas sign, Las Vegas](../../static/trips/img/cities/las-vegas-1.webp)
+Photo: Christian David, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Welcome_to_Fabulous_Las_Vegas_sign,_Nevada_-_April_2026.jpg
+
+![The Strip at night, Las Vegas](../../static/trips/img/cities/las-vegas-2.webp)
+Photo: Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Las_Vegas_(Nevada,_USA),_The_Strip_--_2012_--_6232.jpg
+
+![The Bellagio across its lake at night, Las Vegas](../../static/trips/img/cities/las-vegas-3.webp)
+Photo: King of Hearts, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Bellagio_Las_Vegas_December_2013_panorama.jpg
+
 ### Getting around
 
 Las Vegas is served by Harry Reid International Airport (LAS). The Deuce double-decker bus runs along the Strip all day and night, with day passes. Taxis and rideshares use set pickup areas at the casinos, and Strip traffic is slow, especially at weekends.
@@ -398,6 +569,15 @@ Las Vegas is a desert city where summer days often pass 100 degrees and nights s
 Many Las Vegas hotels add resort fees. You must be 21 to gamble and may need to show identification. Drink plenty of water in summer and watch for pickpockets. TakeOff's rough estimate for a day in Las Vegas is about 160 dollars per person.
 
 ## Portland, United States
+
+![St. Johns Bridge over the Willamette, Portland](../../static/trips/img/cities/portland-1.webp)
+Photo: Feedmepaperr, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:St._Johns_Bridge_from_Cathedral_Park.jpg
+
+![A waterfall in the Portland Japanese Garden, Portland](../../static/trips/img/cities/portland-2.webp)
+Photo: King of Hearts, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Portland_Japanese_Garden_October_2019_005.jpg
+
+![The skyline with Mount Hood behind, Portland](../../static/trips/img/cities/portland-3.webp)
+Photo: Spicypepper999, CC0, https://commons.wikimedia.org/wiki/File:Portland_Oregon_Aerial,_June_2024.jpg
 
 ### Getting around
 
@@ -425,6 +605,15 @@ Do not leave valuables in parked cars in Portland, and take care in Old Town at 
 
 ## Denver, United States
 
+![The Colorado State Capitol, Denver](../../static/trips/img/cities/denver-1.webp)
+Photo: Hustvedt, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Denver_capitol.jpg
+
+![The front of Union Station, Denver](../../static/trips/img/cities/denver-2.webp)
+Photo: Missvain, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Denver_Union_Station_-_June_2022_-_Sarah_Stierch_02.jpg
+
+![Red Rocks Amphitheatre near Denver](../../static/trips/img/cities/denver-3.webp)
+Photo: Sarbjit Bahga, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Red_Rocks_Amphitheatre,_Colorado_31.jpg
+
 ### Getting around
 
 Denver International Airport (DEN) is far from the city, and the RTD A Line train reaches Union Station in about 37 minutes. Buy rail tickets before boarding. A free shuttle runs along the 16th Street Mall downtown.
@@ -451,6 +640,15 @@ Denver sits a mile high, so take the altitude gently and drink water. Parking me
 
 ## Austin, United States
 
+![The Texas State Capitol, Austin](../../static/trips/img/cities/austin-1.webp)
+Photo: LoneStarMike, CC BY 3.0, https://commons.wikimedia.org/wiki/File:TexasStateCapitol-2010-01.JPG
+
+![The skyline across Lady Bird Lake, Austin](../../static/trips/img/cities/austin-2.webp)
+Photo: Michael Barera, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Austin_August_2019_19_(skyline_and_Lady_Bird_Lake).jpg
+
+![Downtown seen from Congress Avenue Bridge, Austin](../../static/trips/img/cities/austin-3.webp)
+Photo: Michael Barera, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Austin_August_2019_26_(Ann_W._Richards_Congress_Avenue_Bridge).jpg
+
 ### Getting around
 
 Austin airport (AUS) is about 6 miles southeast of downtown, with a city bus that costs under 2 dollars and taxis around 30 dollars. Capital Metro buses and one rail line serve Austin, but many visitors find a car or rideshare useful. Traffic is worst on weekday mornings and late afternoons.
@@ -476,6 +674,15 @@ Austin summers are long and very hot, often above 95 degrees, and spring and aut
 Never drive or walk through flood water in Austin. Carry water in summer and do not leave anyone in a parked car. TakeOff's rough estimate for a day in Austin is about 150 dollars per person.
 
 ## New Orleans, United States
+
+![St. Louis Cathedral on Jackson Square, New Orleans](../../static/trips/img/cities/new-orleans-1.webp)
+Photo: Spatms, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jackson_Square,_The_Cabildo,_St._Louis_Catherdral,_Presbytere,_New_Orleans,_LA.jpg
+
+![Iron balconies in the French Quarter, New Orleans](../../static/trips/img/cities/new-orleans-2.webp)
+Photo: edenpictures, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Cast-Iron_Balconies,_New_Orleans_French_Quarter,_April_2023.jpg
+
+![A mansion under oak trees in the Garden District, New Orleans](../../static/trips/img/cities/new-orleans-3.webp)
+Photo: Dan Lang, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:New_Orleans_March_2008_-_Garden_District_Mansion.jpg
 
 ### Getting around
 
@@ -507,6 +714,15 @@ If a storm threatens New Orleans, leave early. Watch for pickpockets on Bourbon 
 
 ## Miami, United States
 
+![An Art Deco hotel front on Ocean Drive, Miami](../../static/trips/img/cities/miami-1.webp)
+Photo: Photograph: Radomianin, Public domain, https://commons.wikimedia.org/wiki/File:The_Carlyle_(neon_sign),_Miami_Beach,_east_view_up,_2018-08-21.jpg
+
+![The skyline across Biscayne Bay, Miami](../../static/trips/img/cities/miami-2.webp)
+Photo: Wilfredor, CC0, https://commons.wikimedia.org/wiki/File:Miami_skyline_across_Biscayne_Bay_02.jpg
+
+![A painted lifeguard tower on South Beach, Miami](../../static/trips/img/cities/miami-3.webp)
+Photo: Radomianin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lifeguard_stand,_Miami_Beach.jpg
+
 ### Getting around
 
 Miami International Airport (MIA) is large and busy, and Metrorail runs from it toward downtown for about 2.25 dollars. The Metromover in downtown Miami is free. Fort Lauderdale airport is a 25 to 40 minute alternative.
@@ -532,6 +748,15 @@ Miami summers are hot and rainy with afternoon thunderstorms, and winter days ar
 Hotel taxes in Miami are high and some hotels add a service charge. Take care in Little Haiti at night. TakeOff's rough estimate for a day in Miami is about 190 dollars per person.
 
 ## Orlando, United States
+
+![Lake Eola and its fountain at sunset, Orlando](../../static/trips/img/cities/orlando-1.webp)
+Photo: DoctorDotDJ, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lake_Eola_Lake,_Orlando_Florida.jpg
+
+![The downtown skyline, Orlando](../../static/trips/img/cities/orlando-2.webp)
+Photo: Artystyk386, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Skyline_of_Orlando,_9_Feb_2017.jpg
+
+![The rocket garden at Kennedy Space Center, near Orlando](../../static/trips/img/cities/orlando-3.webp)
+Photo: Reinhard Link from Germany, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:NASA_Kennedy_Space_Center_Rocket-Garden_(16073889395).jpg
 
 ### Getting around
 
@@ -559,6 +784,15 @@ Never leave children or pets in a parked car in Orlando, where interiors heat da
 
 ## Nashville, United States
 
+![The Ryman Auditorium, Nashville](../../static/trips/img/cities/nashville-1.webp)
+Photo: Daniel Schwen, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ryman_Auditorium.jpg
+
+![The skyline on the Cumberland River, Nashville](../../static/trips/img/cities/nashville-2.webp)
+Photo: King of Hearts, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nashville_from_Cumberland_River_September_2026_005.jpg
+
+![The Parthenon in Centennial Park, Nashville](../../static/trips/img/cities/nashville-3.webp)
+Photo: Euthman, CC BY 4.0, https://commons.wikimedia.org/wiki/File:The_Parthenon_replica,_Centennial_Park,_Nashville,_Tennessee.jpg
+
 ### Getting around
 
 Nashville International Airport (BNA) is about 5 miles from downtown, with a city bus as the cheapest link and rideshare pickup areas. A bus pass for two hours costs about 2 dollars.
@@ -584,6 +818,15 @@ Nashville summers are hot and humid, winters are short and cool, and spring and 
 Towing is strict near Vanderbilt University. TakeOff's rough estimate for a day in Nashville is about 160 dollars per person.
 
 ## Atlanta, United States
+
+![Midtown towers above Piedmont Park, Atlanta](../../static/trips/img/cities/atlanta-1.webp)
+Photo: Thomson200, CC0, https://commons.wikimedia.org/wiki/File:Midtown_Atlanta_skyline_from_Piedmont_Park,_March_2018_1.jpg
+
+![The Georgia State Capitol, Atlanta](../../static/trips/img/cities/atlanta-2.webp)
+Photo: DXR, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Georgia_State_Capitol,_Atlanta,_West_view_20160716_1.jpg
+
+![The Margaret Mitchell House, Atlanta](../../static/trips/img/cities/atlanta-3.webp)
+Photo: Fallaner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:USA_Tour_2019_P123_Atlanta_Margaret_Mitchell_House.jpg
 
 ### Getting around
 
@@ -611,6 +854,15 @@ Car theft is common in Atlanta, and many streets are named Peachtree, so check t
 
 ## Philadelphia, United States
 
+![Independence Hall, Philadelphia](../../static/trips/img/cities/philadelphia-1.webp)
+Photo: Mys 721tx, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Exterior_of_the_Independence_Hall,_Aug_2019.jpg
+
+![The Philadelphia Museum of Art and its steps, Philadelphia](../../static/trips/img/cities/philadelphia-2.webp)
+Photo: DerekPhilipAu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Philadelphia_Museum_of_Art_Main_Building,_June_18th,_2022.jpg
+
+![City Hall and its clock tower, Philadelphia](../../static/trips/img/cities/philadelphia-3.webp)
+Photo: John Phelan, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:City_Hall,_2013,_Philadelphia_PA.jpg
+
 ### Getting around
 
 Philadelphia International Airport (PHL) is about 25 minutes from the centre on the SEPTA Airport Line train. SEPTA buses, subways and trolleys share one fare system with contactless payment. Most walks in Center City take half an hour or less.
@@ -636,6 +888,15 @@ Philadelphia has cold, sometimes snowy winters, hot and humid summers, and pleas
 Parking enforcement in Philadelphia is strict, and most transit runs less after about 1 in the morning. TakeOff's rough estimate for a day in Philadelphia is about 150 dollars per person.
 
 ## Honolulu, United States
+
+![Waikiki Beach with Diamond Head behind, Honolulu](../../static/trips/img/cities/honolulu-1.webp)
+Photo: Frank Schulenburg, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Waikiki_Beach_(2024)-L1004709.jpg
+
+![Iolani Palace, Honolulu](../../static/trips/img/cities/honolulu-2.webp)
+Photo: Farragutful, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Iolani_Palace_-_Honolulu_02.jpg
+
+![Palm trees at sunset, Honolulu](../../static/trips/img/cities/honolulu-3.webp)
+Photo: Diego Delso, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Sunset_next_to_Waikiki_Beach,_Oahu,_Hawai,_USA1.jpg
 
 ### Getting around
 
@@ -663,6 +924,15 @@ Lock your car and keep valuables out of sight in Honolulu, and take care in Chin
 
 ## Phoenix, United States
 
+![Camelback Mountain, Phoenix](../../static/trips/img/cities/phoenix-1.webp)
+Photo: Dru Bloomfield from Scottsdale, Arizona, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Camelback_Mountain_2.jpg
+
+![Saguaro cactuses in the Desert Botanical Garden, Phoenix](../../static/trips/img/cities/phoenix-2.webp)
+Photo: InSapphoWeTrust from Los Angeles, California, USA, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Desert_Botanical_Garden,_Phoenix_(8226715078).jpg
+
+![The downtown skyline and mountains, Phoenix](../../static/trips/img/cities/phoenix-3.webp)
+Photo: Alan Stark from Goodyear, AZ, United States, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Downtown_Phoenix_Skyline_(6974043971).jpg
+
 ### Getting around
 
 Phoenix Sky Harbor Airport (PHX) has a free SkyTrain to the 44th Street light rail station. A light rail or bus ride costs about 2 dollars. Amtrak does not stop in Phoenix itself.
@@ -688,6 +958,15 @@ Phoenix summers are extremely hot, with average highs above 100 degrees and mons
 Carry water, sunscreen and a hat when hiking around Phoenix, where there is little shade. Parking at Camelback Mountain fills quickly. TakeOff's rough estimate for a day in Phoenix is about 140 dollars per person.
 
 ## Salt Lake City, United States
+
+![The Utah State Capitol, Salt Lake City](../../static/trips/img/cities/salt-lake-city-1.webp)
+Photo: GyozaDumpling, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Utah_State_Capitol_Building_in_2022.jpg
+
+![The City and County Building, Salt Lake City](../../static/trips/img/cities/salt-lake-city-2.webp)
+Photo: Sean Breazeal, Public domain, https://commons.wikimedia.org/wiki/File:Salt_lake_city_county_bldg.jpg
+
+![The city and the Wasatch Mountains, Salt Lake City](../../static/trips/img/cities/salt-lake-city-3.webp)
+Photo: Iansmh98, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Salt_Lake_City_skyline_(2020)_from_Ensign_Peak.jpg
 
 ### Getting around
 
@@ -715,6 +994,15 @@ Pioneer Park is best avoided after dark. TakeOff's rough estimate for a day in S
 
 ## San Antonio, United States
 
+![The Alamo lit at night, San Antonio](../../static/trips/img/cities/san-antonio-1.webp)
+Photo: JLHtexas, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Alamo_Mission_Chapel_at_night.jpg
+
+![The River Walk, San Antonio](../../static/trips/img/cities/san-antonio-2.webp)
+Photo: Larry D. Moore, CC BY 4.0, https://commons.wikimedia.org/wiki/File:River_walk_with_tower.jpg
+
+![The church at Mission San Jose, San Antonio](../../static/trips/img/cities/san-antonio-3.webp)
+Photo: P. Hughes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mission_San_Jose,_San_Antonio,_Texas_with_clouds.jpg
+
 ### Getting around
 
 San Antonio airport (SAT) is north of downtown, with a cheap bus, shuttles and taxis. VIA buses cost under 3 dollars and there is a one-day pass.
@@ -740,6 +1028,15 @@ San Antonio summers are very hot, often in the 90s or above, and winters are coo
 Car break-ins happen in San Antonio, so hide valuables, and watch children near the unfenced River Walk. TakeOff's rough estimate for a day in San Antonio is about 120 dollars per person.
 
 ## Minneapolis, United States
+
+![The Stone Arch Bridge and falls on the Mississippi, Minneapolis](../../static/trips/img/cities/minneapolis-1.webp)
+Photo: Myotus, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Looking_downriver_from_Saint_Anthony_Falls_at_Stone_Arch_Bridge.jpg
+
+![The skyline reflected in the river, Minneapolis](../../static/trips/img/cities/minneapolis-2.webp)
+Photo: Guywelch2000, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Downtown_Minneapolis_skyline_across_the_Mississippi_River.jpg
+
+![Minnehaha Falls, Minneapolis](../../static/trips/img/cities/minneapolis-3.webp)
+Photo: The Statue With The Dictionary (Wikipedia), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Redoneminnehaha.jpg
 
 ### Getting around
 
@@ -767,6 +1064,15 @@ Take care in Cedar-Riverside after dark. Bars close at 2 in the morning. TakeOff
 
 ## Savannah, United States
 
+![The fountain in Forsyth Park, Savannah](../../static/trips/img/cities/savannah-1.webp)
+Photo: Bubba73 (Jud McCranie), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Savannah_GA_USA_Forsyth_Park_fountain.jpg
+
+![Inside the Cathedral Basilica of St. John the Baptist, Savannah](../../static/trips/img/cities/savannah-2.webp)
+Photo: PalauanReich, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Stjohnbaptistgawide.jpg
+
+![The Mercer Williams House, Savannah](../../static/trips/img/cities/savannah-3.webp)
+Photo: Bubba73, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mercer_House,_Savannah,_GA,_US.jpg
+
 ### Getting around
 
 Savannah's historic district is about a mile square and easy to walk. A free shuttle loops the district and a free ferry crosses the river. Savannah airport (SAV) has shuttles and taxis.
@@ -793,6 +1099,15 @@ Parking in Savannah's historic district is hard, and crime is more common outsid
 
 ## Charleston, United States
 
+![The colourful houses of Rainbow Row, Charleston](../../static/trips/img/cities/charleston-1.webp)
+Photo: Thomson200, CC0, https://commons.wikimedia.org/wiki/File:Rainbow_Row_Charleston_July_2024_2.jpg
+
+![The Pineapple Fountain in Waterfront Park, Charleston](../../static/trips/img/cities/charleston-2.webp)
+Photo: JonathanLamb, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Charleston-SC-pineapple-fountain.jpg
+
+![The Arthur Ravenel Jr. Bridge at night, Charleston](../../static/trips/img/cities/charleston-3.webp)
+Photo: Juliancolton, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ravenel_Bridge_at_night_from_Mt_Pleasant.jpg
+
 ### Getting around
 
 Charleston airport (CHS) is about 12 miles from downtown, with a cheap bus, a shared shuttle and taxis. Free DASH shuttles serve downtown, and the historic peninsula is walkable. A car is needed for the plantations.
@@ -818,6 +1133,15 @@ Charleston summers are hot and humid. The Spoleto arts festival runs from late M
 Charleston bars close at 2 in the morning. TakeOff's rough estimate for a day in Charleston is about 160 dollars per person.
 
 ## Naples, Italy
+
+![Castel dell'Ovo on the Bay of Naples](../../static/trips/img/cities/naples-1.webp)
+Photo: PaestumPaestum, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Castel_dell%27_Ovo.jpg
+
+![The towers of Castel Nuovo, Naples](../../static/trips/img/cities/naples-2.webp)
+Photo: Marco Ober, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Castel_Nuovo_(Maschio_Angioino),_Entrance,_Naples_(5257).jpg
+
+![Piazza del Plebiscito, Naples](../../static/trips/img/cities/naples-3.webp)
+Photo: Lucia Montanaro, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:7K5A3060Piazza_del_Plebiscito_Naples_lateral_view_2025.jpg
 
 ### Getting around
 
@@ -849,6 +1173,15 @@ Use only official Naples taxis with the city crest. TakeOff's rough estimate for
 
 ## Bologna, Italy
 
+![The Asinelli Tower above the rooftops, Bologna](../../static/trips/img/cities/bologna-1.webp)
+Photo: Ввласенко, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Bologna_Panorama.jpg
+
+![Piazza Maggiore, Bologna](../../static/trips/img/cities/bologna-2.webp)
+Photo: Ingo Mehling, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bologna_-_Piazza_Maggiore_from_Palazzo_Comunale.jpg
+
+![The portico on the way to San Luca, Bologna](../../static/trips/img/cities/bologna-3.webp)
+Photo: Vanni Lazzari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Portico_di_San_Luca_-_Bologna.jpg
+
 ### Getting around
 
 The Marconi Express monorail links Bologna airport and the central station in a few minutes for 12.80 euros. A cheaper city bus takes about half an hour. A single city bus ticket costs a few euros and there is a day pass. Cars are restricted in parts of the historic centre.
@@ -879,6 +1212,15 @@ Lock bicycles well in Bologna and watch for scooters in the centre. TakeOff's ro
 
 ## Turin, Italy
 
+![The Mole Antonelliana with the Alps behind, Turin](../../static/trips/img/cities/turin-1.webp)
+Photo: Abbrey82, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mole_Antonelliana_di_sera.jpg
+
+![The twin churches on Piazza San Carlo, Turin](../../static/trips/img/cities/turin-2.webp)
+Photo: Benjamin Smith, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Torino_-_Piazza_San_Carlo_-_1.jpg
+
+![Palazzo Madama, Turin](../../static/trips/img/cities/turin-3.webp)
+Photo: Federico Spadaro, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Palazzo_Madama_(Torino).jpg
+
 ### Getting around
 
 Turin airport is about 15 km north of the city, with a bus to Porta Nuova station and a train to Porta Susa. Turin has one metro line plus buses and trams. Validate every ticket to avoid a fine.
@@ -905,6 +1247,15 @@ Do not drive into the centre of Turin if you can avoid it. TakeOff's rough estim
 
 ## Verona, Italy
 
+![The Arena amphitheatre from above, Verona](../../static/trips/img/cities/verona-1.webp)
+Photo: Arne Müseler, Public domain, https://commons.wikimedia.org/wiki/File:Italy_-_Verona_-_Arena.jpg
+
+![Ponte Pietra over the Adige, Verona](../../static/trips/img/cities/verona-2.webp)
+Photo: NorbertNagel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ponte_Pietra_and_riverside_buildings,_Verona_-_2026-09-12.jpg
+
+![Piazza delle Erbe in the evening, Verona](../../static/trips/img/cities/verona-3.webp)
+Photo: Orledio, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Piazza_delle_Erbe_Verona_7.jpg
+
 ### Getting around
 
 Verona airport is about 12 km away, with a shuttle bus to Porta Nuova station in about 15 minutes. Buses run from the station to the Arena, and tickets are cheaper bought before boarding.
@@ -930,6 +1281,15 @@ Verona summers are warm to hot and winters are cool with occasional snow. The su
 The Verona Card covers several sights. TakeOff's rough estimate for a day in Verona is about 115 dollars per person.
 
 ## Palermo, Italy
+
+![Palermo Cathedral, Palermo](../../static/trips/img/cities/palermo-1.webp)
+Photo: Berthold Werner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Palermo_Cathedral_BW_2025-04-29_11-57-44.jpg
+
+![The Quattro Canti crossroads, Palermo](../../static/trips/img/cities/palermo-2.webp)
+Photo: Bengt Nyman, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Palermo_0613_2013.jpg
+
+![A lion statue outside Teatro Massimo, Palermo](../../static/trips/img/cities/palermo-3.webp)
+Photo: Berthold Werner, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Palermo_BW_2025-04-29_13-46-54.jpg
 
 ### Getting around
 

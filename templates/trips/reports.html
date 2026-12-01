@@ -2,9 +2,9 @@
 {% block title %}Community report{% endblock %}
 {% load static %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Community report</h1></div>{% endblock %}
 {% block content %}
-  <h2 class="section-title">Community report</h2>
-  <p class="meta">A snapshot of the trips travelers have posted publicly. Download the full list to explore it in a spreadsheet or your own tools.</p>
 
   <div class="actions">
     <a class="button" href="{% url 'trips:export-trips-csv' %}">Download CSV</a>

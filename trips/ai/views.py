@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from django import forms
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.views.decorators.http import require_POST
@@ -76,6 +77,7 @@ def day_plan(request, pk):
         if drafts:
             itinerary.save_drafts(drafts)
             request.session.pop(key, None)
+            messages.success(request, "Days saved to your trip.")
             return redirect(trip.get_absolute_url() + "?tab=days#days")
         error, status = "That draft has expired. Please create a new one.", 400
 
@@ -261,7 +263,7 @@ def packing_tick(request, pk):
 class AskForm(forms.Form):
     question = forms.CharField(
         max_length=ask.MAX_QUESTION_LENGTH * 2, label="Your question",
-        widget=forms.TextInput(attrs={"size": 60}),
+        widget=forms.Textarea(attrs={"rows": 2, "data-grow": True}),
     )
 
     def clean_question(self):

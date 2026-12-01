@@ -1,0 +1,24 @@
+{% extends "trips/base.html" %}
+{% load static %}
+{% block title %}Highly rated trips{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}"><link rel="stylesheet" href="{% static 'trips/css/lists.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Highly rated</h1></div>{% endblock %}
+{% block content %}
+  <p class="crumb"><a href="{% url 'trips:trip-search' %}{% if city %}?q={{ city|urlencode }}{% endif %}">&lsaquo; Search</a></p>
+  <form class="city-search" role="search" method="get" action="{% url 'trips:highly-rated' %}">
+    <label class="visually-hidden" for="city">City or country</label>
+    <input id="city" type="search" name="city" value="{{ city }}" placeholder="City or country" list="city-names" enterkeyhint="search" autocomplete="off">
+    <datalist id="city-names">{% for name in cities %}<option value="{{ name }}">{% endfor %}</datalist>
+    <button type="submit" class="btn primary">Search</button>
+  </form>
+
+  <div class="tgrid profile-trips">
+    {% for trip in trips %}
+      {% include "trips/_trip_card.html" %}
+    {% empty %}
+      <p class="empty-note">No highly rated trips{% if city %} for &ldquo;{{ city }}&rdquo;{% endif %} yet.</p>
+    {% endfor %}
+  </div>
+  {% include "trips/_pager.html" with page=page_obj %}
+{% endblock %}

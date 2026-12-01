@@ -1,0 +1,7 @@
+{# The rounded search box on the banner. A plain GET form, so it works without JavaScript. #}
+<form class="search" role="search" action="{% url 'trips:trip-search' %}" method="get">
+  <label class="visually-hidden" for="banner-q">Search trips</label>
+  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17.5a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM20 20l-4.2-4.2"/></svg>
+  <input id="banner-q" type="search" name="q" placeholder="Destination, dates or budget" enterkeyhint="search" autocomplete="off">
+  <button type="submit" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</form>

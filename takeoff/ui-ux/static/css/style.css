@@ -18,8 +18,8 @@
   --danger: #b3261e;
   --radius: 14px;
   --tabbar-h: 68px;
-  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -36,66 +36,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); color: var(--navy); letter-sp
 a { color: var(--sky); }
 a:hover { color: var(--navy); }
 
-/* ---- Header --------------------------------------------------------------
-   Phone: one slim bar (menu, logo, avatar). Desktop (768px and up): one row with the logo, text links, search,
-   "Plan a trip" and an account menu. */
-header.site-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: .5rem 1rem; position: sticky; top: 0; z-index: 30; }
-.site-header .bar { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: .75rem; min-height: 44px; }
-.brand { display: flex; align-items: center; min-height: 44px; gap: .55rem; color: var(--navy); text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; }
-.brand:hover { color: var(--navy); }
-.brand-logo { width: 40px; height: 40px; object-fit: contain; flex: none; }
-.menu-link, .header-avatar { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--navy); text-decoration: none; position: relative; }
-.menu-link { margin-left: -10px; }
-.header-avatar { margin-left: auto; margin-right: -4px; }
-.header-login { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-weight: 700; color: var(--navy); text-decoration: none; padding: .5rem .2rem; }
-/* Desktop-only parts stay hidden on phones. */
-nav.subnav, .header-search, .header-search-icon, .header-cta, .account { display: none; }
-
-nav.subnav a { display: flex; align-items: center; min-height: 44px; padding: 0 .7rem; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--text); text-decoration: none; font-size: .95rem; font-weight: 600; }
-nav.subnav a:hover { color: var(--navy); }
-nav.subnav a.on { color: var(--navy); border-bottom-color: var(--sun); }
-.header-search { flex: 1 1 200px; min-width: 0; }
-.header-search-icon { align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; color: var(--navy); }
-.header-search-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
-.header-search input[type="search"] { width: 100%; border-radius: 999px; padding-left: 1rem; }
-.header-cta { align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; background: var(--sun); color: var(--navy); font-weight: 700; text-decoration: none; white-space: nowrap; }
-.header-cta:hover { background: #ffc857; color: var(--navy); }
-
-@media (min-width: 768px) and (max-width: 899px) { nav.subnav a { padding: 0 .5rem; } }
-
-/* Account menu: the avatar opens a small panel with the name, profile and log out. */
-.account { position: relative; }
-.account summary { list-style: none; cursor: pointer; position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
-.account summary::-webkit-details-marker { display: none; }
-.account .avatar { width: 40px; height: 40px; }
-.account[open] .avatar, .account summary:focus-visible .avatar { box-shadow: 0 0 0 3px rgba(24, 160, 240, .35); }
-.account .avatar-tick { right: 0; bottom: 0; }
-.account-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 240px; padding: .4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 30px rgba(11, 47, 107, .18); z-index: 40; }
-.account-name { margin: 0; padding: .6rem .8rem; font-weight: 700; color: var(--navy); border-bottom: 1px solid var(--border); }
-.account-name small { display: block; font-weight: 500; color: var(--muted); }
-.account-menu a, .account-menu button { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0 .8rem; background: transparent; border: 0; border-radius: 10px; color: var(--text); font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
-.account-menu a:hover, .account-menu button:hover { background: var(--bg); color: var(--navy); }
-
-/* ---- Bottom tab bar (phones) -------------------------------------------- */
-nav.tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  padding: 0 .5rem env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid #e0e7f2;
-  display: flex; align-items: center;
-}
-.tabbar .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; font-size: .69rem; font-weight: 600; color: var(--muted); text-decoration: none; }
-.tabbar .tab.on { color: var(--navy); }
-.tabbar .tab svg, .menu-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tabbar .tab-plan { flex: 1; display: flex; justify-content: center; text-decoration: none; }
-.tabbar .tab-plan span { margin-top: -26px; width: 56px; height: 56px; border-radius: 50%; background: var(--sun); color: var(--navy); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245, 166, 35, .45); }
-.tabbar .tab-plan svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
-
-main { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem calc(var(--tabbar-h) + 1rem + env(safe-area-inset-bottom)); }
 /* One slim page scrollbar, like an app. The page only scrolls when its content is taller than the screen. */
 html { scrollbar-width: thin; scrollbar-color: #b9c6db transparent; }
-footer.site-footer { background: var(--navy-dark); color: #c9d6ee; text-align: center; font-size: .85rem; padding: 1.75rem 1.5rem 1.25rem; margin-top: 2rem; }
-footer.site-footer a { color: #fff; }
-footer.site-footer p { margin: .2rem 0; }
-
 /* ---- Headings & text ------------------------------------------------------- */
 h2.section-title { font-size: 1.35rem; margin: 1.4rem 0 .5rem; }
 h3.section-title { font-size: 1.05rem; margin: 1.4rem 0 .5rem; }
@@ -182,8 +124,6 @@ button:hover, .button:hover, input[type="submit"]:hover { background: var(--sky)
 .inline-form > div { min-width: 0; }
 .inline-form label { margin-top: 0; }
 .panel form .tabs { margin: .9rem 0; }
-.header-search button { background: var(--sun); color: var(--navy-dark); padding: .5rem 1rem; }
-.header-search button:hover { background: #ffc857; color: var(--navy-dark); }
 .checkbox-row label { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
 .checkbox-row input { width: auto; }
 
@@ -206,20 +146,9 @@ code, pre { background: #eef3fa; border-radius: 6px; padding: .1rem .35rem; font
 
 /* ---- Wider screens ------------------------------------------------------------ */
 @media (min-width: 640px) {
-  main { padding: 1.5rem; }
-  header.site-header { padding-left: 1.5rem; padding-right: 1.5rem; }
-  .site-header .bar { max-width: 1052px; }
   .trip-grid { grid-template-columns: 1fr 1fr; }
   .form-row { grid-template-columns: 1fr 1fr; }
 }
-/* ---- Footer columns ------------------------------------------------------ */
-.footer-grid { max-width: 1052px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
-.footer-grid p { margin: 0; color: #c9d6ee; }
-.footer-grid .footer-name { color: #fff; font-weight: 800; font-size: 1.05rem; margin-bottom: .2rem; }
-.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
-.footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: #c9d6ee; text-decoration: none; }
-.footer-links a:hover { color: var(--sun); }
-footer.site-footer .footer-note { max-width: 1052px; margin: 1rem auto 0; padding-top: .8rem; border-top: 1px solid rgba(255,255,255,.15); text-align: center; }
 /* ---- Charts ------------------------------------------------------------------- */
 .chart-canvas { width: 100%; min-height: 320px; }
 .chart-canvas .vega-embed { width: 100%; }
@@ -369,8 +298,6 @@ button, .button, input[type="submit"] { min-height: 44px; }
   table.stack td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .35rem 0; text-align: right; }
   table.stack td::before { content: attr(data-label); font-weight: 600; color: var(--muted); text-align: left; }
   table.stack td.num { text-align: right; }
-  .site-footer { display: none; }
-  body:not(:has(.tabbar)) .site-footer { display: block; }
 }
 
 /* Waiting state for AI buttons (added by trips/js/app.js to any form with data-wait) */
@@ -381,21 +308,6 @@ form.is-waiting button[type="submit"] { opacity: .6; pointer-events: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 
-/* ---- Desktop (768px and up): show the top search and pill nav, hide the tab bar ---- */
-@media (min-width: 768px) {
-  nav.tabbar, .menu-link, .header-avatar { display: none; }
-  nav.subnav { display: flex; }
-  .header-search-icon { display: flex; }
-  .header-cta { display: inline-flex; }
-  .account { display: block; }
-  main { padding-bottom: 1.5rem; }
-  .hscroll { margin: 0; padding-left: 0; padding-right: 0; flex-wrap: wrap; overflow: visible; }
-}
-@media (min-width: 960px) {
-  .header-search { display: flex; }
-  .header-search-icon { display: none; }
-}
-
 /* ---- Menu page (phones): list of the pages that are not in the tab bar ---- */
 .menu-list { list-style: none; margin: .8rem 0; padding: 0; }
 .menu-list a, .menu-list button { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 56px; padding: .6rem 1rem; background: var(--surface); border: 0; border-bottom: 1px solid var(--border); color: var(--text); font: inherit; font-weight: 600; text-align: left; text-decoration: none; border-radius: 0; }
@@ -403,18 +315,5 @@ form.is-waiting button[type="submit"] { opacity: .6; pointer-events: none; }
 .menu-list li:last-child > * { border-radius: 0 0 var(--radius) var(--radius); border-bottom: 0; }
 .menu-list small { display: block; font-weight: 400; color: var(--muted); }
 
-/* Phone menu drawer: slides over the page below the header, so the hamburger stays visible to close it. */
-.menu-drawer { position: fixed; left: 0; right: 0; top: 61px; bottom: 0; z-index: 29; }
-.menu-drawer[hidden] { display: none; }
-.menu-scrim { position: absolute; inset: 0; background: rgba(15, 27, 51, .5); }
-.menu-panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(316px, 86vw); overflow-y: auto; background: var(--surface); box-shadow: 8px 0 30px rgba(11, 47, 107, .25); animation: menu-in .18s ease-out; }
-.menu-panel .menu-list { margin: 0; }
-.menu-panel .menu-list a { flex-direction: column; align-items: flex-start; justify-content: center; gap: .1rem; }
-@keyframes menu-in { from { transform: translateX(-100%); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .menu-panel { animation: none; } }
-@media (min-width: 768px) { .menu-drawer { display: none; } }
-
-/* Short pages: the page is at least as tall as the window and <main> takes the spare room, so the footer stays at
-   the bottom. width and box-sizing are needed because <main> is centred with margin: auto inside a flex column. */
-body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
+/* From 768 px the swipe rows wrap into a grid. */
+@media (min-width: 768px) { .hscroll { margin: 0; padding-left: 0; padding-right: 0; flex-wrap: wrap; overflow: visible; } }

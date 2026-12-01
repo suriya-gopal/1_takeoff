@@ -1,7 +1,8 @@
 {% extends "trips/base.html" %}
 {% block title %}Delete my account{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1>Delete my account</h1></div>{% endblock %}
 {% block content %}
-  <h1 class="page-title">Delete my account</h1>
   <p>This removes your profile, the trips you own (companions lose them too), your join requests, likes and the
      questions you asked. Seats you hold on other trips open up again. <strong>It cannot be undone.</strong></p>
   <form method="post" action="{% url 'trips:delete-account' %}">

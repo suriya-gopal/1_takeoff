@@ -87,14 +87,10 @@ def trip_days(trip, stops, items):
     """
     by_day, guides = {}, {}
     titles = [item.title for item in items]
-    told = set()   # cities already explained: "nothing to swap in" is said once, not under every item
     for item in items:
         item.day_date = trip.start_date + timedelta(days=item.day_number - 1)
         item.can_swap = item.ai_planned and item.booking_status == ItineraryItem.NOT_BOOKED
         item.alternatives = swap.alternatives(item, titles) if item.can_swap else []
-        item.no_swap_note = item.can_swap and not item.alternatives and item.stop_id not in told
-        if item.no_swap_note:
-            told.add(item.stop_id)
         item.why = item.watch_out = ""
         if item.ai_planned:   # only drafted picks are explained; what a member added is their own choice
             city = item.stop.destination

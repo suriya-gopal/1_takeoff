@@ -1,0 +1,19 @@
+{# Top of a trip page: the route, the budget and a countdown stub. #}
+<section class="h-next inner" aria-label="Route and countdown">
+  <div class="h-trip">
+    <header>
+      <h2>{{ trip.title }}</h2>
+      <span>{{ trip.start_date|date:"M j" }} to {{ trip.end_date|date:"M j, Y" }}, {{ trip.duration_nights }} night{{ trip.duration_nights|pluralize }}</span>
+    </header>
+    {% include "trips/_route.html" %}
+    <p class="h-facts">${{ trip.budget_min_usd|floatformat:0 }}&ndash;${{ trip.budget_max_usd|floatformat:0 }} per person</p>
+    <div class="h-actions">
+      {% if can_request %}<a class="btn" href="?tab=people#join">Request to join</a>
+      {% else %}<a class="btn" href="?tab=days">Open days</a>{% if can_plan and trip.status != "completed" %}<a class="btn secondary" href="{% url 'trips:day-plan' trip.pk %}">Draft my days</a>{% endif %}{% endif %}
+    </div>
+  </div>
+  <div class="h-stub">
+    <div class="h-count">{% if trip.is_over %}<strong class="h-done">Completed</strong>{% elif days_to_go %}<strong>{{ days_to_go }}</strong><span>day{{ days_to_go|pluralize }} to go</span>{% else %}<strong>Enjoy!</strong>{% endif %}</div>
+    {% if can_request %}<a class="btn" href="?tab=people#join">Request to join</a>{% else %}<a class="btn" href="?tab=days">Open days</a>{% endif %}
+  </div>
+</section>

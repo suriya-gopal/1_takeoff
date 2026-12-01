@@ -108,9 +108,9 @@ class LoginLogoutTests(TestCase):
 
     def test_login_follows_next(self):
         resp = self.client.post(reverse("trips:login"), {
-            "username": "alice", "password": "secret-pass-123", "next": reverse("trips:reports"),
+            "username": "alice", "password": "secret-pass-123", "next": reverse("trips:trip-list"),
         })
-        self.assertRedirects(resp, reverse("trips:reports"))
+        self.assertRedirects(resp, reverse("trips:trip-list"))
 
     def test_logout_needs_post_and_signs_out(self):
         self.client.force_login(self.user)
@@ -128,7 +128,7 @@ class ProtectionTests(TestCase):
         rome = make_destination()
         cls.public = make_trip(cls.alice, rome, "Italy loop", date(2026, 5, 1),
                                visibility=Trip.PUBLIC, status=Trip.PLANNED, seats_open=2)
-        cls.private = make_trip(cls.alice, rome, "Secret Rome", date(2026, 6, 1), visibility=Trip.PRIVATE)
+        cls.private = make_trip(cls.alice, rome, "Secret Rome", date.today() + timedelta(days=60), visibility=Trip.PRIVATE)
 
     def test_public_pages_open_without_login(self):
         for name in ("home", "login", "signup"):
@@ -173,9 +173,10 @@ class ProtectionTests(TestCase):
 
         self.client.force_login(self.bob.user)
         resp = self.client.get(reverse("trips:home"))
-        for url in hidden:
-            self.assertContains(resp, f'href="{url}"')
-        self.assertContains(resp, f'action="{reverse("trips:logout")}"')
+        for url in [u for u in hidden if u not in (reverse("trips:insights"), reverse("trips:reports"))]:   # those two: staff only
+            attribute = "action" if url == reverse("trips:trip-search") else "href"
+            self.assertContains(resp, f'{attribute}="{url}"')
+        self.assertContains(self.client.get(reverse("trips:my-profile")), f'action="{reverse("trips:logout")}"')
         self.assertNotContains(resp, f'href="{reverse("trips:login")}"')
 
     def test_private_trip_is_only_visible_to_its_owner(self):

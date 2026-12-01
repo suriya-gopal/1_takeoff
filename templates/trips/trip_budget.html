@@ -2,15 +2,15 @@
 {% load static %}
 {% block title %}Budget in local currency &middot; {{ trip.title }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'trips/css/trip.css' %}">{% endblock %}
+{% block banner_class %}short{% endblock %}
+{% block heading %}<div class="hello"><h1><span class="wide-title">Budget in local currency</span><span class="phone-title">Local currency</span></h1><p>{{ trip.title }}</p></div>{% endblock %}
 {% block content %}
-  <h2 class="section-title">Budget in local currency</h2>
-  <p class="meta"><a href="{{ trip.get_absolute_url }}">{{ trip.title }}</a>
-     &middot; {{ trip.start_date }} to {{ trip.end_date }} &middot; amounts are per person</p>
+  {% include "trips/_crumb.html" %}
 
   <div class="card ai-card">
     <form method="get" action="{% url 'trips:trip-budget' trip.pk %}" class="currency-form">
       <div>
-        <label for="currency">Convert to</label>
+        <label for="currency">Convert to (per person)</label>
         <select id="currency" name="currency">
           <option value="">Choose a currency</option>
           {% for code, name in currencies %}
@@ -71,13 +71,8 @@
       </table>
     </div>
 
-    <p class="meta">
-      Exchange rates from <a href="https://frankfurter.dev" target="_blank" rel="noopener">Frankfurter</a>, looked up
-      when you convert and not stored. Typical costs use each destination&rsquo;s average daily spend multiplied by the nights you stay.
-      {% if trip.visibility == 'public' and user.is_staff %}
-        <a href="{% url 'trips:api-trip-budget' trip.pk %}?currency={{ report.currency }}">View as JSON</a>
-      {% endif %}
-    </p>
+    {% if trip.visibility == 'public' and user.is_staff %}
+      <p class="meta"><a href="{% url 'trips:api-trip-budget' trip.pk %}?currency={{ report.currency }}">View as JSON</a></p>
+    {% endif %}
   {% endif %}
-  <p class="back-link"><a class="btn secondary" href="{{ trip.get_absolute_url }}">Back to trip</a></p>
 {% endblock %}

@@ -1,0 +1,17 @@
+{# A trip's route as a road between up to three stops. Needs route and more_stops (see route_for). #}
+{% if route %}
+  <div class="h-road n{{ route|length }}" aria-hidden="true">
+    {% if route|length == 3 %}
+      <svg preserveAspectRatio="none" viewBox="0 0 100 100"><path class="tarmac" d="M16.7,68 C33,68 33,28 50,28 C67,28 67,68 83.3,68"/><path class="lane" d="M16.7,68 C33,68 33,28 50,28 C67,28 67,68 83.3,68"/></svg>
+    {% elif route|length == 2 %}
+      <svg preserveAspectRatio="none" viewBox="0 0 100 100"><path class="tarmac" d="M25,68 C45,68 55,28 75,28"/><path class="lane" d="M25,68 C45,68 55,28 75,28"/></svg>
+    {% endif %}
+    {% for stop in route %}<i></i>{% endfor %}
+  </div>
+  <ol class="h-stops n{{ route|length }}">
+    {% for stop in route %}<li><b>{{ stop.code }}</b><span class="h-city">{{ stop.name }}</span><span>{{ stop.nights }} night{{ stop.nights|pluralize }}</span></li>{% endfor %}
+  </ol>
+  {% if more_stops %}<p class="h-more">{{ more_stops }} more stop{{ more_stops|pluralize }} before {{ route.2.name }}</p>{% endif %}
+{% else %}
+  <p class="h-more">Route not set yet</p>
+{% endif %}

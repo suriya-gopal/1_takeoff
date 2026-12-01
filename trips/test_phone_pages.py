@@ -24,6 +24,7 @@ class PlanTripFormTests(SignedInMixin, TestCase):
     def setUp(self):
         super().setUp()
         self.rome = make_destination("Rome", "Italy")
+        make_destination("Chicago", "United States")   # "Leaving from" lists the supported cities
 
     def data(self, **over):
         data = {"title": "Roman weekend", "start_date": "2027-03-01", "end_date": "2027-03-08",
@@ -50,7 +51,7 @@ class PlanTripFormTests(SignedInMixin, TestCase):
     def test_form_has_phone_keyboard_hints(self):
         html = self.client.get(reverse("trips:trip-create")).content.decode()
         self.assertIn('inputmode="numeric"', html)
-        self.assertIn('autocomplete="address-level2"', html)
+        self.assertIn('<select name="origin_city"', html)   # a list to pick from, no typing
 
     def test_moods_reach_the_day_plan_prompt(self):
         self.client.post(reverse("trips:trip-create"), self.data())
@@ -176,10 +177,9 @@ class CommunityHubTests(SignedInMixin, TestCase):
         self.assertNotContains(resp, "Done one")
         self.assertNotContains(resp, "Hidden")
 
-    def test_completed_tab(self):
+    def test_ended_trips_are_not_in_community(self):
         resp = self.client.get(reverse("trips:trip-list-generic"), {"tab": "completed"})
-        self.assertContains(resp, "Done one")
-        self.assertNotContains(resp, "Planned one")
+        self.assertNotContains(resp, "Done one")
 
     def test_verified_tick_and_request_to_join(self):
         resp = self.client.get(reverse("trips:trip-list-generic"))
@@ -218,7 +218,7 @@ class PagingTests(SignedInMixin, TestCase):
 
     def test_profile_trips_have_12_per_page(self):
         self.client.force_login(self.alice.user)
-        self.assertEqual(len(self.client.get(reverse("trips:my-profile")).context["trips_page"]), 12)
+        self.assertEqual(len(self.client.get(reverse("trips:my-trips")).context["trips_page"]), 12)
 
 
 class SearchHintTests(SignedInMixin, TestCase):

@@ -1,24 +1,14 @@
 /* Trip page and its AI pages (days, places, packing, ask, budget). Tokens come from style.css. */
 
-.trip-hero .section-title { margin-bottom: .2rem; }
-
-/* Sticky, horizontally scrollable tab strip (sits under the sticky site header) */
-.trip-tabs { position: sticky; top: 60px; z-index: 20; background: var(--bg); padding: .6rem 0; margin-bottom: .6rem; border-bottom: 1px solid var(--border); }
+/* Section tabs; their pill look is in takeoff.css. */
+.trip-tabs { margin-bottom: .6rem; }
 .trip-panel[hidden] { display: none; }
 .trip-panel .btn { margin: .35rem 0; }
 .trip-actions { display: flex; flex-direction: column; gap: .5rem; }
 .trip-summary { padding: .8rem 1rem; margin: .8rem 0; }
 .trip-summary p { margin: .2rem 0; }
 
-/* Desktop: the tabs become a side column and the open panel uses the rest of the width. Phones keep the strip above. */
-@media (min-width: 768px) {
-  .trip-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 2rem; align-items: start; }
-  .trip-layout > .trip-panel { grid-column: 2; grid-row: 1; }
-  .trip-layout > .trip-tabs { grid-column: 1; grid-row: 1; flex-direction: column; overflow: visible; top: 77px; margin: 0; padding: 0; border-bottom: 0; }
-  .trip-tabs .chip { height: 44px; width: 100%; padding: 0 1rem; font-size: .9rem; }
-  .trip-layout .trip-panel > .section-title:first-child { margin-top: 0; }
-}
-@media (min-width: 960px) { .trip-layout > .trip-tabs { top: 81px; } }
+@media (min-width: 700px) { .trip-actions { flex-direction: row; flex-wrap: wrap; } }
 
 /* One collapsible card per day */
 details.day { padding: 0 1rem .6rem; margin: .7rem 0; }
@@ -62,16 +52,11 @@ details.edit input[type="time"] { font-size: 16px; min-height: 48px; }
 
 .place-row { display: flex; flex-direction: column; padding: .7rem 1rem; margin: .5rem 0; }
 
-/* Floating buttons sit above the phone tab bar; on desktop they sit near the bottom edge. */
-.float-bar { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 25; display: flex; gap: .6rem; padding: .6rem 1rem; background: var(--bg); box-shadow: 0 -4px 12px rgba(11, 47, 107, .08); }
-.float-bar .btn { flex: 1; min-height: 46px; margin: 0; }
+/* Floating buttons; where they stick is set in takeoff.css. */
+.float-bar { z-index: 25; display: flex; gap: .6rem; padding: .6rem; box-shadow: 0 8px 24px rgba(11, 47, 107, .15); }
+.float-bar .btn { flex: 1; margin: 0; }
 .float-bar .btn.primary { flex: 2; }
-.trip-panel:has(.float-bar) { padding-bottom: 4.5rem; }  /* so the bar never hides the last card */
-@media (min-width: 768px) {
-  .float-bar { bottom: 0; justify-content: center; }
-  .float-bar .btn, .float-bar .btn.primary { flex: 0 1 220px; }
-  .trip-actions { flex-direction: row; flex-wrap: wrap; }
-}
+@media (min-width: 700px) { .float-bar { justify-content: center; } .float-bar .btn, .float-bar .btn.primary { flex: 0 1 220px; } }
 
 /* AI pages: cards, big touch targets */
 .ai-card { padding: 1rem; margin: .8rem 0; }
@@ -103,6 +88,6 @@ details.edit input[type="time"] { font-size: 16px; min-height: 48px; }
 .day-list { display: grid; gap: .8rem; }
 
 /* "Request to join" on a card jumps here; leave room for the sticky header and tab strip. */
-#join { scroll-margin-top: 140px; }
+#join { scroll-margin-top: 80px; }
 
 .block-confirm summary { cursor: pointer; color: #b3261e; padding: .5rem 0; }

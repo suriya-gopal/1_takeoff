@@ -38,66 +38,14 @@ class PlanFormLabelTests(SignedInMixin, TestCase):
         self.assertIn('aria-label="Stop 3', html)
 
 
-class MenuDrawerTests(SignedInMixin, TestCase):
-    """The hamburger opens a drawer over the current page; /more/ stays as the no-JavaScript fallback."""
+class MenuPageTests(SignedInMixin, TestCase):
+    """/more/ lists the pages that are not in the navigation."""
 
-    def drawer(self, html):
-        return html.split('id="menu-drawer"')[1].split("</nav>")[0]
-
-    def test_signed_in_pages_have_a_closed_drawer_wired_to_the_hamburger(self):
-        html = self.client.get(reverse("trips:home")).content.decode()
-        self.assertIn('aria-controls="menu-drawer"', html)
-        self.assertIn('aria-expanded="false"', html)
-        drawer = self.drawer(html)
-        for text in ("Search trips", "Terms and conditions", "Privacy", "Log out"):
-            self.assertIn(text, drawer)
-
-    def test_signed_out_pages_have_no_drawer(self):
-        self.client.logout()
-        self.assertNotContains(self.client.get(reverse("trips:login")), "menu-drawer")
 
     def test_menu_page_still_works_without_javascript(self):
         response = self.client.get(reverse("trips:more"))
         self.assertContains(response, "Log out")
         self.assertContains(response, 'class="menu-list"')
-
-
-class HeaderTests(SignedInMixin, TestCase):
-    """One-row header: logo mark and name, text links, search, Plan a trip, account menu."""
-
-    def header(self, response):
-        return response.content.decode().split("<header")[1].split("</header>")[0]
-
-    def test_links_live_in_the_header_and_search_is_not_repeated(self):
-        header = self.header(self.client.get(reverse("trips:home")))
-        nav = header.split('class="subnav"')[1].split("</nav>")[0]
-        for label in (">Home<", ">Community<", ">Trips<", ">Insights<", ">Reports<"):
-            self.assertIn(label, nav)
-        self.assertNotIn(">Search<", nav)
-
-    def test_logo_is_the_team_logo_in_a_small_cropped_file(self):
-        header = self.header(self.client.get(reverse("trips:home")))
-        self.assertIn('class="brand-logo"', header)
-        self.assertIn("logo-mark.png", header)
-        self.assertNotIn("logo.png", header)  # the 860 KB original is only for the favicon
-
-    def test_account_menu_holds_profile_and_log_out(self):
-        header = self.header(self.client.get(reverse("trips:home")))
-        menu = header.split('class="account"')[1]
-        for text in ("My profile", "Log out", "data-logout"):
-            self.assertIn(text, menu)
-        self.assertIn("+ Plan a trip", header)
-
-    def test_signed_out_header_offers_log_in_and_sign_up(self):
-        self.client.logout()
-        header = self.header(self.client.get(reverse("trips:home")))
-        self.assertIn("Log in", header)
-        self.assertIn("Sign up", header)
-        self.assertNotIn('class="account"', header)
-
-    def test_tablet_widths_get_a_search_icon_link(self):
-        header = self.header(self.client.get(reverse("trips:home")))
-        self.assertIn('<a class="header-search-icon" href="%s"' % reverse("trips:trip-search"), header)
 
 
 class ProfileCardTests(SignedInMixin, TestCase):

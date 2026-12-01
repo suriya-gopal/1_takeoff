@@ -12,7 +12,7 @@ from django.db.utils import IntegrityError
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .factories import SignedInMixin
+from .factories import SignedInMixin, make_staff
 from .models import Destination, ItineraryItem, JoinRequest, Traveler, Trip, TripStop
 
 
@@ -110,7 +110,7 @@ class UrlAndNavigationTests(TripDataTestCase):
     def test_home_page_and_nav_use_named_urls(self):
         resp = self.client.get("/")
         self.assertEqual(resp.status_code, 200)
-        for name in ("trips:trip-search", "trips:insights", "trips:trip-create"):
+        for name in ("trips:trip-search", "trips:trip-create"):
             self.assertContains(resp, reverse(name))
 
     def test_get_absolute_url_matches_detail_route(self):
@@ -123,7 +123,7 @@ class UrlAndNavigationTests(TripDataTestCase):
 
 class SearchTests(TripDataTestCase):
     def test_full_list_never_contains_private_trips(self):
-        resp = self.client.get(reverse("trips:trip-search"))
+        resp = self.client.get(reverse("trips:trip-search"), {"people": "1"})
         self.assertContains(resp, "Italy loop")
         self.assertNotContains(resp, "Secret Lisbon")
 
@@ -131,9 +131,9 @@ class SearchTests(TripDataTestCase):
         resp = self.client.get(reverse("trips:trip-search"), {"q": "Italy"})   # matches destination *country*
         self.assertEqual([t.title for t in resp.context["search_results"]], ["Italy loop"])
 
-    def test_get_tab_filters_by_status(self):
-        resp = self.client.get(reverse("trips:trip-search"), {"tab": "completed"})
-        self.assertEqual([t.title for t in resp.context["search_results"]], ["Kyoto memories"])
+    def test_search_leaves_out_ended_trips(self):
+        resp = self.client.get(reverse("trips:trip-search"), {"q": "Kyoto"})
+        self.assertEqual(list(resp.context["results_page"]), [])
 
     def test_post_budget_search(self):
         resp = self.client.post(reverse("trips:trip-search"), {"max_budget": "1200", "group_size": "2"})
@@ -169,6 +169,7 @@ class ChartTests(TripDataTestCase):
         self.assertEqual(self.client.get(reverse("trips:chart-trips-by-destination")).status_code, 200)
 
     def test_insights_page_has_text_description_and_caption(self):
+        make_staff(self.client)
         resp = self.client.get(reverse("trips:insights"))
         self.assertContains(resp, 'aria-label="Bar chart')
         self.assertContains(resp, "<figcaption>")

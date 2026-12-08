@@ -50,6 +50,14 @@ Add `https://<your address>/accounts/google/login/callback/` to the redirect URI
 threads and a 600 second timeout. On option A, then run `ngrok http 8000` in a second terminal.
 The tunnel or proxy handles HTTPS, so Django's two `check --deploy` warnings about HSTS and redirects are expected.
 
+## Showcase day
+- Start the server, then ask one question on the Ask page before visitors arrive.
+- In one test session on a Mac, gunicorn crashed twice on the first question and the whole site stopped loading;
+  nine later starts were fine. If pages stop loading, stop the server (`Ctrl+C`, or close the terminal) and start it
+  again.
+- Change the passwords of the test admin accounts first: `python manage.py changepassword mohitg2` and `tester`.
+- At most 4 requests use or wait for the on-device model (`AI_MAX_QUEUE`); others are asked to try again.
+
 ## Scheduled jobs
 **Cron** is the built-in timer on Linux and macOS. Edit it with `crontab -e`, using your own paths:
 

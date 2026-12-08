@@ -23,6 +23,8 @@ from .models import Destination, JoinRequest, Trip, TripStop
 
 MAX_TRIP_NIGHTS = 60   # longer than this is almost certainly a typo in a date
 
+DUPLICATE_TRIP = "You already have a trip with this name on that date."
+
 
 class TripForm(forms.ModelForm):
     # --- Not model fields: they only exist on the form -------------------------
@@ -108,6 +110,12 @@ class TripForm(forms.ModelForm):
             self.add_error("end_date", f"Trips can be at most {MAX_TRIP_NIGHTS} nights long.")
         if low is not None and high is not None and high < low:
             self.add_error("budget_max_usd", "Maximum budget must be at least the minimum.")
+
+        # One title per start date for each owner (DB constraint uniq_trip_title_per_owner_per_start).
+        title = cleaned.get("title")
+        if title and start and Trip.objects.filter(owner_id=self.instance.owner_id, title=title,
+                                                   start_date=start).exclude(pk=self.instance.pk).exists():
+            self.add_error("title", DUPLICATE_TRIP)
 
         # A city may appear only once per trip (DB constraint uniq_destination_per_trip).
         stops = [cleaned.get(k) for k in ("stop_1", "stop_2", "stop_3") if cleaned.get(k)]

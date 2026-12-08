@@ -7,6 +7,7 @@ generation runs one at a time behind a lock.
 """
 
 import threading
+from contextlib import contextmanager
 
 from django.conf import settings
 
@@ -17,10 +18,37 @@ RETRY_SAMPLING = dict(do_sample=True, temperature=0.7, top_p=0.9)    # used when
 
 _lock = threading.Lock()
 _loaded = {}
+_queue_lock = threading.Lock()
+_queued = 0   # requests using the model or waiting for it
+
+BUSY_MESSAGE = "The assistant is helping other travelers right now. Please try again in a minute."
 
 
 class ModelUnavailable(Exception):
     """The on-device model is switched off or could not be loaded."""
+
+
+class ModelBusy(Exception):
+    """Too many requests are already waiting for the model."""
+
+
+@contextmanager
+def slot():
+    """
+    Hold one of the AI_MAX_QUEUE places while a page uses the model, or raise ModelBusy at once. Every waiting
+    request holds a server thread, so without a limit a rush of questions stops ordinary pages from loading.
+    Counted per server process, which is where the one-at-a-time model lock is too.
+    """
+    global _queued
+    with _queue_lock:
+        if _queued >= settings.AI_MAX_QUEUE:
+            raise ModelBusy(BUSY_MESSAGE)
+        _queued += 1
+    try:
+        yield
+    finally:
+        with _queue_lock:
+            _queued -= 1
 
 
 def _pick_device(torch):

@@ -331,7 +331,7 @@ def day_redo(request, pk, day):
         messages.error(request, "You have reached the hourly limit for drafts. Please try again later.")
         return back_to_days(trip)
     try:
-        with telemetry.track(request, "day_plan", text=interests, trip=trip) as call:
+        with model.slot(), telemetry.track(request, "day_plan", text=interests, trip=trip) as call:
             try:
                 plan = ai_plan.draft_city(stop.destination.name, 1, ai_plan.interests_text(interests, False),
                                           ai_plan.budget_band(trip),
@@ -339,7 +339,7 @@ def day_redo(request, pk, day):
             except model.ModelUnavailable:
                 call.status = "unavailable"
                 raise
-    except model.ModelUnavailable as exc:
+    except (model.ModelUnavailable, model.ModelBusy) as exc:
         messages.error(request, str(exc))
         return back_to_days(trip)
     except ai_plan.DraftFailed:

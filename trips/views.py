@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -27,7 +27,7 @@ from matplotlib.ticker import MaxNLocator
 
 from . import discover
 from .access import api_login_required
-from .forms import JoinRequestForm, TripForm
+from .forms import DUPLICATE_TRIP, JoinRequestForm, TripForm
 from .itinerary import TABS, trip_days
 from .models import Block, Destination, ItineraryItem, JoinRequest, Traveler, Trip, TripLike, TripRating
 from .paging import paginate, url_with
@@ -490,13 +490,23 @@ class TripCreateView(LoginRequiredMixin, CreateView):
     form_class = TripForm
     template_name = "trips/trip_form.html"
 
+    def get_form_kwargs(self):
+        # The owner is set before validation, so the form can check for a trip of theirs with the same name.
+        kwargs = super().get_form_kwargs()
+        kwargs["instance"] = Trip(owner=Traveler.for_user(self.request.user))
+        return kwargs
+
     def form_valid(self, form):
-        form.instance.owner = Traveler.for_user(self.request.user)
         note = form.long_stop_note()
+        try:
+            response = super().form_valid(form)
+        except IntegrityError:   # the same form sent twice at the same moment: the other one was saved
+            form.add_error("title", DUPLICATE_TRIP)
+            return self.form_invalid(form)
         if note:
             messages.info(self.request, note)   # shown once on the trip page the form redirects to
         messages.success(self.request, "Trip saved.")
-        return super().form_valid(form)
+        return response
 
     def form_invalid(self, form):
         messages.error(self.request, "Trip not saved. Check the fields marked below.")

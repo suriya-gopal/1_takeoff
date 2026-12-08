@@ -6,6 +6,22 @@ optionally post the trip publicly so other travelers can ask to join.
 
 ---
 
+## What TakeOff is for
+
+**The problem.** Planning a trip with people is scattered across chats, booking sites and spreadsheets, and someone
+who wants company has no safe way to find it.
+
+**Who it is for.** Students and other travelers planning a trip on a budget, who may want others to join.
+
+**What it offers.** One place to plan a multi-city route day by day, keep it private or post it, and let others ask
+to join. The owner approves each request.
+
+**How it differs.** An itinerary planner helps one group organise a trip it has already formed. TakeOff also helps
+form the group: open seats, join requests, a verified tick for Google-confirmed `.edu` addresses, blocking and
+reporting. Its AI answers come from TakeOff's own city guides and show their sources.
+
+---
+
 ## Naming
 
 | Name | What it is | Why this name |
@@ -407,6 +423,9 @@ development but reaches no inbox. To send real mail, set `EMAIL_HOST_USER` and `
 (see `.env.example`).
 
 ### Admin logins
+
+These are course test accounts, created by `seed_data.py` for local grading. The password is public, so change it on
+any copy other people can reach: `python manage.py changepassword mohitg2` (and `tester`).
 
 | Username | Password |
 |---|---|

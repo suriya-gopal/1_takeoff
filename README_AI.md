@@ -238,6 +238,12 @@ reading each answer; "unsupported" is the app's own check.
 | F3 | none above 0.50 | "The guides for this trip's cities do not cover that question..." | Correct refusal; the model was not called | correct | 0.02 s |
 | F4 | porto-3.2 (0.69), lisbon-3.2 (0.61), porto-1.1 (0.54) | "Porto is cheaper per day than Lisbon. According to TakeOff's destination data, a typical day in Porto costs approximately $85 compared to $95 for Lisbon." | Correct comparison and figures | correct | 1.8 s |
 
+**Quality scores (1 to 10)** for the same answers: 8 to 10 correct, 4 to 7 partly right, 1 to 3 wrong.
+
+| Case | T1 | T2 | T3 | T4 | T5 | F1 | F2 | F3 | F4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Score | 6 | 9 | 6 | 9 | 6 | 3 | 2 | 10 | 9 |
+
 **Summary.** 4 correct, 3 partial, 2 wrong out of 9 (5.5 points of 9, counting correct = 1 and partial = 0.5). All
 5 realistic questions got the core fact right (2 fully correct, 3 with one invented detail). Structure was good
 throughout: two or three sentences, yes/no first when asked, and no broken output. Latency was 1.8 to 3.2 s per
@@ -295,16 +301,16 @@ slightly worse, so the result is better overall rather than better on every case
 
 ### 1.8 Limitations and what we would do before deployment
 
-* **Hallucinated names and facts** (F1, F2). Next steps: extend the "unsupported" check from numbers to place and
-  business names (flag capitalised names not in the sources); try a larger instruction model on the questions that
-  pass the threshold with a weak score, as in our A7 routing design; collect member feedback ("was this right?").
-* **Coverage.** Only 12 cities and 40 paragraphs. Each new destination needs a guide; guides need dates and owners,
-  because prices and rules change.
-* **Speed and scale.** One request at a time behind a lock, about 2 to 3 s each, plus about 12 s on the first
-  request after a restart. Before deployment: load both models when the server starts, cache answers by city and
-  question, and serve the generator with a batching server. Production needs a host with about 4 GB of free memory
-  for the two models (a GPU for speed), or `AI_LOCAL_ENABLED=False`, which switches the feature off cleanly.
-* **Evaluation size.** 9 cases and one run; the verdicts are our judgement, with the answers saved in
+* **Wrong facts can still get through.** Names and numbers the guides lack are removed (1.4), but a wrong claim made
+  only of words the guide does use is not caught. Next: member feedback ("was this right?") and a larger model for
+  weakly matched questions.
+* **Coverage.** 40 destinations. Each new one needs a guide, and prices and rules in the guides go out of date.
+* **Speed and scale.** The local model answers one request at a time. Models load when the server starts and repeated
+  questions are answered from a cache. At most `AI_MAX_QUEUE` (4) requests use or wait for the model; the rest are
+  told to try again, so other pages keep loading ([load test](docs/load_test.md)). More traffic needs a batching
+  server for the model or a hosted API.
+* **Memory.** About 4 GB for the two models, or `AI_LOCAL_ENABLED=False` to switch the features off cleanly.
+* **Evaluation size.** 9 cases and one run; the verdicts and scores are our judgement, with the answers saved in
   `docs/ai_eval/` so they can be checked.
 
 ---

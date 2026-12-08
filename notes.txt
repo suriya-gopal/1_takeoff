@@ -134,6 +134,23 @@ and are not meant for production traffic.
 Other costs not in the tables: engineer time to run GPU servers, data transfer, monitoring, storage for the model
 cache, and taxes. API prices can also change; some Gemini Flash models are listed with a price increase on 1 January 2027.
 
+Whole app at 10,000 daily users (added December 2026)
+
+Assumptions: 20 page views and 1 guide question per user per day; the busiest hour is 5x the average.
+
+  Load                      Average        Busiest hour    Measured on one laptop (docs/load_test.md)
+  Pages (200,000 a day)     2.3 a second   12 a second     about 125 a second
+  Questions (10,000 a day)  0.12 a second  0.58 a second   about 0.3 a second (one at a time)
+
+  Infrastructure: two or more web servers without the models, a load balancer, a managed PostgreSQL database with
+  connection pooling, a shared cache such as Redis, and the model on its own GPU servers or a hosted API.
+  Main bottleneck: the model. Pages have about 10x headroom; questions are about 2x over capacity in the busiest hour.
+  AI cost: grows with the number of questions on a hosted API; stays fixed per GPU server until another is needed.
+  Keeping it fast: serve static files from a CDN, keep caching repeated answers, page long lists, watch response times.
+  Architecture changes: move model work off the web server into a queue with workers, show "your answer is being
+  written" instead of holding the request open, and count AI queue places in the shared cache instead of per process.
+  Not measured: a real server, or traffic from many places at once.
+
 ======================================================================
 3. HYBRID POTENTIAL
 ======================================================================

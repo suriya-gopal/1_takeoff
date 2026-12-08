@@ -172,6 +172,8 @@ AI_LOCAL_TIMEOUT_SECONDS = env.int('AI_LOCAL_TIMEOUT_SECONDS', default=120)
 AI_PRELOAD = env.bool('AI_PRELOAD', default=True)
 # Guide embeddings are saved here so a restart does not compute them again. Empty = do not save.
 AI_EMBEDDINGS_FILE = env('AI_EMBEDDINGS_FILE', default=str(BASE_DIR / 'takeoff' / 'guide_embeddings.npz'))
+# Requests that may use or wait for the on-device model at once. Keep it below the server's threads (8).
+AI_MAX_QUEUE = env.int('AI_MAX_QUEUE', default=4)
 # Drafts each member may request per hour (the model is slow and memory-hungry).
 AI_DRAFTS_PER_HOUR = env.int('AI_DRAFTS_PER_HOUR', default=10)
 

@@ -87,7 +87,8 @@ def day_plan(request, pk):
             error, status = "You have reached the hourly limit for drafts. Please try again later.", 429
         else:
             try:
-                with telemetry.track(request, "day_plan", text=form.cleaned_data["interests"], trip=trip) as call:
+                with model.slot(), telemetry.track(request, "day_plan", text=form.cleaned_data["interests"],
+                                                   trip=trip) as call:
                     try:
                         drafts = itinerary.draft_trip(
                             trip, form.cleaned_data["interests"], form.cleaned_data["with_kids"],
@@ -98,7 +99,7 @@ def day_plan(request, pk):
                 drafts, place_check = refine_drafts(request, drafts, trip)
                 request.session[key] = itinerary.to_session(drafts)
                 request.session[key + "_check"] = place_check
-            except model.ModelUnavailable as exc:
+            except (model.ModelUnavailable, model.ModelBusy) as exc:
                 error, status = str(exc), 503
             except itinerary.DraftFailed:
                 error, status = "The assistant could not put a plan together this time. Please try again.", 502
@@ -317,14 +318,17 @@ def ask_trip(request, pk):
             telemetry.record(request, "ask", status="rate_limited", trip=trip, text=question)
             error, status = "You have reached the hourly limit for questions. Please try again later.", 429
         else:
-            with telemetry.track(request, "ask", text=question, trip=trip) as call:
-                try:
-                    result = ask.answer_question(trip, question)
-                    call.from_ask(result)
-                    answer_cache.put(cities, question, result)
-                except retrieval.SearchUnavailable as exc:
-                    error, status = str(exc), 503
-                    call.status = "unavailable"
+            try:
+                with model.slot(), telemetry.track(request, "ask", text=question, trip=trip) as call:
+                    try:
+                        result = ask.answer_question(trip, question)
+                        call.from_ask(result)
+                        answer_cache.put(cities, question, result)
+                    except retrieval.SearchUnavailable as exc:
+                        error, status = str(exc), 503
+                        call.status = "unavailable"
+            except model.ModelBusy as exc:
+                error, status = str(exc), 503
 
     return render(request, "trips/ask_trip.html", {
         "trip": trip, "form": form, "result": result, "error": error,

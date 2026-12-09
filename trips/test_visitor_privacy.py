@@ -22,7 +22,7 @@ class VisitorPrivacyTests(TestCase):
     def test_home_shows_no_trips_and_invites_sign_up(self):
         response = self.client.get(reverse("trips:home"))
         self.assert_nothing_personal(response)
-        self.assertContains(response, "to see the trips travelers have posted")
+        self.assertContains(response, reverse("trips:signup"))
 
     def test_community_pages_need_login(self):
         for name in ("trip-list-generic", "trip-manual"):

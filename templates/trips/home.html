@@ -1,15 +1,13 @@
 {% extends "trips/base.html" %}
 {% load static %}
 {% block title %}TakeOff{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trips/css/home.css' %}">{% if not user.is_authenticated %}<link rel="stylesheet" href="{% static 'trips/css/auth.css' %}">{% endif %}{% endblock %}
 {% block banner_class %}{% if user.is_authenticated %}home{% else %}home visitor{% endif %}{% endblock %}
 {% block heading %}
   <div class="hello">
     {% if user.is_authenticated %}
       <h1><span class="wide-title">Where to next, {{ user.first_name|default:user.username }}?</span><span class="phone-title">Hi, {{ user.first_name|default:user.username }}</span></h1>
       <p>{{ today_date|date:"l, F j" }}</p>
-    {% else %}
-      <h1>Plan together. Travel together.</h1>
     {% endif %}
   </div>
 {% endblock %}
@@ -59,23 +57,36 @@
       </div>
     </div>
   {% else %}
-    <section class="card landing">
-      <a class="btn primary" href="{% url 'trips:signup' %}">Sign up to plan a trip</a>
-      <a class="btn secondary" href="{% url 'trips:login' %}">Log in</a>
-    </section>
-    {% url 'trips:signup' as recommended_all %}
-    {% include "trips/_row_head.html" with title="Recommended for you" see_all=recommended_all %}
-    <div class="hscroll row-scroll">
-      {% for d in recommended %}
-        <a class="card dest-card" href="{% url 'trips:signup' %}">
-          <span class="code">{{ d.iata_code|default:d.name|slice:":3"|upper }}</span>
-          <b>{{ d.name }}</b>
-          <span class="cost">About ${{ d.avg_daily_cost_usd|floatformat:0 }} a day</span>
-        </a>
-      {% empty %}
-        <p class="empty-note">No destinations have trips yet.</p>
-      {% endfor %}
+    <a class="landing-brand" href="{% url 'trips:home' %}"><img src="{% static 'trips/img/logo-mark.png' %}" alt="" width="40" height="40">TakeOff</a>
+    <div class="visitor-top">
+      <dialog class="demo-box" aria-label="TakeOff demo">
+        <form method="dialog"><button class="demo-close" type="submit">Close</button></form>
+        {# Silent, so browsers let demo.js start it. The captions are part of the picture. #}
+        <video class="card demo-clip" muted loop playsinline controls preload="none" width="540" height="1052"
+               poster="{% static 'trips/video/demo-poster.jpg' %}"
+               aria-label="TakeOff demo: finding a trip to join, AI day plans and answers about a trip">
+          {# Larger screens get the sharper file; phones a lighter one that uses less data. #}
+          <source src="{% static 'trips/video/demo.mp4' %}" type="video/mp4" media="(min-width:700px)">
+          <source src="{% static 'trips/video/demo-phone.mp4' %}" type="video/mp4">
+        </video>
+      </dialog>
+      <section class="card landing">
+        <h1>Plan together. Travel together.</h1>
+        <button class="demo-open" type="button">&#9654; Watch the demo</button>
+        <div class="auth-card panel">
+          <form method="post" action="{% url 'trips:login' %}">
+            {% csrf_token %}
+            <div>{{ login_form.username.label_tag }} {{ login_form.username }}</div>
+            <div>{{ login_form.password.label_tag }} {{ login_form.password }}</div>
+            <p><button type="submit" class="auth-submit">Log in</button></p>
+          </form>
+          <p class="meta auth-switch"><a href="{% url 'trips:password-reset' %}">Forgot your password?</a></p>
+          {% include "accounts/_google_button.html" %}
+          <p class="meta auth-switch">New to TakeOff?</p>
+          <a class="btn primary block" href="{% url 'trips:signup' %}">Sign up</a>
+        </div>
+      </section>
     </div>
-    <p class="empty-note"><a href="{% url 'trips:login' %}">Log in</a> or <a href="{% url 'trips:signup' %}">sign up</a> to see the trips travelers have posted.</p>
+    <script src="{% static 'trips/js/demo.js' %}" defer></script>
   {% endif %}
 {% endblock %}

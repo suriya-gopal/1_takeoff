@@ -88,9 +88,19 @@ body.guest.page-home .app main.content.content { padding-top: 72px; }
 }
 
 /* Visitor demo clip. Tablets and phones: a hopping button opens it over the page. */
-.demo-box{border:0;padding:0;background:transparent;max-width:94vw;max-height:96vh;text-align:center}
+.demo-box{border:0;padding:0;background:transparent;max-width:94vw;max-height:96vh;max-height:96dvh;text-align:center;overflow:visible}
 .demo-box::backdrop{background:rgba(5,15,35,.85)}
-.demo-clip{display:block;width:auto;height:auto;max-width:94vw;max-height:calc(96vh - 60px);margin:0 auto;padding:0;overflow:hidden}
+/* The clip is 720x1402 (about 9:17.5). Its height is the smaller of "what fits the screen" and "what fits the width", so
+   the whole picture shows on any phone, in either direction, and the address bar showing or hiding (dvh) cannot cut it. */
+.demo-clip{--clip-ratio:720/1402;display:block;aspect-ratio:var(--clip-ratio);width:auto;max-width:94vw;margin:0 auto;padding:0;overflow:hidden;object-fit:contain;background:#000;
+  height:min(calc(96vh - 70px),calc(94vw * 1402 / 720));
+  height:min(calc(96dvh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(94vw * 1402 / 720))}
+/* Phone held sideways: little height to spare, so the clip gets small rather than cropped; the close button sits beside it. */
+@media (orientation:landscape) and (max-height:520px){
+  .demo-box[open]{display:flex;flex-direction:row-reverse;align-items:flex-start;justify-content:center;gap:12px}
+  .demo-box form{margin:0}
+  .demo-clip{height:min(92vh,calc(94vw * 1402 / 720));height:min(92dvh,calc(94vw * 1402 / 720))}
+}
 .demo-close{margin:0 0 10px;padding:.5rem 1.4rem;border:0;border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-weight:700}
 .demo-open{margin:0 0 1.2rem;padding:.75rem 1.1rem;border:0;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(5,15,35,.35);animation:demo-hop 1.8s ease-in-out infinite}
 @keyframes demo-hop{0%,55%,100%{transform:translateY(0)}70%{transform:translateY(-12px)}85%{transform:translateY(0)}92%{transform:translateY(-5px)}}
@@ -99,7 +109,7 @@ body.guest.page-home .app main.content.content { padding-top: 72px; }
 @media (min-width:1025px){
   .visitor-top{display:grid;grid-template-columns:auto 360px;justify-content:center;gap:48px;align-items:center}
   .visitor-top .demo-box{display:block;position:static;margin:0;max-width:none;max-height:none}
-  .visitor-top .demo-clip{max-width:100%;max-height:max(480px,calc(100vh - 150px))}
+  .visitor-top .demo-clip{max-width:100%;height:max(480px,calc(100vh - 150px));height:max(480px,calc(100dvh - 150px))}
   .visitor-top .landing{margin:0;padding:24px 0 0;max-width:none;align-items:flex-start;text-align:left}
   .visitor-top .landing h1{font-size:2.1rem}
   .demo-close,.demo-open{display:none}

@@ -10,6 +10,7 @@ matplotlib.use("Agg")  # draw to memory only; a server has no display
 import matplotlib.pyplot as plt
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, Q
@@ -152,8 +153,8 @@ def joinable_trips(me, user, like, limit=3):
 def home(request):
     """
     Home. A signed-in member sees their next trip as a route ticket with a countdown, today's plan for a trip in
-    progress, trips they could join and what recommended cities cost a day. A visitor sees only the destinations
-    and sign-up buttons: no member's trip or name is shown without signing in.
+    progress, trips they could join and what recommended cities cost a day. A visitor sees only the demo clip
+    and the log-in form: nothing from inside the app is shown without signing in.
     """
     user = request.user
     today = date.today()
@@ -183,6 +184,9 @@ def home(request):
         if me.home_city_id:
             known.append(me.home_city_id)
         destinations = destinations.exclude(pk__in=known) or destinations
+    else:
+        ctx["login_form"] = AuthenticationForm()  # posts to the log-in page, which also shows any mistake
+        ctx["login_form"].fields["username"].widget.attrs.pop("autofocus", None)
     ctx["recommended"] = list(destinations[:6])
     ctx["top_cost"] = max((d.avg_daily_cost_usd for d in ctx["recommended"][:4]), default=0)
     return render(request, "trips/home.html", ctx)

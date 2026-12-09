@@ -24,11 +24,13 @@ span.like-btn:hover { background: transparent; color: var(--muted); }
 .dest-card .code { display: inline-block; font-size: .69rem; font-weight: 800; letter-spacing: .06em; padding: 3px 8px; border-radius: 8px; background: #eaf2fc; color: var(--navy); }
 .dest-card b { display: block; margin-top: .5rem; color: var(--navy); }
 .dest-card span.cost { font-size: .82rem; color: var(--muted); }
-.landing { padding: 1.2rem; margin-top: 1rem; background: var(--navy); color: #fff; }
-.landing h1 { color: #fff; margin: 0 0 .3rem; font-size: 1.6rem; letter-spacing: -.02em; }
-.landing p { margin: 0 0 1rem; color: #d6e3fa; }
-.landing .btn + .btn { margin-top: .6rem; }
-@media (min-width: 640px) { .landing .btn { display: inline-flex; } .landing .btn + .btn { margin: 0 0 0 .6rem; } }
+/* Visitor home: no banner and nothing from inside the app, just the demo, the name and the two ways in. */
+body.guest.page-home header.banner { display: none; }
+.landing { margin: 0 auto; padding: 1.5rem 0; width: 100%; max-width: 420px; background: none; border: 0; box-shadow: none; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.landing-brand { position: absolute; top: 14px; left: 20px; display: flex; align-items: center; gap: .5rem; font-family: Sora, sans-serif; font-weight: 800; font-size: 1.35rem; color: var(--navy); text-decoration: none; }
+body.guest.page-home .app main.content.content { padding-top: 72px; }
+.landing h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.15; letter-spacing: -.02em; color: var(--navy); max-width: 9.5em; }
+.landing .auth-card { text-align: left; }
 
 /* ---- Community hub and search ---- */
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: .8rem 0; background: #e7eef9; border-radius: 14px; }
@@ -83,4 +85,22 @@ span.like-btn:hover { background: transparent; color: var(--muted); }
 @media (min-width: 768px) {
   .filter-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; margin: 0 -1rem; padding: .6rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); }
   .filter-bar .chips { overflow-x: visible; flex-wrap: wrap; }
+}
+
+/* Visitor demo clip. Tablets and phones: a hopping button opens it over the page. */
+.demo-box{border:0;padding:0;background:transparent;max-width:94vw;max-height:96vh;text-align:center}
+.demo-box::backdrop{background:rgba(5,15,35,.85)}
+.demo-clip{display:block;width:auto;height:auto;max-width:94vw;max-height:calc(96vh - 60px);margin:0 auto;padding:0;overflow:hidden}
+.demo-close{margin:0 0 10px;padding:.5rem 1.4rem;border:0;border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-weight:700}
+.demo-open{margin:0 0 1.2rem;padding:.75rem 1.1rem;border:0;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(5,15,35,.35);animation:demo-hop 1.8s ease-in-out infinite}
+@keyframes demo-hop{0%,55%,100%{transform:translateY(0)}70%{transform:translateY(-12px)}85%{transform:translateY(0)}92%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.demo-open{animation:none}}
+/* Laptops (the booth): a tall clip on the left that fits without scrolling; name and buttons on the right. */
+@media (min-width:1025px){
+  .visitor-top{display:grid;grid-template-columns:auto 360px;justify-content:center;gap:48px;align-items:center}
+  .visitor-top .demo-box{display:block;position:static;margin:0;max-width:none;max-height:none}
+  .visitor-top .demo-clip{max-width:100%;max-height:max(480px,calc(100vh - 150px))}
+  .visitor-top .landing{margin:0;padding:24px 0 0;max-width:none;align-items:flex-start;text-align:left}
+  .visitor-top .landing h1{font-size:2.1rem}
+  .demo-close,.demo-open{display:none}
 }

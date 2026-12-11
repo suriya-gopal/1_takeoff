@@ -16,7 +16,9 @@ CSRF_COOKIE_SECURE = HTTPS_ONLY
 # Google OAuth in production. PythonAnywhere serves the site over HTTPS through a proxy, so Django
 # itself sees plain HTTP. Without these two lines allauth would send Google an http:// callback URL,
 # which does not match the https:// redirect URI registered in Google Cloud (redirect_uri_mismatch).
-ACCOUNT_DEFAULT_HTTP_PROTOCOL = env('OAUTH_PROTOCOL', default='https')
+# 'http' here means "use the scheme of the request": https behind ngrok/PythonAnywhere (via the proxy header
+# below), plain http on localhost. Set OAUTH_PROTOCOL=https to force https always.
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = env('OAUTH_PROTOCOL', default='http')
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # WhiteNoise lets the app serve its own CSS, JavaScript and images, compressed, with no separate file server.

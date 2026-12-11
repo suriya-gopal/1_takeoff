@@ -6,6 +6,7 @@
 {% block heading %}<div class="hello"><h1>Trips</h1></div>{% endblock %}
 {% block banner_extra %}{% include "trips/_search_pill.html" %}{% endblock %}
 {% block content %}
+  <p style="margin:0 0 14px"><a class="btn secondary" href="{% url 'trips:highly-rated' %}">&#9733; Highly rated trips</a></p>
   <div class="tgrid" data-see-more>
     {% for trip in trips %}
       {% include "trips/_trip_card.html" %}
